@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "465134901327",
+    "project_id": "actionknight-364ff",
+    "storage_bucket": "actionknight-364ff.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:465134901327:android:afaa807f7e872ff20d323a",
+        "android_client_info": {
+          "package_name": "edu.bluejack24_2.actionknight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCW0i6vsUflhFUFDRPF-VB2ka_filVPZ3k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
