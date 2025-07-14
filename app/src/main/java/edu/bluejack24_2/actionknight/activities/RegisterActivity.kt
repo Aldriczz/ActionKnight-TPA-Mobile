@@ -41,6 +41,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.cloudinary.android.MediaManager
+import com.cloudinary.android.callback.ErrorInfo
+import com.cloudinary.android.callback.UploadCallback
 import com.google.firebase.auth.FirebaseAuth
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 import edu.bluejack24_2.actionknight.utils.AppUtils
@@ -50,6 +53,7 @@ import edu.bluejack24_2.actionknight.utils.UserRepository
 class RegisterActivity : ComponentActivity() {
 
     private lateinit var auth: FirebaseAuth
+    private lateinit var profile_picture_url : String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,7 +71,7 @@ class RegisterActivity : ComponentActivity() {
                             this.startActivity(intent)
                         },
                         register = {username, email, password, photo_picture ->
-                            register(username, email, password, photo_picture)
+                            handleRegister(username, email, password, photo_picture)
                         }
                     )
                 }
@@ -75,40 +79,65 @@ class RegisterActivity : ComponentActivity() {
         }
     }
 
-    private fun register(username: String, email: String, password: String, photo_picture: Uri?) {
-        // 1. Start Firebase Auth
+    private fun handleRegister(
+        username: String,
+        email: String,
+        password: String,
+        photoUri: Uri?
+    ) {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnCompleteListener { task ->
                 if (task.isSuccessful) {
                     val user = AuthUtils.getCurrentUser()
                     val uid = user?.uid ?: ""
 
-                    if (photo_picture != null) {
-                        // 2. Upload to Cloudinary first
-                        CloudinaryService.uploadToCloudinary(this, photo_picture) { imageUrl ->
-                            if (imageUrl != null) {
-                                // 3. Continue to save user with image URL
-                                runOnUiThread {
-                                    UserRepository.createUserToFirestore(uid, username, email, imageUrl)
-                                    AppUtils.navigateToLoginActivity(this)
-                                }
+                    if (photoUri != null) {
+                        uploadImageToCloudinary(photoUri) { url ->
+                            if (url != null) {
+                                saveUserAndNavigate(uid, username, email, url)
                             } else {
-                                runOnUiThread {
-                                    Toast.makeText(this, "Image upload failed!", Toast.LENGTH_SHORT).show()
-                                }
+                                showToast("Failed to upload image")
                             }
                         }
                     } else {
-                        // 4. If no image picked, save without photo
-                        UserRepository.createUserToFirestore(uid, username, email, "")
-                        AppUtils.navigateToLoginActivity(this)
+                        saveUserAndNavigate(uid, username, email, "")
                     }
                 } else {
-                    Toast.makeText(this, "Register failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
+                    showToast("Register failed: ${task.exception?.message}")
                 }
             }
     }
 
+    private fun uploadImageToCloudinary(uri: Uri, onComplete: (String?) -> Unit) {
+        MediaManager.get().upload(uri).callback(object : UploadCallback {
+            override fun onStart(requestId: String?) {}
+
+            override fun onProgress(requestId: String?, bytes: Long, totalBytes: Long) {}
+
+            override fun onSuccess(requestId: String?, resultData: Map<*, *>?) {
+                val url = resultData?.get("secure_url") as? String
+                onComplete(url)
+            }
+
+            override fun onError(requestId: String?, error: ErrorInfo?) {
+                onComplete(null)
+            }
+
+            override fun onReschedule(requestId: String?, error: ErrorInfo?) {
+                onComplete(null)
+            }
+        }).dispatch()
+    }
+
+    private fun saveUserAndNavigate(uid: String, username: String, email: String, photoUrl: String) {
+        UserRepository.createUserToFirestore(uid, username, email, photoUrl)
+        showToast("Register success!")
+        AppUtils.navigateToLoginActivity(this)
+    }
+
+    private fun showToast(msg: String) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+    }
 }
 
 @Composable
