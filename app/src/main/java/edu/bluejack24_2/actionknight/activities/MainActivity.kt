@@ -23,7 +23,6 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
-        // Test Push
         val user = FirebaseAuth.getInstance().currentUser
         val name = user?.email ?: "Guest"
 
@@ -37,6 +36,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+
     }
 }
 

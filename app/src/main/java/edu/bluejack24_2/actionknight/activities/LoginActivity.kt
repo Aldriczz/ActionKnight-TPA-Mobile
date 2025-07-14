@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
+import edu.bluejack24_2.actionknight.utils.AppUtils
 import edu.bluejack24_2.actionknight.utils.AuthUtils
 
 class LoginActivity : ComponentActivity() {
@@ -55,8 +56,11 @@ class LoginActivity : ComponentActivity() {
     private fun login(email : String, password : String){
         auth.signInWithEmailAndPassword(email, password).addOnCompleteListener { task ->
             if (task.isSuccessful) {
+
                 Toast.makeText(this, "Login success!", Toast.LENGTH_SHORT).show()
-                AuthUtils.navigateToMainActivity(this)
+
+                AppUtils.navigateToMainActivity(this)
+
             } else {
                 Toast.makeText(this, "Login failed: ${task.exception?.message}", Toast.LENGTH_SHORT).show()
             }
