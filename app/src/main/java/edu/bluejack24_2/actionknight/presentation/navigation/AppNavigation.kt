@@ -1,0 +1,88 @@
+package edu.bluejack24_2.actionknight.presentation.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import edu.bluejack24_2.actionknight.presentation.auth.AuthViewModel
+import edu.bluejack24_2.actionknight.presentation.auth.LoginScreen
+import edu.bluejack24_2.actionknight.presentation.auth.RegisterScreen
+import edu.bluejack24_2.actionknight.presentation.main.MainScreen
+
+@Composable
+fun AppNavigation(
+    navController: NavHostController,
+    modifier: Modifier = Modifier,
+    authViewModel: AuthViewModel = hiltViewModel()
+) {
+    val startDestination = if (authViewModel.isUserLoggedIn()) {
+        Screen.Main.route
+    } else {
+        Screen.Login.route
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        modifier = modifier
+    ) {
+        composable(Screen.Login.route) {
+            val loginState by authViewModel.loginState.collectAsState()
+            
+            LoginScreen(
+                loginState = loginState,
+                onLogin = { email, password ->
+                    authViewModel.login(email, password)
+                },
+                onNavigateToRegister = {
+                    authViewModel.clearState()
+                    navController.navigate(Screen.Register.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                },
+                onLoginSuccess = {
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(Screen.Login.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Screen.Register.route) {
+            val registerState by authViewModel.registerState.collectAsState()
+            
+            RegisterScreen(
+                registerState = registerState,
+                onRegister = { email, password, username, profilePictureUri ->
+                    authViewModel.register(email, password, username, profilePictureUri)
+                },
+                onNavigateToLogin = {
+                    authViewModel.clearState()
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Register.route) { inclusive = true }
+                    }
+                },
+                onRegisterSuccess = {
+                    navController.navigate(Screen.Main.route) {
+                        popUpTo(Screen.Register.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Screen.Main.route) {
+            MainScreen(
+                onLogout = {
+                    authViewModel.signOut()
+                    navController.navigate(Screen.Login.route) {
+                        popUpTo(Screen.Main.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+    }
+}

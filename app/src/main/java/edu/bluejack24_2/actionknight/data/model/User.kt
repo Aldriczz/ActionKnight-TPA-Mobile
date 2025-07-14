@@ -1,0 +1,8 @@
+package edu.bluejack24_2.actionknight.data.model
+
+data class User(
+    val userId: String = "",
+    val username: String = "",
+    val email: String = "",
+    var profilePicture: String = ""
+)

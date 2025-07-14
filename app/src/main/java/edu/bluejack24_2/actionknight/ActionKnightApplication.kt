@@ -1,11 +1,12 @@
-package edu.bluejack24_2.actionknight.cloudinary
+package edu.bluejack24_2.actionknight
 
 import android.app.Application
-import android.net.Uri
 import com.cloudinary.android.MediaManager
+import dagger.hilt.android.HiltAndroidApp
 
-class CloudinaryService : Application() {
-
+@HiltAndroidApp
+class ActionKnightApplication : Application()
+{
     override fun onCreate() {
         super.onCreate()
 
@@ -16,9 +17,4 @@ class CloudinaryService : Application() {
 
         MediaManager.init(this, config)
     }
-
-    fun uploadImageToCloudinary(uri : Uri){
-
-    }
-
 }
