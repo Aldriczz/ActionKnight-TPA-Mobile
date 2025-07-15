@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.view
+package edu.bluejack24_2.actionknight.presentation.ui.register
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult

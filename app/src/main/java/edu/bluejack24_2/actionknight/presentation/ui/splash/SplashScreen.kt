@@ -1,7 +1,6 @@
-package edu.bluejack24_2.actionknight.presentation.view
+package edu.bluejack24_2.actionknight.presentation.ui.splash
 
 import android.view.animation.OvershootInterpolator
-import android.window.SplashScreen
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -17,7 +16,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.navigation.NavHostController
 import edu.bluejack24_2.actionknight.R
-import edu.bluejack24_2.actionknight.presentation.navigation.Screen
 import kotlinx.coroutines.delay
 
 @Composable

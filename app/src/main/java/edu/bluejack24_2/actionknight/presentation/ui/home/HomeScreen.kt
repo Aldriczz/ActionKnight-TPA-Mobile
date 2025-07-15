@@ -1,11 +1,9 @@
-package edu.bluejack24_2.actionknight.presentation.main
+package edu.bluejack24_2.actionknight.presentation.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -15,11 +13,10 @@ import com.google.firebase.auth.FirebaseAuth
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.presentation.component.ActivityList
 import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityState
-import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
-fun MainScreen(
+fun HomeScreen(
     activityList: List<Activity>,
     activityState: ActivityState,
     onLogout: () -> Unit,
@@ -76,7 +73,7 @@ fun MainScreen(
 @Composable
 fun MainScreenPreview() {
     ActionKnightTheme {
-        MainScreen(
+        HomeScreen(
             activityList = emptyList(),
             activityState = ActivityState(),
             onLogout = { },

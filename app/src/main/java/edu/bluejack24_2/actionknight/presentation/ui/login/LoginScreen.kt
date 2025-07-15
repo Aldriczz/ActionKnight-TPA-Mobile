@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.view
+package edu.bluejack24_2.actionknight.presentation.ui.login
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
