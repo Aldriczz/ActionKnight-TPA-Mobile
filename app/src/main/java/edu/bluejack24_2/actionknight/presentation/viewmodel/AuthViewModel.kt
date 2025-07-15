@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.auth
+package edu.bluejack24_2.actionknight.presentation.viewmodel
 
 import android.net.Uri
 import android.util.Log
@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlin.math.log
 
 data class AuthState(
     val isLoading: Boolean = false,
@@ -64,7 +63,6 @@ class AuthViewModel @Inject constructor(
                 is Resource.Success -> {
                     val userId = authResult.data!!.uid
                     
-                    // If profile picture is provided, upload it first, then create user
                     if (profilePictureUri != null) {
                         uploadImageToCloudinary(profilePictureUri) { profilePictureUrl ->
                             viewModelScope.launch {
@@ -78,7 +76,6 @@ class AuthViewModel @Inject constructor(
                             }
                         }
                     } else {
-                        // No profile picture, create user directly
                         val user = User(
                             userId = userId,
                             username = username,
@@ -99,51 +96,44 @@ class AuthViewModel @Inject constructor(
     }
 
     private suspend fun createUserInFirestore(user: User) {
-        android.util.Log.d("UserCreation", "Creating user in Firestore: $user")
-        
         when (val firestoreResult = userRepository.createUserInFirestore(user)) {
             is Resource.Success -> {
-                android.util.Log.d("UserCreation", "User created successfully in Firestore")
                 _registerState.value = AuthState(isSuccess = true)
             }
             is Resource.Error -> {
-                android.util.Log.e("UserCreation", "Failed to create user in Firestore: ${firestoreResult.message}")
                 _registerState.value = AuthState(errorMessage = firestoreResult.message)
             }
             is Resource.Loading -> {
-                android.util.Log.d("UserCreation", "Creating user in Firestore...")
                 _registerState.value = AuthState(isLoading = true)
             }
         }
     }
 
     private fun uploadImageToCloudinary(uri: Uri, onComplete: (String?) -> Unit) {
-        android.util.Log.d("CloudinaryUpload", "Starting upload for URI: $uri")
-        
         MediaManager.get().upload(uri).callback(object : UploadCallback {
             override fun onStart(requestId: String?) {
-                android.util.Log.d("CloudinaryUpload", "Upload started with requestId: $requestId")
+                Log.d("CloudinaryUpload", "Upload started with requestId: $requestId")
             }
 
             override fun onProgress(requestId: String?, bytes: Long, totalBytes: Long) {
                 val progress = (bytes * 100 / totalBytes)
-                android.util.Log.d("CloudinaryUpload", "Upload progress: $progress%")
+                Log.d("CloudinaryUpload", "Upload progress: $progress%")
             }
 
             override fun onSuccess(requestId: String?, resultData: Map<*, *>?) {
                 val url = resultData?.get("secure_url") as? String
-                android.util.Log.d("CloudinaryUpload", "Upload successful! URL: $url")
-                android.util.Log.d("CloudinaryUpload", "Full result data: $resultData")
+                Log.d("CloudinaryUpload", "Upload successful! URL: $url")
+                Log.d("CloudinaryUpload", "Full result data: $resultData")
                 onComplete(url)
             }
 
             override fun onError(requestId: String?, error: ErrorInfo?) {
-                android.util.Log.e("CloudinaryUpload", "Upload failed: ${error?.description}")
+                Log.e("CloudinaryUpload", "Upload failed: ${error?.description}")
                 onComplete(null)
             }
 
             override fun onReschedule(requestId: String?, error: ErrorInfo?) {
-                android.util.Log.w("CloudinaryUpload", "Upload rescheduled: ${error?.description}")
+                Log.w("CloudinaryUpload", "Upload rescheduled: ${error?.description}")
                 onComplete(null)
             }
         }).dispatch()

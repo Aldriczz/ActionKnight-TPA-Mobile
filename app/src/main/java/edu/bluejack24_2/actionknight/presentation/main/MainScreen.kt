@@ -54,6 +54,7 @@ fun MainScreen(
                 Text("Logout", color = Color.White)
             }
         }
+
     }
 }
 

@@ -9,9 +9,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import edu.bluejack24_2.actionknight.presentation.auth.AuthViewModel
-import edu.bluejack24_2.actionknight.presentation.auth.LoginScreen
-import edu.bluejack24_2.actionknight.presentation.auth.RegisterScreen
+import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthViewModel
+import edu.bluejack24_2.actionknight.presentation.view.LoginScreen
+import edu.bluejack24_2.actionknight.presentation.view.RegisterScreen
 import edu.bluejack24_2.actionknight.presentation.main.MainScreen
 
 @Composable

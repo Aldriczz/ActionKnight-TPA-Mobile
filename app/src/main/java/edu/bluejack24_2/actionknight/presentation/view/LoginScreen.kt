@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.auth
+package edu.bluejack24_2.actionknight.presentation.view
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthState
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable

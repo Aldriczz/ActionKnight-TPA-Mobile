@@ -8,10 +8,12 @@ data class Activity(
     val pictureUrl: String = "",
     var location: String = "",
     var datetime: Timestamp = Timestamp.now(),
+    var briefDescription: String = "",
     var description: String = "",
     var goals: String = "",
     var qualifications: String = "",
     var pointRewards: Int = 0,
     var score: Int = 0,
     var status: String = "",
+    var creatorId : String = "",
 )
