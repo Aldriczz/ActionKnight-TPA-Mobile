@@ -10,11 +10,21 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthViewModel
-import edu.bluejack24_2.actionknight.presentation.ui.login.LoginScreen
-import edu.bluejack24_2.actionknight.presentation.ui.register.RegisterScreen
+import edu.bluejack24_2.actionknight.presentation.ui.auth.login.LoginScreen
+import edu.bluejack24_2.actionknight.presentation.ui.auth.register.RegisterScreen
 import edu.bluejack24_2.actionknight.presentation.ui.home.HomeScreen
-import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityViewModel
 import edu.bluejack24_2.actionknight.presentation.ui.splash.SplashScreen
+import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityViewModel
+import kotlinx.serialization.Serializable
+
+// Graph
+@Serializable object Auth
+
+// Routes
+@Serializable object Login
+@Serializable object Register
+@Serializable object Home
+@Serializable object Splash
 
 @Composable
 fun AppNavigation(
@@ -24,22 +34,28 @@ fun AppNavigation(
     activityViewModel: ActivityViewModel = hiltViewModel()
 ) {
     val startDestination = if (authViewModel.isUserLoggedIn()) {
-        Screen.Home.route
+        Home
     } else {
-        Screen.Login.route
+        Login
     }
 
     NavHost(
         navController = navController,
-        startDestination = Screen.Splash.route,
+        startDestination = Splash,
         modifier = modifier
     ) {
-        composable(Screen.Splash.route) {
-            SplashScreen(navController, startDestination)
+        composable<Splash> {
+            SplashScreen(
+                onNavigateToNext = {
+                    navController.navigate(startDestination){
+                        popUpTo(Splash) { inclusive = true }
+                    }
+                }
+            )
         }
-        composable(Screen.Login.route) {
+        composable<Login> {
             val loginState by authViewModel.loginState.collectAsState()
-            
+
             LoginScreen(
                 loginState = loginState,
                 onLogin = { email, password ->
@@ -47,21 +63,29 @@ fun AppNavigation(
                 },
                 onNavigateToRegister = {
                     authViewModel.clearState()
-                    navController.navigate(Screen.Register.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
+                    navController.navigate(Register) {
+                        popUpTo(Login) { inclusive = true }
                     }
                 },
+                checkLoginStatus = {
+                    if(authViewModel.isUserLoggedIn()){
+                        navController.navigate(Home) {
+                            popUpTo(Login) { inclusive = true }
+                        }
+                    }
+                } ,
                 onLoginSuccess = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
+                    authViewModel.clearState()
+                    navController.navigate(Home) {
+                        popUpTo(Login) { inclusive = true }
                     }
                 }
             )
         }
 
-        composable(Screen.Register.route) {
+        composable<Register> {
             val registerState by authViewModel.registerState.collectAsState()
-            
+
             RegisterScreen(
                 registerState = registerState,
                 onRegister = { email, password, username, profilePictureUri ->
@@ -69,19 +93,19 @@ fun AppNavigation(
                 },
                 onNavigateToLogin = {
                     authViewModel.clearState()
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Register.route) { inclusive = true }
+                    navController.navigate(Login) {
+                        popUpTo(Register) { inclusive = true }
                     }
                 },
                 onRegisterSuccess = {
-                    navController.navigate(Screen.Home.route) {
-                        popUpTo(Screen.Register.route) { inclusive = true }
+                    navController.navigate(Home) {
+                        popUpTo(Register) { inclusive = true }
                     }
                 }
             )
         }
 
-        composable(Screen.Home.route) {
+        composable<Home> {
             val activityList by activityViewModel.activities.collectAsState()
             val activityState by activityViewModel.getActivitiesState.collectAsState()
             LaunchedEffect(Unit) {
@@ -92,8 +116,8 @@ fun AppNavigation(
                 activityList = activityList,
                 onLogout = {
                     authViewModel.signOut()
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Home.route) { inclusive = true }
+                    navController.navigate(Login) {
+                        popUpTo(Home) { inclusive = true }
                     }
                 }
             )

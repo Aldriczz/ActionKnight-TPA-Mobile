@@ -28,9 +28,6 @@ class AuthViewModel @Inject constructor(
     private val userRepository: UserRepository
 ) : ViewModel() {
 
-    private val _authState = MutableStateFlow(AuthState())
-    val authState: StateFlow<AuthState> = _authState.asStateFlow()
-
     private val _loginState = MutableStateFlow(AuthState())
     val loginState: StateFlow<AuthState> = _loginState.asStateFlow()
 
@@ -142,11 +139,9 @@ class AuthViewModel @Inject constructor(
     fun clearState() {
         _loginState.value = AuthState()
         _registerState.value = AuthState()
-        _authState.value = AuthState()
     }
 
     fun isUserLoggedIn(): Boolean {
-        println(userRepository.getCurrentUser())
         return userRepository.getCurrentUser() != null
     }
 

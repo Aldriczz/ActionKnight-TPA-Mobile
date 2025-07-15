@@ -6,7 +6,7 @@ plugins {
     id("com.google.dagger.hilt.android")
     id("kotlin-kapt")
     id("dagger.hilt.android.plugin")
-
+    kotlin("plugin.serialization") version "2.2.0"
     kotlin("kapt")
 
 }
@@ -73,9 +73,8 @@ dependencies {
     implementation ("com.cloudinary:cloudinary-android:3.0.2")
 
     implementation("io.coil-kt:coil-compose:2.4.0")
-    implementation("androidx.navigation:navigation-compose:2.7.7")
+    implementation("androidx.navigation:navigation-compose:2.8.4")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
-
     implementation("com.google.dagger:hilt-android:2.56.2")
     kapt("com.google.dagger:hilt-android-compiler:2.56.2")
     implementation("androidx.hilt:hilt-navigation-compose:1.1.0")

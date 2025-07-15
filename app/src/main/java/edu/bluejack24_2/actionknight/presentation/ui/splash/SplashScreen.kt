@@ -19,7 +19,9 @@ import edu.bluejack24_2.actionknight.R
 import kotlinx.coroutines.delay
 
 @Composable
-fun SplashScreen(navController: NavHostController, startDestination: String){
+fun SplashScreen(
+    onNavigateToNext: () -> Unit,
+){
     val scale = remember {
         Animatable(initialValue = 0f)
     }
@@ -34,7 +36,7 @@ fun SplashScreen(navController: NavHostController, startDestination: String){
             )
         )
         delay(1000)
-        navController.navigate(startDestination)
+        onNavigateToNext()
     }
     Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize().background(Color.White)){
         Image(painter = painterResource(id = R.drawable.action_knight_logo),

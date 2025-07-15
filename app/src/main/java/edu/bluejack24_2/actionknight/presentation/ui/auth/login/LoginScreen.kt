@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.ui.login
+package edu.bluejack24_2.actionknight.presentation.ui.auth.login
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,11 +20,16 @@ fun LoginScreen(
     loginState: AuthState,
     onLogin: (String, String) -> Unit,
     onNavigateToRegister: () -> Unit,
+    checkLoginStatus: () -> Unit,
     onLoginSuccess: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+
+    LaunchedEffect(key1 = true) {
+       checkLoginStatus()
+    }
 
     LaunchedEffect(loginState.isSuccess) {
         if (loginState.isSuccess) {
@@ -137,7 +142,8 @@ fun LoginScreenPreview() {
             loginState = AuthState(),
             onLogin = { _, _ -> },
             onNavigateToRegister = { },
-            onLoginSuccess = { }
+            checkLoginStatus = { },
+            onLoginSuccess = {}
         )
     }
 }
