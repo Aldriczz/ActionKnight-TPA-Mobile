@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
+import edu.bluejack24_2.actionknight.data.repository.ActivtiyRepositoryImpl
 import javax.inject.Singleton
 
 @Module
@@ -13,6 +14,6 @@ abstract class ActivityModule {
     @Binds
     @Singleton
     abstract fun bindActivityRepository(
-        activtiyRepositoryImpl: ActivityRepositoryImpl
+        activtiyRepositoryImpl: ActivtiyRepositoryImpl
     ): ActivityRepository
 }
