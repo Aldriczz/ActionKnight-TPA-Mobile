@@ -15,13 +15,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import edu.bluejack24_2.actionknight.data.model.Activity
-import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityState
+import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 
 
 @Composable
 fun ActivityListCard(
     activities: List<Activity>,
-    activityState: ActivityState,
+    activityState: UIState,
     modifier: Modifier = Modifier
 ) {
     when {

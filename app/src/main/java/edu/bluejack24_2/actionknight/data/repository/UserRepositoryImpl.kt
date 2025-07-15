@@ -72,7 +72,20 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun getCurrentUser(): FirebaseUser? = auth.currentUser
+    override fun getCurrentUser(): FirebaseUser? {
+        return auth.currentUser
+    }
+
+    override suspend fun getCurrentUserInfo(): Resource<User> {
+        val firebaseUser = auth.currentUser
+        return if (firebaseUser != null) {
+            getUserFromFirestore(firebaseUser.uid)
+        } else {
+            Resource.Error("No user logged in")
+        }
+    }
+
+
 
     override fun signOut() = auth.signOut()
 }

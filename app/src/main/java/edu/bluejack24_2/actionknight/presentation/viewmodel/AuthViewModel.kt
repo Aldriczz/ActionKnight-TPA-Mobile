@@ -11,42 +11,37 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
+import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class AuthState(
-    val isLoading: Boolean = false,
-    val isSuccess: Boolean = false,
-    val errorMessage: String? = null
-)
-
 @HiltViewModel
 class AuthViewModel @Inject constructor(
     private val userRepository: UserRepository
 ) : ViewModel() {
 
-    private val _loginState = MutableStateFlow(AuthState())
-    val loginState: StateFlow<AuthState> = _loginState.asStateFlow()
+    private val _loginState = MutableStateFlow(UIState())
+    val loginState: StateFlow<UIState> = _loginState.asStateFlow()
 
-    private val _registerState = MutableStateFlow(AuthState())
-    val registerState: StateFlow<AuthState> = _registerState.asStateFlow()
+    private val _registerState = MutableStateFlow(UIState())
+    val registerState: StateFlow<UIState> = _registerState.asStateFlow()
 
     fun login(email: String, password: String) {
         viewModelScope.launch {
-            _loginState.value = AuthState(isLoading = true)
+            _loginState.value = UIState(isLoading = true)
             
             when (val result = userRepository.signInWithEmailAndPassword(email, password)) {
                 is Resource.Success -> {
-                    _loginState.value = AuthState(isSuccess = true)
+                    _loginState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {
-                    _loginState.value = AuthState(errorMessage = result.message)
+                    _loginState.value = UIState(errorMessage = result.message)
                 }
                 is Resource.Loading -> {
-                    _loginState.value = AuthState(isLoading = true)
+                    _loginState.value = UIState(isLoading = true)
                 }
             }
         }
@@ -54,7 +49,7 @@ class AuthViewModel @Inject constructor(
 
     fun register(email: String, password: String, username: String, profilePictureUri: Uri?) {
         viewModelScope.launch {
-            _registerState.value = AuthState(isLoading = true)
+            _registerState.value = UIState(isLoading = true)
             
             when (val authResult = userRepository.createUserWithEmailAndPassword(email, password)) {
                 is Resource.Success -> {
@@ -83,10 +78,10 @@ class AuthViewModel @Inject constructor(
                     }
                 }
                 is Resource.Error -> {
-                    _registerState.value = AuthState(errorMessage = authResult.message)
+                    _registerState.value = UIState(errorMessage = authResult.message)
                 }
                 is Resource.Loading -> {
-                    _registerState.value = AuthState(isLoading = true)
+                    _registerState.value = UIState(isLoading = true)
                 }
             }
         }
@@ -95,13 +90,13 @@ class AuthViewModel @Inject constructor(
     private suspend fun createUserInFirestore(user: User) {
         when (val firestoreResult = userRepository.createUserInFirestore(user)) {
             is Resource.Success -> {
-                _registerState.value = AuthState(isSuccess = true)
+                _registerState.value = UIState(isSuccess = true)
             }
             is Resource.Error -> {
-                _registerState.value = AuthState(errorMessage = firestoreResult.message)
+                _registerState.value = UIState(errorMessage = firestoreResult.message)
             }
             is Resource.Loading -> {
-                _registerState.value = AuthState(isLoading = true)
+                _registerState.value = UIState(isLoading = true)
             }
         }
     }
@@ -137,8 +132,8 @@ class AuthViewModel @Inject constructor(
     }
 
     fun clearState() {
-        _loginState.value = AuthState()
-        _registerState.value = AuthState()
+        _loginState.value = UIState()
+        _registerState.value = UIState()
     }
 
     fun isUserLoggedIn(): Boolean {
@@ -146,7 +141,7 @@ class AuthViewModel @Inject constructor(
     }
 
     fun signOut() {
-        _loginState.value = AuthState(isSuccess = false)
+        _loginState.value = UIState(isSuccess = false)
         userRepository.signOut()
     }
 }

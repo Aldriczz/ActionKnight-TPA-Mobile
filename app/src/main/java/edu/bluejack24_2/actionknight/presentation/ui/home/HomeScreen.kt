@@ -12,13 +12,13 @@ import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
 import edu.bluejack24_2.actionknight.presentation.component.BottomNavigationBar
 import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
-import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityState
+import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
 fun HomeScreen(
     activityList: List<Activity>,
-    activityState: ActivityState,
+    activityState: UIState,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -52,7 +52,7 @@ fun MainScreenPreview() {
     ActionKnightTheme {
         HomeScreen(
             activityList = emptyList(),
-            activityState = ActivityState(),
+            activityState = UIState(),
             onLogout = { },
         )
     }

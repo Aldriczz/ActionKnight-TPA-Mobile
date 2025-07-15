@@ -12,9 +12,11 @@ import androidx.navigation.compose.composable
 import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthViewModel
 import edu.bluejack24_2.actionknight.presentation.ui.auth.login.LoginScreen
 import edu.bluejack24_2.actionknight.presentation.ui.auth.register.RegisterScreen
+import edu.bluejack24_2.actionknight.presentation.ui.home.CreateActivityScreen
 import edu.bluejack24_2.actionknight.presentation.ui.home.HomeScreen
 import edu.bluejack24_2.actionknight.presentation.ui.splash.SplashScreen
 import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityViewModel
+import edu.bluejack24_2.actionknight.presentation.viewmodel.CreateActivityViewModel
 import kotlinx.serialization.Serializable
 
 // Graph
@@ -25,17 +27,18 @@ import kotlinx.serialization.Serializable
 @Serializable object Register
 @Serializable object Home
 @Serializable object Splash
+@Serializable object CreateActivity
 
 @Composable
 fun AppNavigation(
     navController: NavHostController,
     modifier: Modifier = Modifier,
     authViewModel: AuthViewModel = hiltViewModel(),
-    activityViewModel: ActivityViewModel = hiltViewModel()
+    activityViewModel: ActivityViewModel = hiltViewModel(),
 ) {
     NavHost(
         navController = navController,
-        startDestination = Splash,
+        startDestination = CreateActivity, //Ganti ke Splash
         modifier = modifier
     ) {
         composable<Splash> {
@@ -90,6 +93,16 @@ fun AppNavigation(
                 onLogout = {
                     authViewModel.signOut()
                     navController.navigate(Login) {
+                        popUpTo(Home) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable<CreateActivity> {
+            CreateActivityScreen(
+                onNavigateToHome = {
+                    navController.navigate(Home) {
                         popUpTo(Home) { inclusive = true }
                     }
                 }

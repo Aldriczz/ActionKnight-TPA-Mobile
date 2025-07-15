@@ -11,7 +11,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
-import edu.bluejack24_2.actionknight.presentation.ui.auth.state.AuthState
+import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,12 +23,12 @@ class RegisterViewModel @Inject constructor(
     private val userRepository: UserRepository
 ) : ViewModel() {
 
-    private val _registerState = MutableStateFlow(AuthState())
-    val registerState: StateFlow<AuthState> = _registerState.asStateFlow()
+    private val _registerState = MutableStateFlow(UIState())
+    val registerState: StateFlow<UIState> = _registerState.asStateFlow()
 
     fun register(email: String, password: String, username: String, profilePictureUri: Uri?) {
         viewModelScope.launch {
-            _registerState.value = AuthState(isLoading = true)
+            _registerState.value = UIState(isLoading = true)
 
             when (val authResult = userRepository.createUserWithEmailAndPassword(email, password)) {
                 is Resource.Success -> {
@@ -57,10 +57,10 @@ class RegisterViewModel @Inject constructor(
                     }
                 }
                 is Resource.Error -> {
-                    _registerState.value = AuthState(errorMessage = authResult.message)
+                    _registerState.value = UIState(errorMessage = authResult.message)
                 }
                 is Resource.Loading -> {
-                    _registerState.value = AuthState(isLoading = true)
+                    _registerState.value = UIState(isLoading = true)
                 }
             }
         }
@@ -69,13 +69,13 @@ class RegisterViewModel @Inject constructor(
     private suspend fun createUserInFirestore(user: User) {
         when (val firestoreResult = userRepository.createUserInFirestore(user)) {
             is Resource.Success -> {
-                _registerState.value = AuthState(isSuccess = true)
+                _registerState.value = UIState(isSuccess = true)
             }
             is Resource.Error -> {
-                _registerState.value = AuthState(errorMessage = firestoreResult.message)
+                _registerState.value = UIState(errorMessage = firestoreResult.message)
             }
             is Resource.Loading -> {
-                _registerState.value = AuthState(isLoading = true)
+                _registerState.value = UIState(isLoading = true)
             }
         }
     }
@@ -111,7 +111,7 @@ class RegisterViewModel @Inject constructor(
     }
 
     fun clearState() {
-        _registerState.value = AuthState()
+        _registerState.value = UIState()
     }
 
     fun isUserLoggedIn(): Boolean {

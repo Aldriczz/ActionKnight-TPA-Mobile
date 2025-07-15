@@ -20,6 +20,8 @@ interface UserRepository {
 
     fun getCurrentUser(): FirebaseUser?
 
+    suspend fun getCurrentUserInfo(): Resource<User>
+
     fun signOut()
 
 }
