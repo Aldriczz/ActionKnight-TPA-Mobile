@@ -13,6 +13,7 @@ import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthViewModel
 import edu.bluejack24_2.actionknight.presentation.view.LoginScreen
 import edu.bluejack24_2.actionknight.presentation.view.RegisterScreen
 import edu.bluejack24_2.actionknight.presentation.main.MainScreen
+import edu.bluejack24_2.actionknight.presentation.view.SplashScreen
 
 @Composable
 fun AppNavigation(
@@ -30,9 +31,12 @@ fun AppNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = startDestination,
+        startDestination = Screen.Splash.route,
         modifier = modifier
     ) {
+        composable(Screen.Splash.route) {
+            SplashScreen(navController, startDestination)
+        }
         composable(Screen.Login.route) {
             val loginState by authViewModel.loginState.collectAsState()
             
