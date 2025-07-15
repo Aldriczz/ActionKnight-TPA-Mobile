@@ -10,7 +10,7 @@ import com.cloudinary.android.callback.UploadCallback
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
-import edu.bluejack24_2.actionknight.data.repository.UserRepository
+import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

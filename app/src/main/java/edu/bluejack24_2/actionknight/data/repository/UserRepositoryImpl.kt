@@ -6,17 +6,16 @@ import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
+import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class UserRepository @Inject constructor(
+class UserRepositoryImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore
-) {
+) : UserRepository{
 
-    suspend fun signInWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser> {
+    override suspend fun signInWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser> {
         return try {
             val result = auth.signInWithEmailAndPassword(email, password).await()
             result.user?.let { user ->
@@ -27,7 +26,7 @@ class UserRepository @Inject constructor(
         }
     }
 
-    suspend fun createUserWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser> {
+    override suspend fun createUserWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             result.user?.let { user ->
@@ -38,13 +37,13 @@ class UserRepository @Inject constructor(
         }
     }
 
-    suspend fun createUserInFirestore(user: User): Resource<Unit> {
+    override suspend fun createUserInFirestore(user: User): Resource<Unit> {
         return try {
             firestore.collection("users")
                 .document(user.userId)
                 .set(user)
                 .await()
-            
+
             Log.d("Firestore", "User successfully added!")
             Resource.Success(Unit)
         } catch (e: Exception) {
@@ -53,13 +52,13 @@ class UserRepository @Inject constructor(
         }
     }
 
-    suspend fun getUserFromFirestore(userId: String): Resource<User> {
+    override suspend fun getUserFromFirestore(userId: String): Resource<User> {
         return try {
             val document = firestore.collection("users")
                 .document(userId)
                 .get()
                 .await()
-            
+
             if (document.exists()) {
                 val user = document.toObject(User::class.java)
                 user?.let {
@@ -73,7 +72,7 @@ class UserRepository @Inject constructor(
         }
     }
 
-    fun getCurrentUser(): FirebaseUser? = auth.currentUser
+    override fun getCurrentUser(): FirebaseUser? = auth.currentUser
 
-    fun signOut() = auth.signOut()
+    override fun signOut() = auth.signOut()
 }
