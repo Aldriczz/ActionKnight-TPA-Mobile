@@ -4,16 +4,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
+import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.presentation.component.ActivityList
+import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityState
+import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
 fun MainScreen(
+    activityList: List<Activity>,
+    activityState: ActivityState,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -54,7 +62,13 @@ fun MainScreen(
                 Text("Logout", color = Color.White)
             }
         }
-
+        if (activityState.isLoading) {
+            CircularProgressIndicator()
+        } else if (activityState.errorMessage != null) {
+            Text("Error: ${activityState.errorMessage}", color = Color.Red)
+        } else {
+            ActivityList(activities = activityList)
+        }
     }
 }
 
@@ -63,7 +77,9 @@ fun MainScreen(
 fun MainScreenPreview() {
     ActionKnightTheme {
         MainScreen(
-            onLogout = { }
+            activityList = emptyList(),
+            activityState = ActivityState(),
+            onLogout = { },
         )
     }
 }
