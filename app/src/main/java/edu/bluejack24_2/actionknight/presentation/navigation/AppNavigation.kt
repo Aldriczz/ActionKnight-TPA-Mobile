@@ -2,10 +2,12 @@ package edu.bluejack24_2.actionknight.presentation.navigation
 
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -13,21 +15,21 @@ import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthViewModel
 import edu.bluejack24_2.actionknight.presentation.view.LoginScreen
 import edu.bluejack24_2.actionknight.presentation.view.RegisterScreen
 import edu.bluejack24_2.actionknight.presentation.main.MainScreen
+import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityViewModel
 import edu.bluejack24_2.actionknight.presentation.view.SplashScreen
 
 @Composable
 fun AppNavigation(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    authViewModel: AuthViewModel = hiltViewModel()
+    authViewModel: AuthViewModel = hiltViewModel(),
+    activityViewModel: ActivityViewModel = hiltViewModel()
 ) {
     val startDestination = if (authViewModel.isUserLoggedIn()) {
         Screen.Main.route
     } else {
         Screen.Login.route
     }
-
-    Log.d("AppNavigation", "Start Destination: $startDestination")
 
     NavHost(
         navController = navController,
@@ -82,7 +84,14 @@ fun AppNavigation(
         }
 
         composable(Screen.Main.route) {
+            val activityList by activityViewModel.activities.collectAsState()
+            val activityState by activityViewModel.getActivitiesState.collectAsState()
+            LaunchedEffect(Unit) {
+                activityViewModel.getActivities()
+            }
             MainScreen(
+                activityState = activityState,
+                activityList = activityList,
                 onLogout = {
                     authViewModel.signOut()
                     navController.navigate(Screen.Login.route) {

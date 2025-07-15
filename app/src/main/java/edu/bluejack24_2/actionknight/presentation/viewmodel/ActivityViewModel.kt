@@ -24,6 +24,9 @@ class ActivityViewModel @Inject constructor(
     private val activityRepository: ActivityRepository
 ) : ViewModel() {
 
+    private val _activities = MutableStateFlow<List<Activity>>(emptyList())
+    val activities: StateFlow<List<Activity>> = _activities.asStateFlow()
+
     private val _createActivityState = MutableStateFlow(ActivityState())
     val createActivityState: StateFlow<ActivityState> = _createActivityState.asStateFlow()
 
@@ -51,6 +54,7 @@ class ActivityViewModel @Inject constructor(
     suspend fun getActivities() {
         when (val firestoreResult = activityRepository.getActivities()) {
             is Resource.Success -> {
+                _activities.value = firestoreResult.data ?: emptyList()
                 _getActivitiesState.value = ActivityState(isSuccess = true)
             }
             is Resource.Error -> {
