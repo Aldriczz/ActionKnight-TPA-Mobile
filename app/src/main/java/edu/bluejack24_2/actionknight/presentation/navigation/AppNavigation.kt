@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.navigation
 
+import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,6 +25,8 @@ fun AppNavigation(
     } else {
         Screen.Login.route
     }
+
+    Log.d("AppNavigation", "Start Destination: $startDestination")
 
     NavHost(
         navController = navController,

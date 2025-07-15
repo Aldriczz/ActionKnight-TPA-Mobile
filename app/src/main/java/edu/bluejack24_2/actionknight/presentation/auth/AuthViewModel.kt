@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.presentation.auth
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cloudinary.android.MediaManager
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.log
 
 data class AuthState(
     val isLoading: Boolean = false,
@@ -154,10 +156,12 @@ class AuthViewModel @Inject constructor(
     }
 
     fun isUserLoggedIn(): Boolean {
+        println(userRepository.getCurrentUser())
         return userRepository.getCurrentUser() != null
     }
 
     fun signOut() {
+        _loginState.value = AuthState(isSuccess = false)
         userRepository.signOut()
     }
 }
