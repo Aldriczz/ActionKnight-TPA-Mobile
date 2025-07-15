@@ -16,18 +16,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthState
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
 fun RegisterScreen(
-    registerState: AuthState,
-    onRegister: (String, String, String, Uri?) -> Unit,
     onNavigateToLogin: () -> Unit,
-    onRegisterSuccess: () -> Unit,
+    onNavigateToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val registerViewModel: RegisterViewModel = hiltViewModel()
+    val state = registerViewModel.registerState.collectAsState().value
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var username by remember { mutableStateOf("") }
@@ -40,9 +41,16 @@ fun RegisterScreen(
         profilePictureUri = uri
     }
 
-    LaunchedEffect(registerState.isSuccess) {
-        if (registerState.isSuccess) {
-            onRegisterSuccess()
+    LaunchedEffect(key1 = true) {
+        if(registerViewModel.isUserLoggedIn()){
+            onNavigateToHome()
+        }
+    }
+
+    LaunchedEffect(state) {
+        if (state.isSuccess) {
+            registerViewModel.clearState()
+            onNavigateToHome()
         }
     }
 
@@ -71,7 +79,7 @@ fun RegisterScreen(
                         PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
                     )
                 },
-                enabled = !registerState.isLoading
+                enabled = !state.isLoading
             ) {
                 Text("Select Profile Picture")
             }
@@ -95,7 +103,7 @@ fun RegisterScreen(
                 label = { Text("Username") },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
-                enabled = !registerState.isLoading,
+                enabled = !state.isLoading,
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color(0xFF2196F3),
                     unfocusedIndicatorColor = Color(0xFFBDBDBD),
@@ -111,7 +119,7 @@ fun RegisterScreen(
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
-                enabled = !registerState.isLoading,
+                enabled = !state.isLoading,
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color(0xFF2196F3),
                     unfocusedIndicatorColor = Color(0xFFBDBDBD),
@@ -127,7 +135,7 @@ fun RegisterScreen(
                 label = { Text("Password") },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
-                enabled = !registerState.isLoading,
+                enabled = !state.isLoading,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color(0xFF2196F3),
@@ -144,7 +152,7 @@ fun RegisterScreen(
                 label = { Text("Confirm Password") },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
-                enabled = !registerState.isLoading,
+                enabled = !state.isLoading,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color(0xFF2196F3),
@@ -162,15 +170,15 @@ fun RegisterScreen(
                             password == confirmPassword
 
             Button(
-                onClick = { onRegister(email, password, username, profilePictureUri) },
+                onClick = { registerViewModel.register(email, password, username, profilePictureUri) },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !registerState.isLoading && isFormValid,
+                enabled = !state.isLoading && isFormValid,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF7DC7FF)
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                if (registerState.isLoading) {
+                if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         color = Color.White
@@ -184,12 +192,12 @@ fun RegisterScreen(
 
             TextButton(
                 onClick = onNavigateToLogin,
-                enabled = !registerState.isLoading
+                enabled = !state.isLoading
             ) {
                 Text("Already have an account? Login")
             }
 
-            registerState.errorMessage?.let { error ->
+            state.errorMessage?.let { error ->
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = error,
@@ -215,10 +223,8 @@ fun RegisterScreen(
 fun RegisterScreenPreview() {
     ActionKnightTheme {
         RegisterScreen(
-            registerState = AuthState(),
-            onRegister = { _, _, _, _ -> },
             onNavigateToLogin = { },
-            onRegisterSuccess = { }
+            onNavigateToHome = {}
         )
     }
 }

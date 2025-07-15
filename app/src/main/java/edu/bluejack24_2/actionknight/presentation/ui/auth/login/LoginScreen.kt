@@ -12,32 +12,35 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthState
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
 fun LoginScreen(
-    loginState: AuthState,
-    onLogin: (String, String) -> Unit,
     onNavigateToRegister: () -> Unit,
-    checkLoginStatus: () -> Unit,
-    onLoginSuccess: () -> Unit,
+    onNavigateToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    val loginViewModel: LoginViewModel = hiltViewModel()
+    val state = loginViewModel.loginState.collectAsState().value
 
     LaunchedEffect(key1 = true) {
-       checkLoginStatus()
+       if(loginViewModel.isUserLoggedIn()){
+           onNavigateToHome()
+       }
     }
 
-    LaunchedEffect(loginState.isSuccess) {
-        if (loginState.isSuccess) {
-            onLoginSuccess()
+    LaunchedEffect(state) {
+        if (state.isSuccess) {
+            loginViewModel.clearState()
+            onNavigateToHome()
         }
     }
 
-    loginState.errorMessage?.let { error ->
+    state.errorMessage?.let { error ->
         LaunchedEffect(error) {
         }
     }
@@ -66,7 +69,7 @@ fun LoginScreen(
                 label = { Text("Email") },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
-                enabled = !loginState.isLoading,
+                enabled = !state.isLoading,
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color(0xFF2196F3),
                     unfocusedIndicatorColor = Color(0xFFBDBDBD),
@@ -82,7 +85,7 @@ fun LoginScreen(
                 label = { Text("Password") },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
-                enabled = !loginState.isLoading,
+                enabled = !state.isLoading,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = Color(0xFF2196F3),
@@ -95,15 +98,15 @@ fun LoginScreen(
             Spacer(Modifier.height(20.dp))
 
             Button(
-                onClick = { onLogin(email, password) },
+                onClick = { loginViewModel.login(email, password)},
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !loginState.isLoading && email.isNotBlank() && password.isNotBlank(),
+                enabled = !state.isLoading && email.isNotBlank() && password.isNotBlank(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF7DC7FF)
                 ),
                 shape = RoundedCornerShape(16.dp)
             ) {
-                if (loginState.isLoading) {
+                if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         color = Color.White
@@ -116,13 +119,16 @@ fun LoginScreen(
             Spacer(Modifier.height(12.dp))
 
             TextButton(
-                onClick = onNavigateToRegister,
-                enabled = !loginState.isLoading
+                onClick = {
+                    loginViewModel.clearState()
+                    onNavigateToRegister()
+                },
+                enabled = !state.isLoading
             ) {
                 Text("Don't have an account? Register")
             }
 
-            loginState.errorMessage?.let { error ->
+            state.errorMessage?.let { error ->
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = error,
@@ -139,11 +145,8 @@ fun LoginScreen(
 fun LoginScreenPreview() {
     ActionKnightTheme {
         LoginScreen(
-            loginState = AuthState(),
-            onLogin = { _, _ -> },
             onNavigateToRegister = { },
-            checkLoginStatus = { },
-            onLoginSuccess = {}
+            onNavigateToHome = {}
         )
     }
 }

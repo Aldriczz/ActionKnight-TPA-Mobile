@@ -33,12 +33,6 @@ fun AppNavigation(
     authViewModel: AuthViewModel = hiltViewModel(),
     activityViewModel: ActivityViewModel = hiltViewModel()
 ) {
-    val startDestination = if (authViewModel.isUserLoggedIn()) {
-        Home
-    } else {
-        Login
-    }
-
     NavHost(
         navController = navController,
         startDestination = Splash,
@@ -47,57 +41,36 @@ fun AppNavigation(
         composable<Splash> {
             SplashScreen(
                 onNavigateToNext = {
-                    navController.navigate(startDestination){
+                    navController.navigate(Login){
                         popUpTo(Splash) { inclusive = true }
                     }
                 }
             )
         }
         composable<Login> {
-            val loginState by authViewModel.loginState.collectAsState()
-
             LoginScreen(
-                loginState = loginState,
-                onLogin = { email, password ->
-                    authViewModel.login(email, password)
-                },
                 onNavigateToRegister = {
-                    authViewModel.clearState()
                     navController.navigate(Register) {
                         popUpTo(Login) { inclusive = true }
                     }
                 },
-                checkLoginStatus = {
-                    if(authViewModel.isUserLoggedIn()){
-                        navController.navigate(Home) {
-                            popUpTo(Login) { inclusive = true }
-                        }
-                    }
-                } ,
-                onLoginSuccess = {
-                    authViewModel.clearState()
+                onNavigateToHome = {
                     navController.navigate(Home) {
                         popUpTo(Login) { inclusive = true }
                     }
-                }
+                },
             )
         }
 
         composable<Register> {
-            val registerState by authViewModel.registerState.collectAsState()
-
             RegisterScreen(
-                registerState = registerState,
-                onRegister = { email, password, username, profilePictureUri ->
-                    authViewModel.register(email, password, username, profilePictureUri)
-                },
                 onNavigateToLogin = {
                     authViewModel.clearState()
                     navController.navigate(Login) {
                         popUpTo(Register) { inclusive = true }
                     }
                 },
-                onRegisterSuccess = {
+                onNavigateToHome = {
                     navController.navigate(Home) {
                         popUpTo(Register) { inclusive = true }
                     }
