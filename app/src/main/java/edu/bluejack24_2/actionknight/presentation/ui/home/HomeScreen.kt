@@ -1,17 +1,17 @@
 package edu.bluejack24_2.actionknight.presentation.ui.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.google.firebase.auth.FirebaseAuth
 import edu.bluejack24_2.actionknight.data.model.Activity
-import edu.bluejack24_2.actionknight.presentation.component.ActivityList
+import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
+import edu.bluejack24_2.actionknight.presentation.component.BottomNavigationBar
+import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
 import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityState
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
@@ -25,49 +25,26 @@ fun HomeScreen(
     val user = FirebaseAuth.getInstance().currentUser
     val userEmail = user?.email ?: "Guest"
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xFFEFF6FF)),
-        contentAlignment = Alignment.Center
-    ) {
+    Scaffold(
+        bottomBar = {
+            BottomNavigationBar()
+        },
+        containerColor = Color(0xFFEFF6FF),
+        contentWindowInsets = WindowInsets(0)
+    ) { innerPadding ->
+
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(24.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
-            Text(
-                text = "Welcome to Action Knight!",
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color(0xFF1976D2)
-            )
-            
-            Spacer(Modifier.height(16.dp))
-            
-            Text(
-                text = "Hello, $userEmail",
-                style = MaterialTheme.typography.bodyLarge
-            )
-            
-            Spacer(Modifier.height(32.dp))
-            
-            Button(
-                onClick = onLogout,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFFF5722)
-                )
-            ) {
-                Text("Logout", color = Color.White)
-            }
-        }
-        if (activityState.isLoading) {
-            CircularProgressIndicator()
-        } else if (activityState.errorMessage != null) {
-            Text("Error: ${activityState.errorMessage}", color = Color.Red)
-        } else {
-            ActivityList(activities = activityList)
+            HomeHeaderSection(userEmail, "", onLogout)
+            Spacer(modifier = Modifier.height(12.dp))
+            ActivityListCard(activityList, activityState)
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable
