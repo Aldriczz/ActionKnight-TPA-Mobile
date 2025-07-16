@@ -30,7 +30,7 @@ import coil.compose.AsyncImage
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.*
-import edu.bluejack24_2.actionknight.presentation.viewmodel.CreateActivityViewModel
+import edu.bluejack24_2.actionknight.presentation.ui.create_activity.CreateActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
