@@ -26,7 +26,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.presentation.ui.main.home.HomeScreen
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
-import edu.bluejack24_2.actionknight.presentation.viewmodel.CreateActivityViewModel
+import edu.bluejack24_2.actionknight.presentation.ui.create_activity.CreateActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
@@ -167,10 +167,8 @@ fun CreateActivityScreen(
 @Composable
 fun CreateActivityScreenPreview() {
     ActionKnightTheme {
-        HomeScreen(
-            activityList = emptyList(),
-            activityState = UIState(),
-            onLogout = { },
+        CreateActivityScreen(
+            onNavigateToHome = {}
         )
     }
 }

@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.ui.splash
+package edu.bluejack24_2.actionknight.presentation.ui.auth.splash
 
 import android.view.animation.OvershootInterpolator
 import androidx.compose.animation.core.Animatable

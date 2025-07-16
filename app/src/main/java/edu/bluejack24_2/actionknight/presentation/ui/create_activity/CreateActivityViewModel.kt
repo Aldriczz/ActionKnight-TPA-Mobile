@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.viewmodel
+package edu.bluejack24_2.actionknight.presentation.ui.create_activity
 
 import android.net.Uri
 import android.util.Log
@@ -7,11 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
 import com.cloudinary.android.callback.UploadCallback
-import com.google.type.DateTime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
-import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
@@ -21,7 +19,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
-import kotlin.uuid.Uuid
 
 @HiltViewModel
 class CreateActivityViewModel @Inject constructor(

@@ -4,10 +4,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import edu.bluejack24_2.actionknight.presentation.navigation.Home
 import edu.bluejack24_2.actionknight.presentation.ui.auth.login.LoginScreen
 import edu.bluejack24_2.actionknight.presentation.ui.auth.register.RegisterScreen
-import edu.bluejack24_2.actionknight.presentation.ui.splash.SplashScreen
+import edu.bluejack24_2.actionknight.presentation.ui.auth.splash.SplashScreen
 import kotlinx.serialization.Serializable
 
 @Serializable

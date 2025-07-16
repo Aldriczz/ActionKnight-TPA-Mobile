@@ -1,22 +1,15 @@
 package edu.bluejack24_2.actionknight.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.AuthGraph
-import edu.bluejack24_2.actionknight.presentation.navigation.graph.Login
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.MainGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.authGraph
-import edu.bluejack24_2.actionknight.presentation.viewmodel.AuthViewModel
 import edu.bluejack24_2.actionknight.presentation.ui.create_activity.CreateActivityScreen
 import edu.bluejack24_2.actionknight.presentation.ui.main.home.HomeScreen
-import edu.bluejack24_2.actionknight.presentation.viewmodel.ActivityViewModel
 import kotlinx.serialization.Serializable
 
 // Routes
@@ -27,8 +20,6 @@ import kotlinx.serialization.Serializable
 fun AppNavigation(
     navController: NavHostController,
     modifier: Modifier = Modifier,
-    authViewModel: AuthViewModel = hiltViewModel(),
-    activityViewModel: ActivityViewModel = hiltViewModel(),
 ) {
     NavHost(
         navController = navController,
@@ -41,17 +32,9 @@ fun AppNavigation(
             }
         })
         composable<Home> {
-            val activityList by activityViewModel.activities.collectAsState()
-            val activityState by activityViewModel.getActivitiesState.collectAsState()
-            LaunchedEffect(Unit) {
-                activityViewModel.getActivities()
-            }
             HomeScreen(
-                activityState = activityState,
-                activityList = activityList,
-                onLogout = {
-                    authViewModel.signOut()
-                    navController.navigate(Login) {
+                onNavigateToLogin = {
+                    navController.navigate(AuthGraph) {
                         popUpTo(Home) { inclusive = true }
                     }
                 }
@@ -61,9 +44,7 @@ fun AppNavigation(
         composable<CreateActivity> {
             CreateActivityScreen(
                 onNavigateToHome = {
-                    navController.navigate(Home) {
-                        popUpTo(CreateActivity) { inclusive = true }
-                    }
+                    navController.navigate(Home)
                 }
             )
         }
