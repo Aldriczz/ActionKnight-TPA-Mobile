@@ -42,6 +42,7 @@ fun RegisterScreen(
 
     LaunchedEffect(key1 = true) {
         if(registerViewModel.isUserLoggedIn()){
+            registerViewModel.clearState()
             onNavigateToHome()
         }
     }
