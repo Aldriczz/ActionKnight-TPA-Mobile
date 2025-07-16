@@ -1,54 +1,70 @@
 package edu.bluejack24_2.actionknight.presentation.ui.home
 
+import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.location.Geocoder
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.google.firebase.auth.FirebaseAuth
-import edu.bluejack24_2.actionknight.data.model.Activity
-import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
-import edu.bluejack24_2.actionknight.presentation.component.BottomNavigationBar
-import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
-import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.*
 import edu.bluejack24_2.actionknight.presentation.viewmodel.CreateActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.*
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateActivityScreen(
-    onNavigateToHome : () -> Unit,
+    onNavigateToHome: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val createActivityViewModel : CreateActivityViewModel = hiltViewModel()
+    val createActivityViewModel: CreateActivityViewModel = hiltViewModel()
     val state = createActivityViewModel.createActivityState.collectAsState().value
+
+    val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var goals by remember { mutableStateOf("") }
+    var points by remember { mutableStateOf(0f) }
+    var qualifications by remember { mutableStateOf(listOf<String>()) }
+    var qualificationInput by remember { mutableStateOf("") }
     var activityPictureUri by remember { mutableStateOf<Uri?>(null) }
+    var selectedDateTime by remember { mutableStateOf<Calendar?>(null) }
+    var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
+    var locationAddress by remember { mutableStateOf<String?>(null) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        activityPictureUri = uri
-    }
+    ) { uri -> activityPictureUri = uri }
+
+    val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
 
     LaunchedEffect(state) {
         if (state.isSuccess) {
@@ -57,84 +73,155 @@ fun CreateActivityScreen(
         }
     }
 
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(Color(0xFFEFF6FF)),
-        contentAlignment = Alignment.Center
-    ) {
+    Scaffold(containerColor = Color(0xFFEFF6FF)) { paddingValues ->
         Column(
-            modifier = Modifier
-                .padding(24.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(Color.White)
-                .padding(24.dp)
-                .fillMaxWidth(),
+            modifier = modifier
+                .padding(paddingValues)
+                .fillMaxSize()
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Create Account", style = MaterialTheme.typography.headlineSmall)
-            Spacer(Modifier.height(16.dp))
+            Text("Create Activities", style = MaterialTheme.typography.headlineSmall)
 
-            // Profile Picture
-            Button(
-                onClick = {
-                    photoPickerLauncher.launch(
-                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                    )
-                },
-                enabled = !state.isLoading
+            Box(
+                modifier = Modifier
+                    .padding(vertical = 16.dp)
+                    .size(160.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .border(1.dp, Color.Gray.copy(alpha = 0.5f))
+                    .clickable {
+                        photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    },
+                contentAlignment = Alignment.Center
             ) {
-                Text("Select Profile Picture")
+                if (activityPictureUri != null) {
+                    AsyncImage(
+                        model = activityPictureUri,
+                        contentDescription = "Uploaded Photo",
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Text("Upload Photo", color = Color.Gray)
+                }
             }
 
-            activityPictureUri?.let { uri ->
-                Spacer(Modifier.height(8.dp))
-                AsyncImage(
-                    model = uri,
-                    contentDescription = "Profile Picture",
-                    modifier = Modifier
-                        .size(80.dp)
-                        .clip(RoundedCornerShape(40.dp))
+            TextField(value = name, onValueChange = { name = it }, label = { Text("Activities Name") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+
+            val formattedDate = selectedDateTime?.let { dateFormatter.format(it.time) } ?: ""
+            OutlinedTextField(
+                value = formattedDate,
+                onValueChange = {},
+                readOnly = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val calendar = Calendar.getInstance()
+                        DatePickerDialog(
+                            context, { _, y, m, d ->
+                                TimePickerDialog(
+                                    context, { _, h, min ->
+                                        calendar.set(y, m, d, h, min)
+                                        selectedDateTime = calendar
+                                    },
+                                    calendar.get(Calendar.HOUR_OF_DAY),
+                                    calendar.get(Calendar.MINUTE),
+                                    true
+                                ).show()
+                            },
+                            calendar.get(Calendar.YEAR),
+                            calendar.get(Calendar.MONTH),
+                            calendar.get(Calendar.DAY_OF_MONTH)
+                        ).show()
+                    },
+                label = { Text("Select Date and Time") },
+                enabled = false
+            )
+
+            Spacer(Modifier.height(12.dp))
+
+            Text("Select Location", style = MaterialTheme.typography.labelLarge)
+
+            val cameraPositionState = rememberCameraPositionState {
+                position = CameraPosition.fromLatLngZoom(LatLng(-6.2, 106.8), 10f)
+            }
+
+            GoogleMap(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp),
+                cameraPositionState = cameraPositionState,
+                onMapClick = { latLng ->
+                    selectedLocation = latLng
+                    coroutineScope.launch(Dispatchers.IO) {
+                        val geocoder = Geocoder(context, Locale.getDefault())
+                        try {
+                            val addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1)
+                            if (!addresses.isNullOrEmpty()) {
+                                locationAddress = addresses[0].getAddressLine(0)
+                            } else {
+                                locationAddress = "Unknown location"
+                            }
+                        } catch (e: Exception) {
+                            locationAddress = "Location lookup failed"
+                        }
+                    }
+                }
+            ) {
+                selectedLocation?.let {
+                    Marker(state = MarkerState(position = it))
+                }
+            }
+
+            locationAddress?.let {
+                Text("Selected Location: $it", modifier = Modifier.padding(top = 8.dp), color = Color.DarkGray)
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            TextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+            Spacer(Modifier.height(12.dp))
+            TextField(value = goals, onValueChange = { goals = it }, label = { Text("Goals") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+            Spacer(Modifier.height(12.dp))
+
+            Text("Points: ${points.toInt()}")
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Slider(value = points, onValueChange = { points = it }, valueRange = 0f..100f, modifier = Modifier.weight(1f))
+                Spacer(modifier = Modifier.width(12.dp))
+                OutlinedTextField(
+                    value = points.toInt().toString(),
+                    onValueChange = {
+                        val value = it.toIntOrNull()
+                        if (value != null && value in 0..100) points = value.toFloat()
+                    },
+                    modifier = Modifier.width(64.dp),
+                    singleLine = true
                 )
             }
 
             Spacer(Modifier.height(12.dp))
 
-            TextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Activity Name") },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                singleLine = true,
-                enabled = !state.isLoading,
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
-                )
-            )
-            Spacer(Modifier.height(12.dp))
+            Text("Qualifications", style = MaterialTheme.typography.labelLarge)
+            Row {
+                OutlinedTextField(value = qualificationInput, onValueChange = { qualificationInput = it }, modifier = Modifier.weight(1f), placeholder = { Text("Type here") })
+                IconButton(onClick = {
+                    if (qualificationInput.isNotBlank()) {
+                        qualifications = qualifications + qualificationInput
+                        qualificationInput = ""
+                    }
+                }) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Qualification")
+                }
+            }
+            qualifications.forEach {
+                OutlinedTextField(value = it, onValueChange = {}, enabled = false, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+            }
 
-            TextField(
-                value = description,
-                onValueChange = { description = it },
-                label = { Text("Activity Description") },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                singleLine = true,
-                enabled = !state.isLoading,
-                visualTransformation = PasswordVisualTransformation(),
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
-                )
-            )
-            Spacer(Modifier.height(20.dp))
+            Spacer(Modifier.height(24.dp))
 
-            val isFormValid = name.isNotBlank() &&
-                    description.isNotBlank() && activityPictureUri.toString().isNotBlank()
+            val isFormValid = name.isNotBlank() && description.isNotBlank() && goals.isNotBlank() &&
+                    activityPictureUri != null && selectedDateTime != null && selectedLocation != null
 
             Button(
                 onClick = {
@@ -145,36 +232,26 @@ fun CreateActivityScreen(
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = !state.isLoading && isFormValid,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF7DC7FF)
-                ),
-                shape = RoundedCornerShape(16.dp)
+                enabled = isFormValid && !state.isLoading,
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7DC7FF)),
+                shape = RoundedCornerShape(12.dp)
             ) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = Color.White
-                    )
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White)
                 } else {
-                    Text("Register")
+                    Text("Create Event")
                 }
             }
+
+            Spacer(Modifier.height(24.dp))
         }
     }
-
-
 }
-
 
 @Preview(showBackground = true)
 @Composable
 fun CreateActivityScreenPreview() {
     ActionKnightTheme {
-        HomeScreen(
-            activityList = emptyList(),
-            activityState = UIState(),
-            onLogout = { },
-        )
+        CreateActivityScreen(onNavigateToHome = {})
     }
 }
