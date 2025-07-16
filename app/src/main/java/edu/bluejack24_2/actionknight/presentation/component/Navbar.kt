@@ -3,6 +3,7 @@ package edu.bluejack24_2.actionknight.presentation.component
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material3.Icon
@@ -19,6 +20,7 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.CreateActivityGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.MainGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.graph.ProfileGraph
 
 data class BottomNavItem(
     val route: Any,
@@ -37,6 +39,10 @@ fun BottomNavigationBar(
         BottomNavItem(
             route = CreateActivityGraph,
             icon = { Icon(Icons.Default.Add, contentDescription = "Add") },
+        ),
+        BottomNavItem(
+            route = ProfileGraph,
+            icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Profile") },
         )
     )
 
