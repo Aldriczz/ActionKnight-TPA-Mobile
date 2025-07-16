@@ -1,25 +1,26 @@
-package edu.bluejack24_2.actionknight.presentation.viewmodel
+package edu.bluejack24_2.actionknight.presentation.ui.main.home
 
-import android.net.Uri
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import com.google.type.DateTime
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
-import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
+import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class ActivityViewModel @Inject constructor(
+class HomeViewModel @Inject constructor(
+    private val userRepository: UserRepository,
     private val activityRepository: ActivityRepository
 ) : ViewModel() {
+
+    fun signOut() {
+        userRepository.signOut()
+    }
 
     private val _activities = MutableStateFlow<List<Activity>>(emptyList())
     val activities: StateFlow<List<Activity>> = _activities.asStateFlow()
