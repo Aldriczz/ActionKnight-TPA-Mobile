@@ -23,7 +23,7 @@ import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 @Composable
 fun RegisterScreen(
     onNavigateToLogin: () -> Unit,
-    onNavigateToHome: () -> Unit,
+    onNavigateToMain: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val registerViewModel: RegisterViewModel = hiltViewModel()
@@ -43,14 +43,14 @@ fun RegisterScreen(
     LaunchedEffect(key1 = true) {
         if(registerViewModel.isUserLoggedIn()){
             registerViewModel.clearState()
-            onNavigateToHome()
+            onNavigateToMain()
         }
     }
 
     LaunchedEffect(state) {
         if (state.isSuccess) {
             registerViewModel.clearState()
-            onNavigateToHome()
+            onNavigateToMain()
         }
     }
 
@@ -224,7 +224,7 @@ fun RegisterScreenPreview() {
     ActionKnightTheme {
         RegisterScreen(
             onNavigateToLogin = { },
-            onNavigateToHome = {}
+            onNavigateToMain = {}
         )
     }
 }

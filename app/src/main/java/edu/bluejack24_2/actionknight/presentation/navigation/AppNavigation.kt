@@ -5,16 +5,13 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import edu.bluejack24_2.actionknight.presentation.navigation.graph.AuthGraph
-import edu.bluejack24_2.actionknight.presentation.navigation.graph.MainGraph
-import edu.bluejack24_2.actionknight.presentation.navigation.graph.authGraph
-import edu.bluejack24_2.actionknight.presentation.ui.create_activity.CreateActivityScreen
-import edu.bluejack24_2.actionknight.presentation.ui.main.home.HomeScreen
-import kotlinx.serialization.Serializable
-
-// Routes
-@Serializable object Home
-@Serializable object CreateActivity
+import edu.bluejack24_2.actionknight.presentation.navigation.auth.AuthGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.auth.Login
+import edu.bluejack24_2.actionknight.presentation.navigation.auth.Splash
+import edu.bluejack24_2.actionknight.presentation.navigation.auth.authGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.main.MainAppGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.main.mainAppGraph
+import edu.bluejack24_2.actionknight.presentation.ui.auth.splash.SplashScreen
 
 @Composable
 fun AppNavigation(
@@ -23,30 +20,27 @@ fun AppNavigation(
 ) {
     NavHost(
         navController = navController,
-        startDestination = AuthGraph,
+        startDestination = Splash,
         modifier = modifier
     ) {
-        authGraph(navController, navigateToHome = {
-            navController.navigate(MainGraph) {
-                popUpTo(AuthGraph) { inclusive = true }
-            }
-        })
-        composable<Home> {
-            HomeScreen(
-                onNavigateToLogin = {
-                    navController.navigate(AuthGraph) {
-                        popUpTo(Home) { inclusive = true }
+        composable<Splash> {
+            SplashScreen(
+                onNavigateToNext = {
+                    navController.navigate(AuthGraph){
+                        popUpTo(Splash) { inclusive = true }
                     }
                 }
             )
         }
-
-        composable<CreateActivity> {
-            CreateActivityScreen(
-                onNavigateToHome = {
-                    navController.navigate(Home)
-                }
-            )
-        }
+        authGraph(navController, navigateToMain = {
+            navController.navigate(MainAppGraph) {
+                popUpTo(AuthGraph) { inclusive = true }
+            }
+        })
+        mainAppGraph(navController, navigateToAuth = {
+            navController.navigate(AuthGraph){
+                popUpTo(MainAppGraph) { inclusive = true }
+            }
+        })
     }
 }

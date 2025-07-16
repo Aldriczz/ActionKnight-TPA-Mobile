@@ -1,6 +1,23 @@
 package edu.bluejack24_2.actionknight.presentation.navigation.graph
 
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.composable
+import androidx.navigation.navigation
+import edu.bluejack24_2.actionknight.presentation.ui.main.home.HomeScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
 object MainGraph
+
+@Serializable object Home
+
+fun NavGraphBuilder.mainGraph(navController: NavHostController, navigateToAuth: () -> Unit){
+    navigation<MainGraph>(startDestination = Home){
+        composable<Home> {
+            HomeScreen(
+                onNavigateToAuth = navigateToAuth
+            )
+        }
+    }
+}

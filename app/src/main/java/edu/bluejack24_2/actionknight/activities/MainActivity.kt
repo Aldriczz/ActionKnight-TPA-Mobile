@@ -10,10 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
 import edu.bluejack24_2.actionknight.presentation.navigation.AppNavigation
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
+import androidx.compose.runtime.getValue
+import androidx.navigation.NavDestination.Companion.hierarchy
+import edu.bluejack24_2.actionknight.presentation.component.BottomNavigationBar
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -25,8 +29,21 @@ class MainActivity : ComponentActivity() {
         setContent {
             ActionKnightTheme {
                 val navController = rememberNavController()
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+
+                val showBottomBar = navBackStackEntry?.destination?.let { destination ->
+                    destination.hierarchy.any {
+                        it.route?.contains("MainAppGraph") == true
+                    }
+                } == true
                 
-                Scaffold(modifier = Modifier.fillMaxSize().background(Color(0xFFEFF6FF))) { innerPadding ->
+                Scaffold(modifier = Modifier.fillMaxSize().background(Color(0xFFEFF6FF)),
+                    bottomBar = {
+                        if (showBottomBar) {
+                            BottomNavigationBar(navController = navController)
+                        }
+                    },
+                    ) { innerPadding ->
                     AppNavigation(
                         navController = navController,
                         modifier = Modifier.padding(innerPadding)

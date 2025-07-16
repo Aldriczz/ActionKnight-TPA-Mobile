@@ -22,7 +22,7 @@ import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
 fun HomeScreen(
-    onNavigateToLogin: () -> Unit,
+    onNavigateToAuth: () -> Unit,
 ) {
     val user = FirebaseAuth.getInstance().currentUser
     val userEmail = user?.email ?: "Guest"
@@ -33,9 +33,6 @@ fun HomeScreen(
         homeViewModel.getActivities()
     }
     Scaffold(
-        bottomBar = {
-            BottomNavigationBar()
-        },
         containerColor = Color(0xFFEFF6FF),
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
@@ -47,7 +44,7 @@ fun HomeScreen(
         ) {
             HomeHeaderSection(userEmail, "", {
                 homeViewModel.signOut()
-                onNavigateToLogin()
+                onNavigateToAuth()
             })
             Spacer(modifier = Modifier.height(12.dp))
             ActivityListCard(activityList, activityState)
@@ -61,9 +58,7 @@ fun HomeScreen(
 fun MainScreenPreview() {
     ActionKnightTheme {
         HomeScreen(
-            activityList = emptyList(),
-            activityState = UIState(),
-            onNavigateToLogin = {},
+            onNavigateToAuth = {},
         )
     }
 }

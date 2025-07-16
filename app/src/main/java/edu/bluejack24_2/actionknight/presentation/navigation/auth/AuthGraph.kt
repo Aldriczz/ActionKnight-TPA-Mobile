@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.navigation.graph
+package edu.bluejack24_2.actionknight.presentation.navigation.auth
 
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -16,23 +16,14 @@ object AuthGraph
 @Serializable object Register
 @Serializable object Splash
 
-fun NavGraphBuilder.authGraph(navController: NavHostController, navigateToHome: () -> Unit) {
-    navigation<AuthGraph>(startDestination = Splash) {
-        composable<Splash> {
-            SplashScreen(
-                onNavigateToNext = {
-                    navController.navigate(Login){
-                        popUpTo(Splash) { inclusive = true }
-                    }
-                }
-            )
-        }
+fun NavGraphBuilder.authGraph(navController: NavHostController, navigateToMain: () -> Unit) {
+    navigation<AuthGraph>(startDestination = Login) {
         composable<Login> {
             LoginScreen(
                 onNavigateToRegister = {
                     navController.navigate(Register)
                 },
-                onNavigateToHome = navigateToHome
+                onNavigateToMain = navigateToMain
             )
         }
         composable<Register> {
@@ -40,7 +31,7 @@ fun NavGraphBuilder.authGraph(navController: NavHostController, navigateToHome: 
                 onNavigateToLogin = {
                     navController.navigate(Login)
                 },
-                onNavigateToHome = navigateToHome
+                onNavigateToMain = navigateToMain
             )
         }
     }

@@ -18,7 +18,7 @@ import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 @Composable
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
-    onNavigateToHome: () -> Unit,
+    onNavigateToMain: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var email by remember { mutableStateOf("") }
@@ -28,14 +28,14 @@ fun LoginScreen(
 
     LaunchedEffect(key1 = true) {
        if(loginViewModel.isUserLoggedIn()){
-           onNavigateToHome()
+           onNavigateToMain()
        }
     }
 
     LaunchedEffect(state) {
         if (state.isSuccess) {
             loginViewModel.clearState()
-            onNavigateToHome()
+            onNavigateToMain()
         }
     }
 
@@ -145,7 +145,7 @@ fun LoginScreenPreview() {
     ActionKnightTheme {
         LoginScreen(
             onNavigateToRegister = { },
-            onNavigateToHome = {}
+            onNavigateToMain = {}
         )
     }
 }
