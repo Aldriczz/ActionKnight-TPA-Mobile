@@ -6,8 +6,9 @@ import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
 import com.cloudinary.android.callback.UploadCallback
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
+import javax.inject.Inject
 
-class CloudinaryServiceImpl() : CloudinaryService{
+class CloudinaryServiceImpl @Inject constructor() : CloudinaryService{
     override fun uploadImageToCloudinary(uri: Uri, onComplete: (String?) -> Unit){
         MediaManager.get().upload(uri).callback(object : UploadCallback {
             override fun onStart(requestId: String?) {
