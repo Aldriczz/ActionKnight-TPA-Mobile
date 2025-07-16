@@ -43,12 +43,21 @@ fun BottomNavigationBar(
         val entry by navController.currentBackStackEntryAsState()
         val currentDestination = entry?.destination
         navDestinations.forEach { destination ->
+            val isCurrentDestination = currentDestination?.hierarchy?.any {
+                it.hasRoute(destination.route::class)
+            } == true
             NavigationBarItem(
-                selected = currentDestination?.hierarchy?.any {
-                    it.hasRoute(destination.route::class)
-                } == true,
+                selected = isCurrentDestination,
                 onClick = {
-                    navController.navigate(destination.route)
+                    if(!isCurrentDestination){
+                        navController.navigate(destination.route) {
+                            popUpTo(destination.route::class) {
+                                inclusive = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
                 },
                 icon = {
                     destination.icon
