@@ -27,19 +27,19 @@ fun BottomNavigationBar() {
         )
         NavigationBarItem(
             colors = NavigationBarItemDefaults.colors(Color.Gray),
-            icon = { Icon(Icons.Default.List, contentDescription = "Schedule") },
+            icon = { Icon(Icons.Default.List, contentDescription = "History") },
             selected = false,
             onClick = { }
         )
         NavigationBarItem(
             colors = NavigationBarItemDefaults.colors(Color.Gray),
-            icon = { Icon(Icons.Default.Add, contentDescription = "Add Activity") },
+            icon = { Icon(Icons.Default.Add, contentDescription = "Add") },
             selected = false,
             onClick = { }
         )
         NavigationBarItem(
             colors = NavigationBarItemDefaults.colors(Color.Gray),
-            icon = { Icon(Icons.Default.DateRange, contentDescription = "Calender") },
+            icon = { Icon(Icons.Default.DateRange, contentDescription = "Calendar") },
             selected = false,
             onClick = { }
         )

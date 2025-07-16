@@ -17,7 +17,7 @@ object AuthGraph
 @Serializable object Register
 @Serializable object Splash
 
-fun NavGraphBuilder.authGraph(navController: NavHostController){
+fun NavGraphBuilder.authGraph(navController: NavHostController, navigateToHome: () -> Unit) {
     navigation<AuthGraph>(startDestination = Splash) {
         composable<Splash> {
             SplashScreen(
@@ -33,11 +33,7 @@ fun NavGraphBuilder.authGraph(navController: NavHostController){
                 onNavigateToRegister = {
                     navController.navigate(Register)
                 },
-                onNavigateToHome = {
-                    navController.navigate(Home) {
-                        popUpTo(Login) { inclusive = true }
-                    }
-                },
+                onNavigateToHome = navigateToHome
             )
         }
         composable<Register> {
@@ -45,11 +41,7 @@ fun NavGraphBuilder.authGraph(navController: NavHostController){
                 onNavigateToLogin = {
                     navController.navigate(Login)
                 },
-                onNavigateToHome = {
-                    navController.navigate(Home) {
-                        popUpTo(Register) { inclusive = true }
-                    }
-                }
+                onNavigateToHome = navigateToHome
             )
         }
     }

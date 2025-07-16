@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.ui.home
+package edu.bluejack24_2.actionknight.presentation.ui.create_activity
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,11 +24,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.google.firebase.auth.FirebaseAuth
-import edu.bluejack24_2.actionknight.data.model.Activity
-import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
-import edu.bluejack24_2.actionknight.presentation.component.BottomNavigationBar
-import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
+import edu.bluejack24_2.actionknight.presentation.ui.main.home.HomeScreen
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import edu.bluejack24_2.actionknight.presentation.viewmodel.CreateActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
