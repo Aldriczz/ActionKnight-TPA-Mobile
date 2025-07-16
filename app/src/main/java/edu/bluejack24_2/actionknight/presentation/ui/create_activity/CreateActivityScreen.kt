@@ -59,15 +59,18 @@ fun CreateActivityScreen(
     var qualificationsAppend by remember { mutableStateOf("") }
     var qualificationInput by remember { mutableStateOf("") }
     var activityPictureUri by remember { mutableStateOf<Uri?>(null) }
-    var selectedDateTime by remember { mutableStateOf<Calendar?>(null) }
+    var selectedStartDateTime by remember { mutableStateOf<Calendar?>(null) }
+    var selectedEndDateTime by remember { mutableStateOf<Calendar?>(null) }
     var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
-    var locationAddress by remember { mutableStateOf<String?>(null) }
+    var locationAddress by remember { mutableStateOf("") }
+    var endTimeError by remember { mutableStateOf<String?>(null) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri -> activityPictureUri = uri }
 
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
+    val timeFormatter = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
 
     LaunchedEffect(state) {
         if (state.isSuccess) {
@@ -112,9 +115,9 @@ fun CreateActivityScreen(
             TextField(value = name, onValueChange = { name = it }, label = { Text("Activities Name") }, modifier = Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))
 
-            val formattedDate = selectedDateTime?.let { dateFormatter.format(it.time) } ?: ""
+            val formattedStartDate = selectedStartDateTime?.let { dateFormatter.format(it.time) } ?: ""
             OutlinedTextField(
-                value = formattedDate,
+                value = formattedStartDate,
                 onValueChange = {},
                 readOnly = true,
                 modifier = Modifier
@@ -126,7 +129,7 @@ fun CreateActivityScreen(
                                 TimePickerDialog(
                                     context, { _, h, min ->
                                         calendar.set(y, m, d, h, min)
-                                        selectedDateTime = calendar
+                                        selectedStartDateTime = calendar
                                     },
                                     calendar.get(Calendar.HOUR_OF_DAY),
                                     calendar.get(Calendar.MINUTE),
@@ -138,9 +141,70 @@ fun CreateActivityScreen(
                             calendar.get(Calendar.DAY_OF_MONTH)
                         ).show()
                     },
-                label = { Text("Select Date and Time") },
+                label = { Text("Select Start Date and Time") },
                 enabled = false
             )
+
+            Spacer(Modifier.height(12.dp))
+
+            val formattedEndTime = selectedEndDateTime?.let { timeFormatter.format(it.time) } ?: ""
+            OutlinedTextField(
+                value = formattedEndTime,
+                onValueChange = {},
+                readOnly = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        val calendar = Calendar.getInstance()
+                        TimePickerDialog(
+                            context,
+                            { _, hour, minute ->
+                                val calendar = Calendar.getInstance()
+                                calendar.set(Calendar.HOUR_OF_DAY, hour)
+                                calendar.set(Calendar.MINUTE, minute)
+                                calendar.set(Calendar.SECOND, 0)
+                                calendar.set(Calendar.MILLISECOND, 0)
+
+                                selectedStartDateTime?.let { startCalendar ->
+                                    val endTimeOnly = Calendar.getInstance().apply {
+                                        time = calendar.time
+                                    }
+                                    val startTimeOnly = Calendar.getInstance().apply {
+                                        set(Calendar.HOUR_OF_DAY, startCalendar.get(Calendar.HOUR_OF_DAY))
+                                        set(Calendar.MINUTE, startCalendar.get(Calendar.MINUTE))
+                                    }
+
+                                    if (endTimeOnly.before(startTimeOnly) || endTimeOnly == startTimeOnly) {
+                                        endTimeError = "End time must be after start time."
+                                        selectedEndDateTime = null
+                                    } else {
+                                        selectedEndDateTime = calendar
+                                        endTimeError = null
+                                    }
+                                } ?: run {
+                                    selectedEndDateTime = calendar
+                                    endTimeError = null
+                                }
+                            },
+                            Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+                            Calendar.getInstance().get(Calendar.MINUTE),
+                            true
+                        ).show()
+                    },
+                label = { Text("Select End Time") },
+                enabled = false
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            if (endTimeError != null) {
+                Text(
+                    text = endTimeError ?: "",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.align(Alignment.Start).padding(top = 4.dp)
+                )
+            }
 
             Spacer(Modifier.height(12.dp))
 
@@ -177,9 +241,9 @@ fun CreateActivityScreen(
                 }
             }
 
-            locationAddress?.let {
-                Text("Selected Location: $it", modifier = Modifier.padding(top = 8.dp), color = Color.DarkGray)
-            }
+            Spacer(Modifier.height(8.dp))
+
+            TextField(value = locationAddress, onValueChange = { locationAddress = it }, label = { Text("Location") }, modifier = Modifier.fillMaxWidth())
 
             Spacer(Modifier.height(12.dp))
 
@@ -228,7 +292,8 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(24.dp))
 
             val isFormValid = name.isNotBlank() && description.isNotBlank() && goals.isNotBlank() &&
-                    activityPictureUri != null && selectedDateTime != null && selectedLocation != null
+                    activityPictureUri != null && selectedStartDateTime != null && selectedLocation != null
+                    && endTimeError == null
 
             Button(
                 onClick = {
@@ -242,7 +307,8 @@ fun CreateActivityScreen(
                         pointRewards = points.toInt(),
                         qualifications = qualificationsAppend,
                         briefDescription = briefDescription,
-                        dateTime = Timestamp(selectedDateTime!!.time)
+                        startDateTime = Timestamp(selectedStartDateTime!!.time),
+                        endDateTime = Timestamp(selectedEndDateTime!!.time)
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),

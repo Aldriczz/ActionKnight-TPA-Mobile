@@ -52,7 +52,7 @@ fun ActivityCard(activity: Activity) {
                 .clip(RoundedCornerShape(24.dp))
         )
 
-        val localDateTime = activity.datetime.toDate().toInstant()
+        val localDateTime = activity.startDatetime.toDate().toInstant()
             .atZone(ZoneId.systemDefault()).toLocalDate()
         val day = localDateTime.dayOfMonth.toString()
         val month = localDateTime.month.name.take(3).capitalize()
@@ -106,13 +106,18 @@ fun ActivityCard(activity: Activity) {
                             )
                             Spacer(Modifier.width(4.dp))
 
-                            val formatter = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm")
-                            val dateTimeStr = activity.datetime.toDate()
-                                .toInstant()
+                            val start = activity.startDatetime.toDate().toInstant()
                                 .atZone(ZoneId.systemDefault())
-                                .format(formatter)
 
-                            Text(dateTimeStr, style = MaterialTheme.typography.bodyMedium)
+                            val end = activity.endDatetime.toDate().toInstant()
+                                .atZone(ZoneId.systemDefault())
+
+                            val fullDateFormatter = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm")
+                            val timeOnlyFormatter = DateTimeFormatter.ofPattern("HH:mm")
+
+                            val dateRangeStr = "${start.format(fullDateFormatter)} - ${end.format(timeOnlyFormatter)}"
+
+                            Text(dateRangeStr, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
 

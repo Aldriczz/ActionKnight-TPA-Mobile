@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.component
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -39,7 +40,7 @@ fun BottomNavigationBar(
         )
     )
 
-    NavigationBar(containerColor = Color.White, modifier = Modifier.height(86.dp)) {
+    NavigationBar(containerColor = Color.White, modifier = Modifier.height(76.dp).fillMaxWidth()) {
         val entry by navController.currentBackStackEntryAsState()
         val currentDestination = entry?.destination
         navDestinations.forEach { destination ->
@@ -47,6 +48,7 @@ fun BottomNavigationBar(
                 it.hasRoute(destination.route::class)
             } == true
             NavigationBarItem(
+                modifier = Modifier.height(24.dp).fillMaxWidth(),
                 selected = isCurrentDestination,
                 onClick = {
                     println("Destination: ${destination.route}, Current: ${currentDestination?.route}")
@@ -61,7 +63,7 @@ fun BottomNavigationBar(
                     }
                 },
                 icon = {
-                    destination.icon
+                    destination.icon()
                 },
             )
         }
