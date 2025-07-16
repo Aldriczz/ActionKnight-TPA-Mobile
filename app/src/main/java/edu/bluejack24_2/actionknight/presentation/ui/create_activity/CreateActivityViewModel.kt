@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
 import com.cloudinary.android.callback.UploadCallback
+import com.google.firebase.Timestamp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -30,13 +31,13 @@ class CreateActivityViewModel @Inject constructor(
     val createActivityState: StateFlow<UIState> = _createActivityState.asStateFlow()
 
     fun createActivity(name : String, pictureUri : Uri,
-//                       location : String,
-//                       dateTime: DateTime,
+                       location : String,
+                       dateTime: Timestamp,
                        description : String,
-//                       briefDescription : String,
-//                       goals : String,
-//                       qualifications : String,
-//                       pointRewards : Int
+                       briefDescription : String,
+                       goals : String,
+                       qualifications : String,
+                       pointRewards : Int
     ) {
         viewModelScope.launch {
             _createActivityState.value = UIState(isLoading = true)
@@ -53,13 +54,15 @@ class CreateActivityViewModel @Inject constructor(
                         name = name,
                         creatorId = creatorId,
                         pictureUrl = pictureUrl ?: "",
-//                        location = location,
-//                datetime = dateTime.,
+                        location = location,
+                        datetime = dateTime,
                         description = description,
-//                        briefDescription = briefDescription,
-//                        goals = goals,
-//                        qualifications = qualifications,
-//                        pointRewards = pointRewards
+                        briefDescription = briefDescription,
+                        goals = goals,
+                        qualifications = qualifications,
+                        pointRewards = pointRewards,
+                        score = pointRewards,
+                        status = "pending"
                     )
 
                     when (val result = activityRepository.createActivity(newActivity)) {

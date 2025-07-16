@@ -78,10 +78,10 @@ fun ActivityCard(activity: Activity) {
                 .padding(16.dp)
         ) {
             Column {
-                Text(activity.name, style = MaterialTheme.typography.titleLarge, color = Color.Black)
+                Text(activity.name, style = MaterialTheme.typography.titleMedium, color = Color.Black)
                 Text("By Stellar Squad", style = MaterialTheme.typography.bodySmall, color = Color.Gray)
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 Row (
                     verticalAlignment = Alignment.CenterVertically,
@@ -92,19 +92,27 @@ fun ActivityCard(activity: Activity) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.Place, contentDescription = "Location", tint = Color.Gray, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(4.dp))
-                            Text(activity.location, style = MaterialTheme.typography.bodyMedium)
+                            Text(activity.location, style = MaterialTheme.typography.bodySmall)
                         }
 
                         Spacer(modifier = Modifier.height(4.dp))
 
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.DateRange, contentDescription = "Time", tint = Color.Gray, modifier = Modifier.size(16.dp))
+                            Icon(
+                                Icons.Default.DateRange,
+                                contentDescription = "Time",
+                                tint = Color.Gray,
+                                modifier = Modifier.size(16.dp)
+                            )
                             Spacer(Modifier.width(4.dp))
-                            val formatter = DateTimeFormatter.ofPattern("HH:mm")
-                            val timeStr = activity.datetime.toDate().toInstant()
-                                .atZone(ZoneId.systemDefault()).toLocalTime()
+
+                            val formatter = DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm")
+                            val dateTimeStr = activity.datetime.toDate()
+                                .toInstant()
+                                .atZone(ZoneId.systemDefault())
                                 .format(formatter)
-                            Text(timeStr, style = MaterialTheme.typography.bodyMedium)
+
+                            Text(dateTimeStr, style = MaterialTheme.typography.bodyMedium)
                         }
                     }
 

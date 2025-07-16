@@ -39,7 +39,7 @@ fun BottomNavigationBar(
         )
     )
 
-    NavigationBar(containerColor = Color.White, modifier = Modifier.height(56.dp)) {
+    NavigationBar(containerColor = Color.White, modifier = Modifier.height(86.dp)) {
         val entry by navController.currentBackStackEntryAsState()
         val currentDestination = entry?.destination
         navDestinations.forEach { destination ->

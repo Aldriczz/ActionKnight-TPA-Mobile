@@ -29,6 +29,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.firebase.Timestamp
 import com.google.maps.android.compose.*
 import edu.bluejack24_2.actionknight.presentation.ui.create_activity.CreateActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
@@ -51,9 +52,11 @@ fun CreateActivityScreen(
 
     var name by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
+    var briefDescription by remember { mutableStateOf("") }
     var goals by remember { mutableStateOf("") }
     var points by remember { mutableStateOf(0f) }
     var qualifications by remember { mutableStateOf(listOf<String>()) }
+    var qualificationsAppend by remember { mutableStateOf("") }
     var qualificationInput by remember { mutableStateOf("") }
     var activityPictureUri by remember { mutableStateOf<Uri?>(null) }
     var selectedDateTime by remember { mutableStateOf<Calendar?>(null) }
@@ -180,8 +183,12 @@ fun CreateActivityScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            TextField(value = briefDescription, onValueChange = { briefDescription = it }, label = { Text("Brief Description") }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+
             TextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Spacer(Modifier.height(12.dp))
+
             TextField(value = goals, onValueChange = { goals = it }, label = { Text("Goals") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Spacer(Modifier.height(12.dp))
 
@@ -225,10 +232,17 @@ fun CreateActivityScreen(
 
             Button(
                 onClick = {
+                    qualificationsAppend = qualifications.joinToString(", ")
                     createActivityViewModel.createActivity(
                         name = name,
+                        location = locationAddress!!,
                         description = description,
-                        pictureUri = activityPictureUri!!
+                        pictureUri = activityPictureUri!!,
+                        goals = goals,
+                        pointRewards = points.toInt(),
+                        qualifications = qualificationsAppend,
+                        briefDescription = briefDescription,
+                        dateTime = Timestamp(selectedDateTime!!.time)
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
