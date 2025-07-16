@@ -21,7 +21,13 @@ fun NavGraphBuilder.authGraph(navController: NavHostController, navigateToMain: 
         composable<Login> {
             LoginScreen(
                 onNavigateToRegister = {
-                    navController.navigate(Register)
+                    if(!navController.popBackStack(route = Register, inclusive = false)){
+                        navController.navigate(Register) {
+                            popUpTo(Login) {
+                                inclusive = false
+                            }
+                        }
+                    }
                 },
                 onNavigateToMain = navigateToMain
             )
@@ -29,7 +35,13 @@ fun NavGraphBuilder.authGraph(navController: NavHostController, navigateToMain: 
         composable<Register> {
             RegisterScreen(
                 onNavigateToLogin = {
-                    navController.navigate(Login)
+                    if(!navController.popBackStack(route = Login, inclusive = false)){
+                        navController.navigate(Login) {
+                            popUpTo(Register) {
+                                inclusive = false
+                            }
+                        }
+                    }
                 },
                 onNavigateToMain = navigateToMain
             )

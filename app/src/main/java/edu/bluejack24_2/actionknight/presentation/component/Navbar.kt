@@ -49,13 +49,14 @@ fun BottomNavigationBar(
             NavigationBarItem(
                 selected = isCurrentDestination,
                 onClick = {
+                    println("Destination: ${destination.route}, Current: ${currentDestination?.route}")
                     if(!isCurrentDestination){
-                        navController.navigate(destination.route) {
-                            popUpTo(destination.route::class) {
-                                inclusive = true
+                        if(!navController.popBackStack(route = destination.route, inclusive = false)){
+                            navController.navigate(destination.route) {
+                                popUpTo(destination.route::class) {
+                                    inclusive = false
+                                }
                             }
-                            launchSingleTop = true
-                            restoreState = true
                         }
                     }
                 },
