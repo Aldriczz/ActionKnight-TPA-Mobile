@@ -26,7 +26,9 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController, navigateToAut
         profileGraph(navController)
         composable<ActivityRoute>{ entry ->
             val route = entry.toRoute<ActivityRoute>()
-            ActivityScreen(route.uid)
+            ActivityScreen(route.uid,
+                onNavigateToHome = {navController.navigate(MainGraph)}
+            )
         }
     }
 }
