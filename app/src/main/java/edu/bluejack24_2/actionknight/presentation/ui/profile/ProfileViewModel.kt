@@ -1,10 +1,8 @@
 package edu.bluejack24_2.actionknight.presentation.ui.profile
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository

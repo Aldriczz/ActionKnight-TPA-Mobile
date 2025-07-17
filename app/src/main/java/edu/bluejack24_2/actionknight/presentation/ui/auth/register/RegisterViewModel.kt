@@ -10,6 +10,7 @@ import com.cloudinary.android.callback.UploadCallback
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
+import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,7 +21,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val cloudinaryService: CloudinaryService
 ) : ViewModel() {
 
     private val _registerState = MutableStateFlow(UIState())
@@ -35,7 +37,7 @@ class RegisterViewModel @Inject constructor(
                     val userId = authResult.data!!.uid
 
                     if (profilePictureUri != null) {
-                        uploadImageToCloudinary(profilePictureUri) { profilePictureUrl ->
+                        cloudinaryService.uploadImageToCloudinary(profilePictureUri) { profilePictureUrl ->
                             viewModelScope.launch {
                                 val user = User(
                                     userId = userId,
@@ -78,36 +80,6 @@ class RegisterViewModel @Inject constructor(
                 _registerState.value = UIState(isLoading = true)
             }
         }
-    }
-
-    private fun uploadImageToCloudinary(uri: Uri, onComplete: (String?) -> Unit) {
-        MediaManager.get().upload(uri).callback(object : UploadCallback {
-            override fun onStart(requestId: String?) {
-                Log.d("CloudinaryUpload", "Upload started with requestId: $requestId")
-            }
-
-            override fun onProgress(requestId: String?, bytes: Long, totalBytes: Long) {
-                val progress = (bytes * 100 / totalBytes)
-                Log.d("CloudinaryUpload", "Upload progress: $progress%")
-            }
-
-            override fun onSuccess(requestId: String?, resultData: Map<*, *>?) {
-                val url = resultData?.get("secure_url") as? String
-                Log.d("CloudinaryUpload", "Upload successful! URL: $url")
-                Log.d("CloudinaryUpload", "Full result data: $resultData")
-                onComplete(url)
-            }
-
-            override fun onError(requestId: String?, error: ErrorInfo?) {
-                Log.e("CloudinaryUpload", "Upload failed: ${error?.description}")
-                onComplete(null)
-            }
-
-            override fun onReschedule(requestId: String?, error: ErrorInfo?) {
-                Log.w("CloudinaryUpload", "Upload rescheduled: ${error?.description}")
-                onComplete(null)
-            }
-        }).dispatch()
     }
 
     fun clearState() {
