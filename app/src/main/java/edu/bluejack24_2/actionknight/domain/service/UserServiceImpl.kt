@@ -43,7 +43,7 @@ class UserServiceImpl @Inject constructor(
     override suspend fun getCurrentUserInfo(): Resource<User> {
         val firebaseUser = auth.currentUser
         return if (firebaseUser != null) {
-            repository.getUser(firebaseUser.uid)
+            repository.getUserById(firebaseUser.uid)
         } else {
             Resource.Error("No user logged in")
         }
@@ -53,5 +53,9 @@ class UserServiceImpl @Inject constructor(
 
     override suspend fun createUser(user: User): Resource<Unit> {
         return repository.createUser(user)
+    }
+
+    override suspend fun getUserById(userId : String): Resource<User> {
+        return repository.getUserById(userId)
     }
 }

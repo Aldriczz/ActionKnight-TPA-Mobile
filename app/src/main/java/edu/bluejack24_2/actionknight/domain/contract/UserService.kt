@@ -8,6 +8,7 @@ interface UserService {
     suspend fun signInWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser>
     suspend fun createUserWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser>
     suspend fun createUser(user: User): Resource<Unit>
+    suspend fun getUserById(userId : String): Resource<User>
     fun getCurrentUser(): FirebaseUser?
     suspend fun getCurrentUserInfo(): Resource<User>
     fun signOut()

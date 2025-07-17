@@ -27,7 +27,7 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getUser(userId: String): Resource<User> {
+    override suspend fun getUserById(userId: String): Resource<User> {
         return try {
             val document = firestore.collection("users")
                 .document(userId)

@@ -5,5 +5,5 @@ import edu.bluejack24_2.actionknight.data.model.User
 
 interface UserRepository {
     suspend fun createUser(user: User): Resource<Unit>
-    suspend fun getUser(userId: String): Resource<User>
+    suspend fun getUserById(userId: String): Resource<User>
 }
