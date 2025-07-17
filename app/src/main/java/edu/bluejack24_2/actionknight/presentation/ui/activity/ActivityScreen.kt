@@ -53,7 +53,9 @@ fun ActivityScreen(
 ) {
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val activity by activityViewModel.activity.collectAsState()
-    val state = activityViewModel.activityState.collectAsState().value
+    val activityState = activityViewModel.activityState.collectAsState().value
+    val joinActivityState = activityViewModel.activityState.collectAsState().value
+    val leaveActivityState = activityViewModel.activityState.collectAsState().value
     LaunchedEffect(Unit) {
         activityViewModel.getActivity(uid)
     }
@@ -63,9 +65,10 @@ fun ActivityScreen(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
-        if (state.isSuccess) {
+        if (activityState.isSuccess) {
             IconButton(
-                onClick = onNavigateToHome,
+                onClick = {onNavigateToHome()
+                          activityViewModel.clearState()},
                 modifier = Modifier
                     .align(Alignment.Start)
                     .padding(8.dp)
@@ -96,11 +99,23 @@ fun ActivityScreen(
                 Spacer(Modifier.height(12.dp))
 
                 Button(
-                    onClick = { /* join activity */ },
+                    onClick = {
+                        if(!activity!!.joined){
+                            activityViewModel.joinActivity(activity!!.activtyId)
+                        }
+                        else if(activity!!.joined){
+                            activityViewModel.leaveActivity(activity!!.activtyId)
+                        }
+                              },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE0FFFA)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Join Activity", color = Color.Black)
+                    if(!activity!!.joined){
+                        Text("Join Activity", color = Color.Black)
+                    }
+                    else if(activity!!.joined){
+                        Text("Leave Activity", color = Color.Black)
+                    }
                 }
 
                 Spacer(Modifier.height(16.dp))
@@ -168,7 +183,7 @@ fun ActivityScreen(
             Spacer(Modifier.height(16.dp))
         }
     }
-    if (state.isLoading) {
+    if (activityState.isLoading) {
         Box(
             modifier = Modifier
                 .fillMaxSize()

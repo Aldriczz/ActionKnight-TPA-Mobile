@@ -10,6 +10,9 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -134,6 +137,25 @@ fun ActivityCard(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Color.Black
                             )
+
+                            Button(
+                                onClick = { },
+                                modifier = Modifier.fillMaxWidth(),
+//                                enabled = ,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = Color(0xFF7DC7FF)
+                                ),
+                                shape = RoundedCornerShape(16.dp)
+                            ) {
+    //                        if (state.isLoading) {
+    //                            CircularProgressIndicator(
+    //                                modifier = Modifier.size(20.dp),
+    //                                color = Color.White
+    //                            )
+    //                        } else {
+                                androidx.compose.material3.Text("Join")
+//                          }
+                            }
                         }
                     }
 

@@ -3,6 +3,7 @@ package edu.bluejack24_2.actionknight.domain.repository
 import android.util.Log
 import com.google.firebase.auth.FirebaseUser
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import kotlinx.coroutines.tasks.await
@@ -14,5 +15,9 @@ interface ActivityRepository {
     suspend fun getActivities(): Resource<List<Activity>>
 
     suspend fun getActivityById(uid: String): Resource<Activity>
+
+    suspend fun joinActivity(activityMember : ActivityMembers): Resource<ActivityMembers>
+
+    suspend fun leaveActivity(activityid : String): Resource<String>
 
 }

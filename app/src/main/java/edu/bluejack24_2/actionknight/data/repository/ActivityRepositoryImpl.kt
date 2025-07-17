@@ -1,7 +1,9 @@
 package edu.bluejack24_2.actionknight.data.repository
 
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
@@ -9,7 +11,8 @@ import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class ActivtiyRepositoryImpl @Inject constructor(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val auth: FirebaseAuth,
 ) : ActivityRepository{
 
     override suspend fun createActivity(activity : Activity): Resource<Activity> {
@@ -30,8 +33,16 @@ class ActivtiyRepositoryImpl @Inject constructor(
                 .get()
                 .await()
 
-            val activities = documents.map { document ->
+            var activities = documents.map { document ->
                 document.toObject(Activity::class.java)
+            }
+
+            val userId = auth.currentUser?.uid
+            if (userId != null) {
+                activities = activities.map { activity ->
+                    val hasJoined = isCurrentUserActivityMember(activity.activtyId, userId)
+                    activity.copy(joined = hasJoined)
+                }
             }
 
             Resource.Success(activities)
@@ -47,10 +58,15 @@ class ActivtiyRepositoryImpl @Inject constructor(
                 .get()
                 .await()
 
+            val userId = auth.currentUser?.uid
+            if (userId == null) {
+                Resource.Error<String>("User unauthorized!")
+            }
 
             if (document.exists()) {
                 val activity = document.toObject(Activity::class.java)
                 activity?.let {
+                    it.joined = isCurrentUserActivityMember(it.activtyId, userId!!)
                     Resource.Success(it)
                 } ?: Resource.Error("Failed to parse activity data")
             } else {
@@ -59,6 +75,56 @@ class ActivtiyRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error fetching activities")
         }
+    }
+
+    override suspend fun joinActivity(activityMembers : ActivityMembers): Resource<ActivityMembers> {
+        return try {
+            val userId = auth.currentUser?.uid
+            if(userId == null){
+                Resource.Error<String>("Unauthorized user!")
+            }
+            activityMembers.userId = userId!!
+
+            firestore.collection("activityMembers")
+                .document(activityMembers.activityMemberId)
+                .set(activityMembers)
+                .await()
+            Resource.Success(activityMembers)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error creating user profile")
+        }
+    }
+
+    override suspend fun leaveActivity(activityId: String): Resource<String> {
+        return try {
+            val userId = auth.currentUser?.uid
+            if(userId == null){
+                Resource.Error<String>("Unauthorized user!")
+            }
+            val snapshot = firestore.collection("activityMembers")
+                .whereEqualTo("activityId", activityId)
+                .whereEqualTo("userId", userId)
+                .get()
+                .await()
+
+            for (document in snapshot.documents) {
+                document.reference.delete().await()
+            }
+
+            Resource.Success("User removed from activity.")
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error removing user from activity")
+        }
+    }
+
+
+    private suspend fun isCurrentUserActivityMember(activityId : String, userId : String) : Boolean{
+        val queryResult = firestore.collection("activityMembers")
+            .whereEqualTo("activityId", activityId)
+            .whereEqualTo("userId", userId)
+            .get()
+            .await()
+        return !queryResult.isEmpty
     }
 
 }

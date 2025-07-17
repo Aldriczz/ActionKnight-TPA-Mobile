@@ -3,6 +3,7 @@ package edu.bluejack24_2.actionknight.domain.service
 import android.net.Uri
 import com.google.firebase.Timestamp
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
@@ -17,6 +18,7 @@ class ActivityServiceImpl @Inject constructor(
     private val cloudinaryService: CloudinaryService,
     private val repository: ActivityRepository
 ) : ActivityService {
+
     override suspend fun createActivity(
         name: String,
         pictureUri: Uri,
@@ -59,5 +61,19 @@ class ActivityServiceImpl @Inject constructor(
 
     override suspend fun getActivityById(activityId: String): Resource<Activity> {
         return repository.getActivityById(activityId)
+    }
+
+    override suspend fun joinActivity(activityId : String): Resource<ActivityMembers> {
+        val activityMember = ActivityMembers(
+            activityMemberId = UUID.randomUUID().toString(),
+            activityId = activityId
+        )
+        return repository.joinActivity(activityMember)
+    }
+
+    override suspend fun leaveActivity(
+        activityid: String
+    ): Resource<String> {
+        return repository.leaveActivity(activityid)
     }
 }
