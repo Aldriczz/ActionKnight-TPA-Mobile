@@ -18,7 +18,6 @@ import javax.inject.Inject
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
     private val userService: UserService,
-    private val cloudinaryService: CloudinaryService
 ) : ViewModel() {
 
     private val _registerState = MutableStateFlow(UIState())

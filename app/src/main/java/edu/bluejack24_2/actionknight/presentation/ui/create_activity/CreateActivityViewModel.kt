@@ -5,11 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.Timestamp
 import dagger.hilt.android.lifecycle.HiltViewModel
-import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
-import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
-import edu.bluejack24_2.actionknight.domain.contract.UserService
-import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
+import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,9 +17,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CreateActivityViewModel @Inject constructor(
-    private val activityRepository: ActivityRepository,
-    private val userService: UserService,
-    private val cloudinaryService: CloudinaryService
+    private val activityService: ActivityService,
 ) : ViewModel() {
 
     private val _createActivityState = MutableStateFlow(UIState())
@@ -41,41 +36,26 @@ class CreateActivityViewModel @Inject constructor(
         viewModelScope.launch {
             _createActivityState.value = UIState(isLoading = true)
 
-            var creatorId =  userService.getCurrentUserInfo().data?.userId
-            if(creatorId == null){
-                creatorId = "anonymous"
-            }
-
-            cloudinaryService.uploadImageToCloudinary(pictureUri) { pictureUrl ->
-                viewModelScope.launch {
-                    val newActivity = Activity(
-                        activtyId = UUID.randomUUID().toString(),
-                        name = name,
-                        creatorId = creatorId,
-                        pictureUrl = pictureUrl ?: "",
-                        location = location,
-                        startDatetime = startDateTime,
-                        endDatetime = endDateTime,
-                        description = description,
-                        briefDescription = briefDescription,
-                        goals = goals,
-                        qualifications = qualifications,
-                        pointRewards = pointRewards,
-                        score = pointRewards,
-                        status = "pending"
-                    )
-
-                    when (val result = activityRepository.createActivity(newActivity)) {
-                        is Resource.Success -> {
-                            _createActivityState.value = UIState(isSuccess = true)
-                        }
-                        is Resource.Error -> {
-                            _createActivityState.value = UIState(errorMessage = result.message)
-                        }
-                        is Resource.Loading -> {
-                            _createActivityState.value = UIState(isLoading = true)
-                        }
-                    }
+            when (val result = activityService.createActivity(
+                name = name,
+                pictureUri = pictureUri,
+                location,
+                startDateTime,
+                endDateTime,
+                description,
+                briefDescription,
+                goals,
+                qualifications,
+                pointRewards
+            )) {
+                is Resource.Success -> {
+                    _createActivityState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _createActivityState.value = UIState(errorMessage = result.message)
+                }
+                is Resource.Loading -> {
+                    _createActivityState.value = UIState(isLoading = true)
                 }
             }
         }

@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
-import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +15,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(
     private val userService: UserService,
-    private val activityRepository: ActivityRepository
+    private val activityService: ActivityService
 ) : ViewModel() {
 
     fun signOut() {
@@ -29,7 +29,7 @@ class HomeViewModel @Inject constructor(
     val getActivitiesState: StateFlow<UIState> = _getActivitiesState.asStateFlow()
 
     suspend fun getActivities() {
-        when (val firestoreResult = activityRepository.getActivities()) {
+        when (val firestoreResult = activityService.getActivities()) {
             is Resource.Success -> {
                 _activities.value = firestoreResult.data ?: emptyList()
                 _getActivitiesState.value = UIState(isSuccess = true)
