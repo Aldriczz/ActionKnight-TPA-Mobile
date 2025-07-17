@@ -191,30 +191,30 @@ fun EditProfileScreen(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp)
-                    .height(50.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        Brush.horizontalGradient(
-                            listOf(Color(0xFF00B4DB), Color(0xFF0083B0))
-                        )
-                    )
-                    .clickable() {
-                        profileViewModel.editUserInfo(
-                            username = username.toString(),
-                            email = email.toString(),
-                            age = age.toInt())
-                    },
-                contentAlignment = Alignment.Center
+            val isFormValid = username.isNotBlank()
+                    && email.isNotBlank()
+
+
+            Button(
+                onClick = {  profileViewModel.editUserInfo(
+                    username = username.toString(),
+                    email = email.toString(),
+                    age = age.toInt()) },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = !editProfileState.isLoading && isFormValid,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFF7DC7FF)
+                ),
+                shape = RoundedCornerShape(16.dp)
             ) {
-                Text(
-                    text = "Save",
-                    color = Color.White,
-                    style = MaterialTheme.typography.labelLarge
-                )
+                if (editProfileState.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        color = Color.White
+                    )
+                } else {
+                    Text("Save")
+                }
             }
 
             Spacer(modifier = Modifier.height(40.dp))

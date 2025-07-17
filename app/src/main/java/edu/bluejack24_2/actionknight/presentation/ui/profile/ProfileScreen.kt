@@ -26,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberAsyncImagePainter
 import edu.bluejack24_2.actionknight.R
-import edu.bluejack24_2.actionknight.presentation.component.EditProfileDialog
 import edu.bluejack24_2.actionknight.presentation.component.StatCircle
 
 @OptIn(ExperimentalMaterial3Api::class)
