@@ -46,5 +46,4 @@ class ProfileViewModel @Inject constructor(
     fun clearState() {
         _profileState.value = UIState()
     }
-
 }
