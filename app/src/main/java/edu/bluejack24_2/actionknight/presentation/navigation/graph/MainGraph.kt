@@ -12,7 +12,7 @@ object MainGraph
 
 @Serializable object Home
 
-fun NavGraphBuilder.mainGraph(navController: NavHostController, navigateToAuth: () -> Unit){
+fun NavGraphBuilder.mainGraph(navController: NavHostController, navigateToAuth: () -> Unit, navigateToActivity: (uid: String) -> Unit){
     navigation<MainGraph>(startDestination = Home){
         composable<Home> {
             HomeScreen(
