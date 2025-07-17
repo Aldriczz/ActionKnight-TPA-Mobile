@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
-import edu.bluejack24_2.actionknight.domain.repository.UserRepository
+import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class LoginViewModel @Inject constructor(
-    private val userRepository: UserRepository
+    private val userService: UserService
 ) : ViewModel() {
 
     private val _loginState = MutableStateFlow(UIState())
@@ -24,7 +24,7 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             _loginState.value = UIState(isLoading = true)
 
-            when (val result = userRepository.signInWithEmailAndPassword(email, password)) {
+            when (val result = userService.signInWithEmailAndPassword(email, password)) {
                 is Resource.Success -> {
                     _loginState.value = UIState(isSuccess = true)
                 }
@@ -43,6 +43,6 @@ class LoginViewModel @Inject constructor(
     }
 
     fun isUserLoggedIn(): Boolean {
-        return userRepository.getCurrentUser() != null
+        return userService.getCurrentUser() != null
     }
 }

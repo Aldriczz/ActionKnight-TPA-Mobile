@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
-import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,12 +14,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val userRepository: UserRepository,
+    private val userService: UserService,
     private val activityRepository: ActivityRepository
 ) : ViewModel() {
 
     fun signOut() {
-        userRepository.signOut()
+        userService.signOut()
     }
 
     private val _activities = MutableStateFlow<List<Activity>>(emptyList())

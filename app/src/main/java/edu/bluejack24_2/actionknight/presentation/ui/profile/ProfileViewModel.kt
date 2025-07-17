@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
-import edu.bluejack24_2.actionknight.domain.repository.UserRepository
+import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val userRepository: UserRepository
+    private val userService: UserService
 ) : ViewModel() {
 
     private val _user = MutableStateFlow<User?>(null)
@@ -28,7 +28,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             _profileState.value = UIState(isLoading = true)
 
-            when (val userResult = userRepository.getCurrentUserInfo()) {
+            when (val userResult = userService.getCurrentUserInfo()) {
                 is Resource.Success -> {
                     _user.value = userResult.data
                     _profileState.value = UIState(isSuccess = true)

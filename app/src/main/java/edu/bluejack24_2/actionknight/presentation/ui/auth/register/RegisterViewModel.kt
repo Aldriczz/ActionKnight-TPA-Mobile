@@ -1,17 +1,13 @@
 package edu.bluejack24_2.actionknight.presentation.ui.auth.register
 
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cloudinary.android.MediaManager
-import com.cloudinary.android.callback.ErrorInfo
-import com.cloudinary.android.callback.UploadCallback
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
-import edu.bluejack24_2.actionknight.domain.repository.UserRepository
+import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,7 +17,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class RegisterViewModel @Inject constructor(
-    private val userRepository: UserRepository,
+    private val userService: UserService,
     private val cloudinaryService: CloudinaryService
 ) : ViewModel() {
 
@@ -32,7 +28,7 @@ class RegisterViewModel @Inject constructor(
         viewModelScope.launch {
             _registerState.value = UIState(isLoading = true)
 
-            when (val authResult = userRepository.createUserWithEmailAndPassword(email, password)) {
+            when (val authResult = userService.createUserWithEmailAndPassword(email, password)) {
                 is Resource.Success -> {
                     val userId = authResult.data!!.uid
 
@@ -69,7 +65,7 @@ class RegisterViewModel @Inject constructor(
     }
 
     private suspend fun createUserInFirestore(user: User) {
-        when (val firestoreResult = userRepository.createUserInFirestore(user)) {
+        when (val firestoreResult = userService.createUser(user)) {
             is Resource.Success -> {
                 _registerState.value = UIState(isSuccess = true)
             }
@@ -87,6 +83,6 @@ class RegisterViewModel @Inject constructor(
     }
 
     fun isUserLoggedIn(): Boolean {
-        return userRepository.getCurrentUser() != null
+        return userService.getCurrentUser() != null
     }
 }

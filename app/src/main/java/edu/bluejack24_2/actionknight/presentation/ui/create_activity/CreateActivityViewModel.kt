@@ -1,19 +1,15 @@
 package edu.bluejack24_2.actionknight.presentation.ui.create_activity
 
 import android.net.Uri
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cloudinary.android.MediaManager
-import com.cloudinary.android.callback.ErrorInfo
-import com.cloudinary.android.callback.UploadCallback
 import com.google.firebase.Timestamp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
+import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
-import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +21,7 @@ import javax.inject.Inject
 @HiltViewModel
 class CreateActivityViewModel @Inject constructor(
     private val activityRepository: ActivityRepository,
-    private val userRepository: UserRepository,
+    private val userService: UserService,
     private val cloudinaryService: CloudinaryService
 ) : ViewModel() {
 
@@ -45,7 +41,7 @@ class CreateActivityViewModel @Inject constructor(
         viewModelScope.launch {
             _createActivityState.value = UIState(isLoading = true)
 
-            var creatorId =  userRepository.getCurrentUserInfo().data?.userId
+            var creatorId =  userService.getCurrentUserInfo().data?.userId
             if(creatorId == null){
                 creatorId = "anonymous"
             }
