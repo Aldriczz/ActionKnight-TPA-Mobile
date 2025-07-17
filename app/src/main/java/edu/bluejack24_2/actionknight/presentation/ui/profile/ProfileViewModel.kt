@@ -33,9 +33,7 @@ class ProfileViewModel @Inject constructor(
             when (val userResult = userRepository.getCurrentUserInfo()) {
                 is Resource.Success -> {
                     _user.value = userResult.data
-                    val name = userResult.data?.username!!
-                    Log.d("nigga", name)
-                    _profileState.value =UIState(isSuccess = true)
+                    _profileState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {
                     _profileState.value = UIState(errorMessage = userResult.message)

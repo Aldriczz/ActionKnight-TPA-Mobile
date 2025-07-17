@@ -4,5 +4,7 @@ data class User(
     val userId: String = "",
     val username: String = "",
     val email: String = "",
-    var profilePicture: String = ""
+    var profilePicture: String = "",
+    val score : Int = 0,
+    val points : Int = 0,
 )

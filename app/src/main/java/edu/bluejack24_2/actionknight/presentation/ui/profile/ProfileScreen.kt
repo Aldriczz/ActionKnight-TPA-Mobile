@@ -39,10 +39,18 @@ fun ProfileScreen() {
     var name by remember { mutableStateOf("Dummy") }
     var photoProfileUrl by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("69") }
+    var score by remember { mutableStateOf(0) }
+    var points by remember { mutableStateOf(0) }
 
     LaunchedEffect(Unit) {
         profileViewModel.getCurrentUserInfo()
+    }
+
+    LaunchedEffect(state.isSuccess) {
         name = user?.username ?: ""
+        photoProfileUrl = user?.profilePicture ?: ""
+        score = user?.score ?: 0
+        points = user?.points ?: 0
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
@@ -120,8 +128,8 @@ fun ProfileScreen() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                StatCircle("150", "Score")
-                StatCircle("100", "Total Points")
+                StatCircle("$score", "Score")
+                StatCircle("$points", "Total Points")
             }
 
             Spacer(modifier = Modifier.height(24.dp))
