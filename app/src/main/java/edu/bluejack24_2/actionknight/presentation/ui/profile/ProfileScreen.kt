@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberAsyncImagePainter
 import edu.bluejack24_2.actionknight.R
+import edu.bluejack24_2.actionknight.presentation.component.EditProfileDialog
+import edu.bluejack24_2.actionknight.presentation.component.StatCircle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -38,7 +40,7 @@ fun ProfileScreen() {
 
     var name by remember { mutableStateOf("Dummy") }
     var photoProfileUrl by remember { mutableStateOf("") }
-    var age by remember { mutableStateOf("69") }
+    var age by remember { mutableStateOf("-") }
     var score by remember { mutableStateOf(0) }
     var points by remember { mutableStateOf(0) }
 
@@ -161,64 +163,4 @@ fun ProfileScreen() {
     }
 }
 
-@Composable
-fun StatCircle(value: String, label: String) {
-    Card(
-        shape = CircleShape,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA)),
-        modifier = Modifier.size(120.dp),
-        elevation = CardDefaults.cardElevation(4.dp)
-    ) {
-        Column(
-            Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(value, color = Color(0xFF00BCD4), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(label, fontWeight = FontWeight.Medium)
-        }
-    }
-}
 
-@Composable
-fun EditProfileDialog(
-    name: String,
-    age: String,
-    onDismiss: () -> Unit,
-    onSave: (String, String) -> Unit
-) {
-    var newName by remember { mutableStateOf(name) }
-    var newAge by remember { mutableStateOf(age) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = {
-            TextButton(onClick = { onSave(newName, newAge) }) {
-                Text("Save")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Cancel")
-            }
-        },
-        title = { Text("Edit Profile") },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = newName,
-                    onValueChange = { newName = it },
-                    label = { Text("Name") },
-                    singleLine = true
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                OutlinedTextField(
-                    value = newAge,
-                    onValueChange = { newAge = it },
-                    label = { Text("Age") },
-                    singleLine = true
-                )
-            }
-        }
-    )
-}
