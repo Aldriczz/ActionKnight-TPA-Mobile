@@ -16,7 +16,8 @@ fun NavGraphBuilder.mainGraph(navController: NavHostController, navigateToAuth: 
     navigation<MainGraph>(startDestination = Home){
         composable<Home> {
             HomeScreen(
-                onNavigateToAuth = navigateToAuth
+                onNavigateToAuth = navigateToAuth,
+                onNavigateToActivity = navigateToActivity
             )
         }
     }

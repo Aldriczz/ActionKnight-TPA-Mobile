@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.presentation.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +35,9 @@ import java.time.format.DateTimeFormatter
 import edu.bluejack24_2.actionknight.R
 
 @Composable
-fun ActivityCard(activity: Activity) {
+fun ActivityCard(activity: Activity,
+                 onNavigateToActivity : (activityId : String) -> Unit
+) {
     Box(
         modifier = Modifier
             .padding(12.dp)
@@ -42,6 +45,7 @@ fun ActivityCard(activity: Activity) {
             .background(Color.White)
             .fillMaxWidth()
             .height(250.dp)
+            .clickable(onClick = {onNavigateToActivity(activity.activtyId)})
     ) {
         AsyncImage(
             model = activity.pictureUrl,

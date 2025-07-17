@@ -22,7 +22,8 @@ import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 fun ActivityListCard(
     activities: List<Activity>,
     activityState: UIState,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onNavigateToActivity : (activityId : String) -> Unit
 ) {
     when {
         activityState.isLoading -> {
@@ -44,7 +45,7 @@ fun ActivityListCard(
                     .padding(horizontal = 16.dp)
             ) {
                 items(activities) { activity ->
-                    ActivityCard(activity)
+                    ActivityCard(activity, onNavigateToActivity)
                 }
             }
         }

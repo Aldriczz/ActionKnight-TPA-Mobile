@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.ui.activity
 
+import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
@@ -22,11 +23,14 @@ fun ActivityScreen(
     val activity by activityViewModel.activity.collectAsState()
     val state = activityViewModel.activityState.collectAsState().value
     LaunchedEffect(Unit) {
+        Log.d("Nigga", uid)
         activityViewModel.getActivity(uid)
     }
 
     Box(modifier = Modifier.fillMaxSize()){
-        Text(activity!!.name, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        if(state.isSuccess){
+            Text(activity!!.name, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        }
     }
 
 }
