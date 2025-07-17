@@ -4,4 +4,5 @@ import android.net.Uri
 
 interface CloudinaryService {
     fun uploadImageToCloudinary(uri: Uri, onComplete: (String?) -> Unit)
+    suspend fun uploadImageToCloudinary(uri: Uri): String?
 }

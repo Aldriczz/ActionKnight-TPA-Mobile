@@ -28,31 +28,9 @@ class RegisterViewModel @Inject constructor(
         viewModelScope.launch {
             _registerState.value = UIState(isLoading = true)
 
-            when (val authResult = userService.createUserWithEmailAndPassword(email, password)) {
+            when (val authResult = userService.createUserWithEmailAndPassword(email, password, profilePictureUri, username)) {
                 is Resource.Success -> {
-                    val userId = authResult.data!!.uid
-
-                    if (profilePictureUri != null) {
-                        cloudinaryService.uploadImageToCloudinary(profilePictureUri) { profilePictureUrl ->
-                            viewModelScope.launch {
-                                val user = User(
-                                    userId = userId,
-                                    username = username,
-                                    email = email,
-                                    profilePicture = profilePictureUrl ?: ""
-                                )
-                                createUserInFirestore(user)
-                            }
-                        }
-                    } else {
-                        val user = User(
-                            userId = userId,
-                            username = username,
-                            email = email,
-                            profilePicture = ""
-                        )
-                        createUserInFirestore(user)
-                    }
+                    _registerState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {
                     _registerState.value = UIState(errorMessage = authResult.message)
@@ -60,20 +38,6 @@ class RegisterViewModel @Inject constructor(
                 is Resource.Loading -> {
                     _registerState.value = UIState(isLoading = true)
                 }
-            }
-        }
-    }
-
-    private suspend fun createUserInFirestore(user: User) {
-        when (val firestoreResult = userService.createUser(user)) {
-            is Resource.Success -> {
-                _registerState.value = UIState(isSuccess = true)
-            }
-            is Resource.Error -> {
-                _registerState.value = UIState(errorMessage = firestoreResult.message)
-            }
-            is Resource.Loading -> {
-                _registerState.value = UIState(isLoading = true)
             }
         }
     }
