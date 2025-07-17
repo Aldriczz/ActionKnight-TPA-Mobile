@@ -7,4 +7,5 @@ data class User(
     var profilePicture: String = "",
     val score : Int = 0,
     val points : Int = 0,
+    val age : Int = 0,
 )
