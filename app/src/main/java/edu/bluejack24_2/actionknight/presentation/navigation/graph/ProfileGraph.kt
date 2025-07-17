@@ -4,6 +4,9 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import edu.bluejack24_2.actionknight.presentation.navigation.auth.Login
+import edu.bluejack24_2.actionknight.presentation.navigation.auth.Register
+import edu.bluejack24_2.actionknight.presentation.ui.profile.EditProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileScreen
 import kotlinx.serialization.Serializable
 
@@ -11,11 +14,34 @@ import kotlinx.serialization.Serializable
 object ProfileGraph
 
 @Serializable object Profile
+@Serializable object EditProfile
 
 fun NavGraphBuilder.profileGraph(navController: NavHostController){
     navigation<ProfileGraph>(startDestination = Profile){
         composable<Profile> {
-            ProfileScreen()
+            ProfileScreen(
+                onNavigateToEditProfile = {
+                    if (!navController.popBackStack(route = EditProfile, inclusive = false)) {
+                        navController.navigate(EditProfile) {
+                            popUpTo(Profile) {
+                                inclusive = false
+                            }
+                        }
+                    }
+                }
+            )
+        }
+        composable<EditProfile> {
+            EditProfileScreen(
+                onNavigateToProfile = {
+                if(!navController.popBackStack(route = Profile, inclusive = false)){
+                    navController.navigate(Profile) {
+                        popUpTo(EditProfile) {
+                            inclusive = false
+                        }
+                    }
+                }
+            },)
         }
     }
 }

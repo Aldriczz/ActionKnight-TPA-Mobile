@@ -17,24 +17,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberAsyncImagePainter
+import edu.bluejack24_2.actionknight.R
 import edu.bluejack24_2.actionknight.presentation.component.EditProfileDialog
 import edu.bluejack24_2.actionknight.presentation.component.StatCircle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(
+    onNavigateToEditProfile : () -> Unit
+) {
     val profileViewModel : ProfileViewModel = hiltViewModel()
     val user by profileViewModel.user.collectAsState()
     val state = profileViewModel.profileState.collectAsState().value
 
-    var showEditDialog by remember { mutableStateOf(false) }
-
-    var name by remember { mutableStateOf("Dummy") }
+    var username by remember { mutableStateOf("Dummy") }
     var photoProfileUrl by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("-") }
     var score by remember { mutableStateOf(0) }
@@ -45,8 +49,9 @@ fun ProfileScreen() {
     }
 
     LaunchedEffect(state.isSuccess) {
-        name = user?.username ?: ""
+        username = user?.username ?: ""
         photoProfileUrl = user?.profilePicture ?: ""
+        age = user?.age.toString()
         score = user?.score ?: 0
         points = user?.points ?: 0
     }
@@ -75,7 +80,7 @@ fun ProfileScreen() {
                     contentScale = ContentScale.Crop
                 )
 
-                IconButton(onClick = { showEditDialog = true }) {
+                IconButton(onClick = { onNavigateToEditProfile() }) {
                     Icon(
                         imageVector = Icons.Default.Edit,
                         contentDescription = "Edit",
@@ -89,7 +94,7 @@ fun ProfileScreen() {
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            Text(name, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(username, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text(age, color = Color.Gray, fontSize = 18.sp)
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -131,19 +136,6 @@ fun ProfileScreen() {
             }
 
             Spacer(modifier = Modifier.height(24.dp))
-        }
-
-        if (showEditDialog) {
-            EditProfileDialog(
-                name = name,
-                age = age,
-                onDismiss = { showEditDialog = false },
-                onSave = { newName, newAge ->
-                    name = newName
-                    age = newAge
-                    showEditDialog = false
-                }
-            )
         }
 
         if (state.isLoading) {

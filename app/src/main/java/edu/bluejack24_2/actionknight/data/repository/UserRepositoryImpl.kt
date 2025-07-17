@@ -27,6 +27,19 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun updateUser(user: User): Resource<Unit> {
+        return try {
+            val db = FirebaseFirestore.getInstance()
+            db.collection("users")
+                .document(user.userId)
+                .set(user)
+                .await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error updating user profile")
+        }
+    }
+
     override suspend fun getUserById(userId: String): Resource<User> {
         return try {
             val document = firestore.collection("users")

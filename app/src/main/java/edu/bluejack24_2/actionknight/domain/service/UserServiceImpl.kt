@@ -75,6 +75,10 @@ class UserServiceImpl @Inject constructor(
         return repository.createUser(user)
     }
 
+    override suspend fun updateUser(user: User): Resource<Unit> {
+        return repository.updateUser(user)
+    }
+
     override suspend fun getUserById(userId : String): Resource<User> {
         return repository.getUserById(userId)
     }

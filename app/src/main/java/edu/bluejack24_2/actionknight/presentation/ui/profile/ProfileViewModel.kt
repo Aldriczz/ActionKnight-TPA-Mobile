@@ -24,6 +24,10 @@ class ProfileViewModel @Inject constructor(
     private val _profileState = MutableStateFlow(UIState())
     val profileState: StateFlow<UIState> = _profileState.asStateFlow()
 
+    private val _editProfileState = MutableStateFlow(UIState())
+    val editProfileState: StateFlow<UIState> = _editProfileState.asStateFlow()
+
+
     fun getCurrentUserInfo(){
         viewModelScope.launch {
             _profileState.value = UIState(isLoading = true)
@@ -38,6 +42,34 @@ class ProfileViewModel @Inject constructor(
                 }
                 is Resource.Loading -> {
                     _profileState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun editUserInfo(username : String, email : String, age : Int){
+        viewModelScope.launch {
+            val newUserInfo = User(
+                username = username,
+                email = email,
+                age = age,
+                userId = user.value?.userId ?: "",
+                score = user.value?.score ?: 0,
+                points = user.value?.points ?: 0,
+                profilePicture = user.value?.profilePicture ?: "",
+                )
+            _editProfileState.value = UIState(isLoading = true)
+
+            when (val editUserResult = userService.updateUser(newUserInfo)) {
+                is Resource.Success -> {
+                    _user.value = newUserInfo
+                    _editProfileState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _editProfileState.value = UIState(errorMessage = editUserResult.message)
+                }
+                is Resource.Loading -> {
+                    _editProfileState.value = UIState(isLoading = true)
                 }
             }
         }
