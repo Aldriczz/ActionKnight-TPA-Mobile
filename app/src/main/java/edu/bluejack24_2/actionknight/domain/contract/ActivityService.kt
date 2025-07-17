@@ -19,4 +19,5 @@ interface ActivityService {
     ) : Resource<Activity>
 
     suspend fun getActivities(): Resource<List<Activity>>
+    suspend fun getActivityById(activityId: String): Resource<Activity>
 }

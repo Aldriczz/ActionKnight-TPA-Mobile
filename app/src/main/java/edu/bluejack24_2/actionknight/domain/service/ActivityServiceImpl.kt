@@ -56,4 +56,8 @@ class ActivityServiceImpl @Inject constructor(
     override suspend fun getActivities(): Resource<List<Activity>> {
         return repository.getActivities()
     }
+
+    override suspend fun getActivityById(activityId: String): Resource<Activity> {
+        return repository.getActivityById(activityId)
+    }
 }

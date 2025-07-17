@@ -13,4 +13,6 @@ interface ActivityRepository {
 
     suspend fun getActivities(): Resource<List<Activity>>
 
+    suspend fun getActivityById(uid: String): Resource<Activity>
+
 }
