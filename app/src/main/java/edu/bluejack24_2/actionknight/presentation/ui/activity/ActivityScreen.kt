@@ -25,26 +25,31 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberAsyncImagePainter
-import edu.bluejack24_2.actionknight.presentation.component.SectionWithText
+import edu.bluejack24_2.actionknight.presentation.component.activity.DetailTabContent
+import edu.bluejack24_2.actionknight.presentation.component.activity.GroupsTabContent
+import edu.bluejack24_2.actionknight.presentation.component.activity.MembersTabContent
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 
 @Composable
 fun ActivityScreen(
@@ -56,6 +61,10 @@ fun ActivityScreen(
     val activityState = activityViewModel.activityState.collectAsState().value
     val joinActivityState = activityViewModel.activityState.collectAsState().value
     val leaveActivityState = activityViewModel.activityState.collectAsState().value
+
+    val tabTitles = listOf("Detail", "Members", "Groups")
+    var selectedTabIndex by remember { mutableStateOf(0) }
+
     LaunchedEffect(Unit) {
         activityViewModel.getActivity(uid)
     }
@@ -92,92 +101,38 @@ fun ActivityScreen(
 
             Spacer(Modifier.height(16.dp))
 
-            Column(Modifier.padding(horizontal = 20.dp)) {
-                Text(activity!!.name, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                Text("By ${activity!!.creatorId}", fontSize = 14.sp, color = Color.Gray)
+            Text(
+                activity!!.name,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 0.dp),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                "By ${activity!!.creatorId}",
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 0.dp),
+                fontSize = 14.sp,
+                color = Color.Gray
+            )
 
-                Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(16.dp))
 
-                Button(
-                    onClick = {
-                        if(!activity!!.joined){
-                            activityViewModel.joinActivity(activity!!.activtyId)
-                        }
-                        else if(activity!!.joined){
-                            activityViewModel.leaveActivity(activity!!.activtyId)
-                        }
-                              },
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE0FFFA)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    if(!activity!!.joined){
-                        Text("Join Activity", color = Color.Black)
-                    }
-                    else if(activity!!.joined){
-                        Text("Leave Activity", color = Color.Black)
-                    }
+            TabRow(
+                selectedTabIndex = selectedTabIndex,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                tabTitles.forEachIndexed { index, title ->
+                    Tab (
+                        selected = selectedTabIndex == index,
+                        onClick = { selectedTabIndex = index },
+                        text = { Text(title) }
+                    )
                 }
+            }
 
-                Spacer(Modifier.height(16.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFFF0FFFD))
-                        .padding(16.dp).padding(15.dp, 0.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    val start = activity!!.startDatetime.toDate().toInstant()
-                        .atZone(ZoneId.systemDefault())
-
-                    val end = activity!!.endDatetime.toDate().toInstant()
-                        .atZone(ZoneId.systemDefault())
-
-                    val dateFormatter = DateTimeFormatter.ofPattern("dd")
-                    val monthFormatter = DateTimeFormatter.ofPattern("MMM")
-                    val timeOnlyFormatter = DateTimeFormatter.ofPattern("HH:mm")
-                    val dayOfWeekFormatter = DateTimeFormatter.ofPattern("EEEE")
-
-                    val dateRangeStr = "${start.format(timeOnlyFormatter)} - ${end.format(timeOnlyFormatter)}"
-                    val dateFormatted = start.format(dateFormatter)
-                    val monthFormatted = start.format(monthFormatter)
-                    val dayFormatted = start.format(dayOfWeekFormatter)
-
-                    Column {
-                        Text(monthFormatted, fontWeight = FontWeight.Bold)
-                        Text(dateFormatted)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-
-                        Text(dayFormatted, fontWeight = FontWeight.Bold)
-                        Text(dateRangeStr)
-                    }
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            activity!!.pointRewards.toString(),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp,
-                            color = Color(0xFF00BFA5)
-                        )
-                        Text("Pts", fontSize = 12.sp, color = Color.Gray)
-                    }
-                }
-
-                Spacer(Modifier.height(12.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color.Gray)
-                    Spacer(Modifier.width(4.dp))
-                    Text(activity!!.location, color = Color.Gray, fontSize = 14.sp)
-                }
-
-                Spacer(Modifier.height(20.dp))
-
-                SectionWithText("Activity Description", activity!!.description)
-                SectionWithText("Activity Goals", activity!!.goals)
-                SectionWithText("Qualifications", activity!!.qualifications)
+            when (selectedTabIndex) {
+                0 -> DetailTabContent(activity = activity!!, activityViewModel = activityViewModel)
+                1 -> MembersTabContent(activityId = activity!!.activtyId)
+                2 -> GroupsTabContent(activityId = activity!!.activtyId)
             }
 
             Spacer(Modifier.height(16.dp))

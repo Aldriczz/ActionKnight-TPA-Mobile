@@ -6,7 +6,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.HomeGraph
-import edu.bluejack24_2.actionknight.presentation.navigation.graph.adminGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.calendarGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.createActivityGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.historyGraph
@@ -32,7 +31,6 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController, navigateToAut
         profileGraph(navController)
         calendarGraph(navController)
         historyGraph(navController)
-        adminGraph(navController)
         composable<ActivityRoute>{ entry ->
             val route = entry.toRoute<ActivityRoute>()
             ActivityScreen(route.uid,

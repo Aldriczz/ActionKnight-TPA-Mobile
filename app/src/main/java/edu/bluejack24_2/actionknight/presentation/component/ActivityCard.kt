@@ -20,23 +20,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.R
+import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
 @Composable
 fun ActivityCard(
     activity: Activity,
-    onNavigateToActivity: (activityId: String) -> Unit
+    onNavigateToActivity: (activityId: String) -> Unit,
+    activityViewModel: ActivityViewModel
 ) {
-    val localDate = activity.startDatetime.toDate().toInstant()
-        .atZone(ZoneId.systemDefault()).toLocalDate()
-    val day = localDate.dayOfMonth.toString()
-    val month = localDate.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
-
     val startDateTime = activity.startDatetime.toDate().toInstant()
         .atZone(ZoneId.systemDefault())
     val endDateTime = activity.endDatetime.toDate().toInstant()
@@ -46,15 +44,18 @@ fun ActivityCard(
     val timeOnlyFormatter = DateTimeFormatter.ofPattern("HH:mm")
     val dateRangeStr = "${startDateTime.format(fullDateFormatter)} - ${endDateTime.format(timeOnlyFormatter)}"
 
+    val day = startDateTime.dayOfMonth.toString()
+    val month = startDateTime.month.name.take(3).lowercase().replaceFirstChar { it.uppercase() }
+
     Box(
         modifier = Modifier
             .padding(12.dp)
             .clip(RoundedCornerShape(24.dp))
             .background(Color.White)
             .fillMaxWidth()
-            .height(250.dp)
             .clickable { onNavigateToActivity(activity.activtyId) }
     ) {
+        // Background image
         AsyncImage(
             model = activity.pictureUrl,
             contentDescription = "Activity Image",
@@ -64,25 +65,27 @@ fun ActivityCard(
                 .clip(RoundedCornerShape(24.dp))
         )
 
+        // Date label
         Box(
             modifier = Modifier
                 .padding(12.dp)
-                .background(Color.White, shape = RoundedCornerShape(12.dp))
+                .background(Color.White.copy(alpha = 0.85f), shape = RoundedCornerShape(12.dp))
                 .padding(horizontal = 10.dp, vertical = 6.dp)
                 .align(Alignment.TopStart)
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(month, style = MaterialTheme.typography.labelSmall)
-                Text(day, style = MaterialTheme.typography.titleMedium, color = Color(0xFF1E88E5))
+                Text(month, style = MaterialTheme.typography.labelSmall, color = Color.Gray)
+                Text(day, style = MaterialTheme.typography.titleMedium, color = Color(0xFF00BFA5))
             }
         }
 
+        // Bottom content
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .background(
-                    color = Color.White.copy(alpha = 0.92f),
+                    color = Color.White.copy(alpha = 0.95f),
                     shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
                 )
                 .padding(16.dp)
@@ -102,72 +105,53 @@ fun ActivityCard(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Default.Place, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(16.dp))
+                    Text(activity.location, style = MaterialTheme.typography.bodySmall, color = Color.DarkGray)
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(Icons.Default.DateRange, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(16.dp))
+                    Text(dateRangeStr, style = MaterialTheme.typography.bodySmall, color = Color.DarkGray)
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Place,
-                                contentDescription = "Location",
-                                tint = Color.Gray,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
+                    if (activity.joined) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(20.dp))
+                                .background(Color(0xFFDCFCE7))
+                                .padding(horizontal = 12.dp, vertical = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                text = activity.location,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.Black
+                                text = "Joined",
+                                color = Color(0xFF15803D),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
                             )
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.DateRange,
-                                contentDescription = "Time",
-                                tint = Color.Gray,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = dateRangeStr,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = Color.Black
-                            )
-
-                            Button(
-                                onClick = { },
-                                modifier = Modifier.fillMaxWidth(),
-//                                enabled = ,
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Color(0xFF7DC7FF)
-                                ),
-                                shape = RoundedCornerShape(16.dp)
-                            ) {
-    //                        if (state.isLoading) {
-    //                            CircularProgressIndicator(
-    //                                modifier = Modifier.size(20.dp),
-    //                                color = Color.White
-    //                            )
-    //                        } else {
-                                androidx.compose.material3.Text("Join")
-//                          }
-                            }
                         }
                     }
-
-                    Spacer(modifier = Modifier.width(12.dp))
 
                     AsyncImage(
                         model = R.drawable.action_knight_logo,
                         contentDescription = "Logo",
                         modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                            .background(Color.LightGray),
+                            .size(40.dp)
+                            .clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
                 }

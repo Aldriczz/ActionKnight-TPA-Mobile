@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 
 
@@ -23,7 +24,8 @@ fun ActivityListCard(
     activities: List<Activity>,
     activityState: UIState,
     modifier: Modifier = Modifier,
-    onNavigateToActivity : (activityId : String) -> Unit
+    onNavigateToActivity : (activityId : String) -> Unit,
+    activityViewModel : ActivityViewModel
 ) {
     when {
         activityState.isLoading -> {
@@ -45,7 +47,7 @@ fun ActivityListCard(
                     .padding(horizontal = 16.dp)
             ) {
                 items(activities) { activity ->
-                    ActivityCard(activity, onNavigateToActivity)
+                    ActivityCard(activity, onNavigateToActivity, activityViewModel)
                 }
             }
         }

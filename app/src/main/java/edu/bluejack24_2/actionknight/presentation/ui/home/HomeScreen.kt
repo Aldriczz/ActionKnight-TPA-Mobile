@@ -14,6 +14,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.google.firebase.auth.FirebaseAuth
 import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
 import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
+import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
@@ -24,6 +25,7 @@ fun HomeScreen(
     val user = FirebaseAuth.getInstance().currentUser
     val userEmail = user?.email ?: "Guest"
     val homeViewModel: HomeViewModel = hiltViewModel()
+    val activityViewModel: ActivityViewModel = hiltViewModel()
     val activityList by homeViewModel.activities.collectAsState()
     val activityState by homeViewModel.getActivitiesState.collectAsState()
     LaunchedEffect(Unit) {
@@ -44,7 +46,8 @@ fun HomeScreen(
                 onNavigateToAuth()
             })
             Spacer(modifier = Modifier.height(12.dp))
-            ActivityListCard(activityList, activityState, onNavigateToActivity = onNavigateToActivity)
+            ActivityListCard(activityList, activityState,
+                onNavigateToActivity = onNavigateToActivity, activityViewModel =  activityViewModel)
         }
     }
 }
