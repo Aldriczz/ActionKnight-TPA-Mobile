@@ -113,7 +113,7 @@ fun ActivityScreen(
                 fontWeight = FontWeight.Bold
             )
             Text(
-                "By ${activity!!.creatorId}",
+                "By ${activity!!.creator!!.username}",
                 modifier = Modifier.padding(horizontal = 20.dp, vertical = 0.dp),
                 fontSize = 14.sp,
                 color = Color.Gray

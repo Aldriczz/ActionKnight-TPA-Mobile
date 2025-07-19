@@ -55,6 +55,7 @@ class ActivityServiceImpl @Inject constructor(
             score = pointRewards,
             status = "pending"
         )
+        joinActivity(newActivity.activtyId)
         return repository.createActivity(newActivity)
     }
 

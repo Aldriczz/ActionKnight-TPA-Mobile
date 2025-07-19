@@ -19,7 +19,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ActivityViewModel @Inject constructor(
     private val activityService: ActivityService,
-    private val userService: UserService
+    public val userService: UserService
 ) : ViewModel(){
 
     private val _activity = MutableStateFlow<Activity?>(null)
