@@ -19,6 +19,7 @@ import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 @Composable
 fun HomeScreen(
     onNavigateToAuth: () -> Unit,
+    onNavigateToActivity : (activityId : String) -> Unit
 ) {
     val user = FirebaseAuth.getInstance().currentUser
     val userEmail = user?.email ?: "Guest"
@@ -43,7 +44,7 @@ fun HomeScreen(
                 onNavigateToAuth()
             })
             Spacer(modifier = Modifier.height(12.dp))
-            ActivityListCard(activityList, activityState)
+            ActivityListCard(activityList, activityState, onNavigateToActivity = onNavigateToActivity)
         }
     }
 }
@@ -55,6 +56,7 @@ fun MainScreenPreview() {
     ActionKnightTheme {
         HomeScreen(
             onNavigateToAuth = {},
+            onNavigateToActivity = ({ uid -> {}})
         )
     }
 }

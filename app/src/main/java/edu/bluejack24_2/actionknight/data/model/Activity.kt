@@ -17,4 +17,5 @@ data class Activity(
     var score: Int = 0,
     var status: String = "",
     var creatorId : String = "",
+    var joined : Boolean = false,
 )

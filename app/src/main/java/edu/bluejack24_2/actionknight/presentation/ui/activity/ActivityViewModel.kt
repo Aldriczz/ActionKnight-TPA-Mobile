@@ -24,6 +24,12 @@ class ActivityViewModel @Inject constructor(
     private val _activityState = MutableStateFlow(UIState())
     val activityState: StateFlow<UIState> = _activityState.asStateFlow()
 
+    private val _joinActivityState = MutableStateFlow(UIState())
+    val joinActivityState: StateFlow<UIState> = _joinActivityState.asStateFlow()
+
+    private val _leaveActivityState = MutableStateFlow(UIState())
+    val leaveActivityState: StateFlow<UIState> = _leaveActivityState.asStateFlow()
+
     fun getActivity(uid: String){
         viewModelScope.launch {
             _activityState.value = UIState(isLoading = true)
@@ -38,6 +44,48 @@ class ActivityViewModel @Inject constructor(
                 }
                 is Resource.Loading -> {
                     _activityState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun joinActivity(activityId : String){
+        viewModelScope.launch {
+            _joinActivityState.value = UIState(isLoading = true)
+
+            when (val activityResult = activityService.joinActivity(activityId)) {
+                is Resource.Success -> {
+                    _joinActivityState.value = UIState(isSuccess = true)
+                    _activity.value?.let { oldActivity ->
+                        _activity.value = oldActivity.copy(joined = true)
+                    }
+                }
+                is Resource.Error -> {
+                    _joinActivityState.value = UIState(errorMessage = activityResult.message)
+                }
+                is Resource.Loading -> {
+                    _joinActivityState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun leaveActivity(activityId : String){
+        viewModelScope.launch {
+            _leaveActivityState.value = UIState(isLoading = true)
+
+            when (val activityResult = activityService.leaveActivity(activityId)) {
+                is Resource.Success -> {
+                    _leaveActivityState.value = UIState(isSuccess = true)
+                    _activity.value?.let { oldActivity ->
+                        _activity.value = oldActivity.copy(joined = false)
+                    }
+                }
+                is Resource.Error -> {
+                    _leaveActivityState.value = UIState(errorMessage = activityResult.message)
+                }
+                is Resource.Loading -> {
+                    _leaveActivityState.value = UIState(isLoading = true)
                 }
             }
         }
