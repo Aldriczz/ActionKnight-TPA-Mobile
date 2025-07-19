@@ -4,7 +4,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
-import edu.bluejack24_2.actionknight.presentation.ui.main.home.HomeScreen
+import edu.bluejack24_2.actionknight.presentation.ui.home.HomeScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
