@@ -5,10 +5,12 @@ import com.google.firebase.Timestamp
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
+import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import kotlinx.coroutines.tasks.await
 import java.util.UUID
 import javax.inject.Inject
@@ -16,7 +18,8 @@ import javax.inject.Inject
 class ActivityServiceImpl @Inject constructor(
     private val userService: UserService,
     private val cloudinaryService: CloudinaryService,
-    private val repository: ActivityRepository
+    private val repository: ActivityRepository,
+    private val userRepository: UserRepository
 ) : ActivityService {
 
     override suspend fun createActivity(
@@ -56,11 +59,55 @@ class ActivityServiceImpl @Inject constructor(
     }
 
     override suspend fun getActivities(): Resource<List<Activity>> {
-        return repository.getActivities()
+        val activitiesResource = repository.getActivities()
+
+        return when (activitiesResource) {
+            is Resource.Success -> {
+                val activities = activitiesResource.data ?: emptyList()
+
+                for (activity in activities) {
+                    val userResource = userRepository.getUserById(activity.creatorId)
+
+                    if (userResource is Resource.Success) {
+                        activity.creator = userResource.data
+                    } else {
+                        activity.creator = null
+                    }
+                }
+                Resource.Success(activities)
+            }
+            is Resource.Error -> {
+                Resource.Error(activitiesResource.message ?: "Unknown error")
+            }
+            is Resource.Loading -> {
+                Resource.Loading()
+            }
+        }
     }
 
     override suspend fun getActivityById(activityId: String): Resource<Activity> {
-        return repository.getActivityById(activityId)
+        val activityResource = repository.getActivityById(activityId)
+
+        return when (activityResource) {
+            is Resource.Success -> {
+                val activity = activityResource.data ?: null
+
+                val userResource = userRepository.getUserById(activity!!.creatorId)
+
+                if (userResource is Resource.Success) {
+                    activity.creator = userResource.data
+                } else {
+                    activity.creator = null
+                }
+                Resource.Success(activity)
+            }
+            is Resource.Error -> {
+                Resource.Error(activityResource.message ?: "Unknown error")
+            }
+            is Resource.Loading -> {
+                Resource.Loading()
+            }
+        }
     }
 
     override suspend fun joinActivity(activityId : String): Resource<ActivityMembers> {
@@ -76,4 +123,33 @@ class ActivityServiceImpl @Inject constructor(
     ): Resource<String> {
         return repository.leaveActivity(activityid)
     }
+
+    override suspend fun getActivityMembers(activityId: String): Resource<List<User>> {
+        val activityMembers = repository.getActivityMembers(activityId)
+
+        return when (activityMembers) {
+            is Resource.Success -> {
+                val activityMembersData = activityMembers.data ?: emptyList()
+
+                val activityMembersUserData = mutableListOf<User>()
+
+                for (activityMemberData in activityMembersData) {
+                    val userResource = userRepository.getUserById(activityMemberData.userId)
+
+                    if (userResource is Resource.Success && userResource.data != null) {
+                        activityMembersUserData.add(userResource.data)
+                    }
+                }
+
+                Resource.Success(activityMembersUserData)
+            }
+            is Resource.Error -> {
+                Resource.Error(activityMembers.message ?: "Unknown error")
+            }
+            is Resource.Loading -> {
+                Resource.Loading()
+            }
+        }
+    }
+
 }

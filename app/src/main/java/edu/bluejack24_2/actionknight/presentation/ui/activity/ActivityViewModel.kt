@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
+import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -15,11 +18,15 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ActivityViewModel @Inject constructor(
-    private val activityService: ActivityService
+    private val activityService: ActivityService,
+    private val userService: UserService
 ) : ViewModel(){
 
     private val _activity = MutableStateFlow<Activity?>(null)
     val activity: StateFlow<Activity?> = _activity.asStateFlow()
+
+    private val _activityMembers = MutableStateFlow<List<User>>(emptyList())
+    val activityMembers: StateFlow<List<User>> = _activityMembers.asStateFlow()
 
     private val _activityState = MutableStateFlow(UIState())
     val activityState: StateFlow<UIState> = _activityState.asStateFlow()
@@ -29,6 +36,9 @@ class ActivityViewModel @Inject constructor(
 
     private val _leaveActivityState = MutableStateFlow(UIState())
     val leaveActivityState: StateFlow<UIState> = _leaveActivityState.asStateFlow()
+
+    private val _getActivityMembersState = MutableStateFlow(UIState())
+    val getActivityMembersState: StateFlow<UIState> = _getActivityMembersState.asStateFlow()
 
     fun getActivity(uid: String){
         viewModelScope.launch {
@@ -59,6 +69,8 @@ class ActivityViewModel @Inject constructor(
                     _activity.value?.let { oldActivity ->
                         _activity.value = oldActivity.copy(joined = true)
                     }
+                    val user = userService.getCurrentUserInfo().data
+                    _activityMembers.value = _activityMembers.value + user!!
                 }
                 is Resource.Error -> {
                     _joinActivityState.value = UIState(errorMessage = activityResult.message)
@@ -80,6 +92,8 @@ class ActivityViewModel @Inject constructor(
                     _activity.value?.let { oldActivity ->
                         _activity.value = oldActivity.copy(joined = false)
                     }
+                    val user = userService.getCurrentUser()
+                    _activityMembers.value = _activityMembers.value.filter { it.userId != user!!.uid }
                 }
                 is Resource.Error -> {
                     _leaveActivityState.value = UIState(errorMessage = activityResult.message)
@@ -91,7 +105,29 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
+    fun getActivityMembers(activityId : String){
+        viewModelScope.launch {
+            _getActivityMembersState.value = UIState(isLoading = true)
+
+            when (val activityMembersResult = activityService.getActivityMembers(activityId)) {
+                is Resource.Success -> {
+                    _activityMembers.value = activityMembersResult.data ?: emptyList()
+                    _getActivityMembersState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _getActivityMembersState.value = UIState(errorMessage = activityMembersResult.message)
+                }
+                is Resource.Loading -> {
+                    _getActivityMembersState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
     fun clearState() {
         _activityState.value = UIState()
+        _joinActivityState.value = UIState()
+        _leaveActivityState.value = UIState()
+        _getActivityMembersState.value = UIState()
     }
 }

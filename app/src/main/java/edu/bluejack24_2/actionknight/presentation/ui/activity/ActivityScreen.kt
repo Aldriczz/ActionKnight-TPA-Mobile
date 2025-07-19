@@ -58,9 +58,11 @@ fun ActivityScreen(
 ) {
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val activity by activityViewModel.activity.collectAsState()
+    val activityMembers by activityViewModel.activityMembers.collectAsState()
     val activityState = activityViewModel.activityState.collectAsState().value
     val joinActivityState = activityViewModel.activityState.collectAsState().value
     val leaveActivityState = activityViewModel.activityState.collectAsState().value
+    val getActivityMembersState = activityViewModel.getActivityMembersState.collectAsState().value
 
     val tabTitles = listOf("Detail", "Members", "Groups")
     var selectedTabIndex by remember { mutableStateOf(0) }
@@ -69,10 +71,13 @@ fun ActivityScreen(
         activityViewModel.getActivity(uid)
     }
 
+    LaunchedEffect(activityState.isSuccess) {
+        activityViewModel.getActivityMembers(uid)
+    }
+
     Column (
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
     ) {
         if (activityState.isSuccess) {
             IconButton(
@@ -128,12 +133,12 @@ fun ActivityScreen(
                     )
                 }
             }
-
             when (selectedTabIndex) {
                 0 -> DetailTabContent(activity = activity!!, activityViewModel = activityViewModel)
-                1 -> MembersTabContent(activityId = activity!!.activtyId)
-                2 -> GroupsTabContent(activityId = activity!!.activtyId)
+                1 -> MembersTabContent(activityId = uid, activityMembers = activityMembers)
+                2 -> GroupsTabContent(activityId = uid)
             }
+
 
             Spacer(Modifier.height(16.dp))
         }

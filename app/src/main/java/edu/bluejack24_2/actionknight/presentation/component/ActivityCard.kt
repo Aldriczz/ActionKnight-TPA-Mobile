@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.component
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import coil.compose.rememberAsyncImagePainter
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.R
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
@@ -79,7 +81,6 @@ fun ActivityCard(
             }
         }
 
-        // Bottom content
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
@@ -97,7 +98,7 @@ fun ActivityCard(
                     color = Color.Black
                 )
                 Text(
-                    text = "By Stellar Squad",
+                    text = "By " + activity.creator!!.username,
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.Gray
                 )
@@ -146,8 +147,8 @@ fun ActivityCard(
                         }
                     }
 
-                    AsyncImage(
-                        model = R.drawable.action_knight_logo,
+                    Image(
+                        painter = rememberAsyncImagePainter(activity.creator!!.profilePicture),
                         contentDescription = "Logo",
                         modifier = Modifier
                             .size(40.dp)

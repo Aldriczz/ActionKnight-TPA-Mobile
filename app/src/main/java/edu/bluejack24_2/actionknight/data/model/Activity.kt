@@ -18,4 +18,5 @@ data class Activity(
     var status: String = "",
     var creatorId : String = "",
     var joined : Boolean = false,
+    var creator : User? = null,
 )

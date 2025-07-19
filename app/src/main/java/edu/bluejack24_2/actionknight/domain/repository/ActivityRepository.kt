@@ -20,4 +20,6 @@ interface ActivityRepository {
 
     suspend fun leaveActivity(activityid : String): Resource<String>
 
+    suspend fun getActivityMembers(activityId : String): Resource<List<ActivityMembers>>
+
 }

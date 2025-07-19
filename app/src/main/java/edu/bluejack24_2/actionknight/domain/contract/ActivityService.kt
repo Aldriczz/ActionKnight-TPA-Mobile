@@ -5,6 +5,7 @@ import com.google.firebase.Timestamp
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.data.model.User
 
 interface ActivityService {
     suspend fun createActivity(
@@ -24,5 +25,7 @@ interface ActivityService {
 
     suspend fun joinActivity(activityId: String): Resource<ActivityMembers>
     suspend fun leaveActivity(activityid : String): Resource<String>
+
+    suspend fun getActivityMembers(activityid : String): Resource<List<User>>
 
 }

@@ -10,7 +10,7 @@ import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-class ActivtiyRepositoryImpl @Inject constructor(
+class ActivityRepositoryImpl @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth,
 ) : ActivityRepository{
@@ -117,6 +117,25 @@ class ActivtiyRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getActivityMembers(activityId: String): Resource<List<ActivityMembers>> {
+        return try {
+            val activityMembersSnapshot = firestore.collection("activityMembers")
+                .whereEqualTo("activityId", activityId)
+                .get()
+                .await()
+
+            if (!activityMembersSnapshot.isEmpty) {
+                val members = activityMembersSnapshot.documents.mapNotNull { document ->
+                    document.toObject(ActivityMembers::class.java)
+                }
+                Resource.Success(members)
+            } else {
+                Resource.Error("No members found for this activity")
+            }
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error getting activity members")
+        }
+    }
 
     private suspend fun isCurrentUserActivityMember(activityId : String, userId : String) : Boolean{
         val queryResult = firestore.collection("activityMembers")
