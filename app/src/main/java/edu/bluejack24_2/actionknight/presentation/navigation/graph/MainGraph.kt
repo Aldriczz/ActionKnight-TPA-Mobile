@@ -5,12 +5,14 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import edu.bluejack24_2.actionknight.presentation.ui.home.HomeScreen
+import edu.bluejack24_2.actionknight.presentation.ui.home.notification.NotificationScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
 object MainGraph
 
 @Serializable object Home
+@Serializable object Notification
 
 fun NavGraphBuilder.mainGraph(navController: NavHostController, navigateToAuth: () -> Unit, navigateToActivity: (uid: String) -> Unit){
     navigation<MainGraph>(startDestination = Home){
@@ -19,6 +21,9 @@ fun NavGraphBuilder.mainGraph(navController: NavHostController, navigateToAuth: 
                 onNavigateToAuth = navigateToAuth,
                 onNavigateToActivity = navigateToActivity
             )
+        }
+        composable<Notification> {
+            NotificationScreen()
         }
     }
 }

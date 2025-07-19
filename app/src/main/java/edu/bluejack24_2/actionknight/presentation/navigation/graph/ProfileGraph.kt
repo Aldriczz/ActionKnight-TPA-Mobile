@@ -8,6 +8,8 @@ import edu.bluejack24_2.actionknight.presentation.navigation.auth.Login
 import edu.bluejack24_2.actionknight.presentation.navigation.auth.Register
 import edu.bluejack24_2.actionknight.presentation.ui.profile.EditProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileScreen
+import edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard.LeaderboardScreen
+import edu.bluejack24_2.actionknight.presentation.ui.profile.shop.ShopScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -15,6 +17,8 @@ object ProfileGraph
 
 @Serializable object Profile
 @Serializable object EditProfile
+@Serializable object Leaderboard
+@Serializable object Shop
 
 fun NavGraphBuilder.profileGraph(navController: NavHostController){
     navigation<ProfileGraph>(startDestination = Profile){
@@ -42,6 +46,12 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                     }
                 }
             },)
+        }
+        composable<Leaderboard> {
+            LeaderboardScreen()
+        }
+        composable<Shop> {
+            ShopScreen()
         }
     }
 }
