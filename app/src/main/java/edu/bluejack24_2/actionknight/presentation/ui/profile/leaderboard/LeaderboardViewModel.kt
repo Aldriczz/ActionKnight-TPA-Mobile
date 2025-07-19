@@ -1,4 +1,10 @@
 package edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard
 
-class LeaderboardViewModel {
-}
+import androidx.lifecycle.ViewModel
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
+@HiltViewModel
+class LeaderboardViewModel @Inject constructor(
+
+) : ViewModel()
