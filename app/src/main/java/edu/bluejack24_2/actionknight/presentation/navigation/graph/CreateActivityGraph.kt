@@ -17,7 +17,7 @@ fun NavGraphBuilder.createActivityGraph(navController: NavHostController){
         composable<CreateActivity> {
             CreateActivityScreen(
                 onNavigateToHome = {
-                    navController.navigate(MainGraph)
+                    navController.navigate(HomeGraph)
                 }
             )
         }
