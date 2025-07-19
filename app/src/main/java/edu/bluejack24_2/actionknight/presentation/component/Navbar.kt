@@ -4,8 +4,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -18,8 +19,10 @@ import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.compose.currentBackStackEntryAsState
+import edu.bluejack24_2.actionknight.presentation.navigation.graph.CalendarGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.CreateActivityGraph
-import edu.bluejack24_2.actionknight.presentation.navigation.graph.MainGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.graph.HistoryGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.graph.HomeGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.ProfileGraph
 
 data class BottomNavItem(
@@ -33,12 +36,20 @@ fun BottomNavigationBar(
 ) {
     val navDestinations = listOf<BottomNavItem>(
         BottomNavItem(
-            route = MainGraph,
-            icon =  { Icon(Icons.Default.Home, contentDescription = "Home") },
+            route = HistoryGraph,
+            icon =  { Icon(Icons.Default.Info, contentDescription = "History") },
         ),
         BottomNavItem(
             route = CreateActivityGraph,
-            icon = { Icon(Icons.Default.Add, contentDescription = "Add") },
+            icon =  { Icon(Icons.Default.Home, contentDescription = "Add") },
+        ),
+        BottomNavItem(
+            route = HomeGraph,
+            icon =  { Icon(Icons.Default.Home, contentDescription = "Home") },
+        ),
+        BottomNavItem(
+            route = CalendarGraph,
+            icon = { Icon(Icons.Default.DateRange, contentDescription = "Calendar") },
         ),
         BottomNavItem(
             route = ProfileGraph,

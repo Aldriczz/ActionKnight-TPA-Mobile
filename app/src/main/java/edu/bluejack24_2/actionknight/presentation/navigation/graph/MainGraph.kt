@@ -9,13 +9,13 @@ import edu.bluejack24_2.actionknight.presentation.ui.home.notification.Notificat
 import kotlinx.serialization.Serializable
 
 @Serializable
-object MainGraph
+object HomeGraph
 
 @Serializable object Home
 @Serializable object Notification
 
-fun NavGraphBuilder.mainGraph(navController: NavHostController, navigateToAuth: () -> Unit, navigateToActivity: (uid: String) -> Unit){
-    navigation<MainGraph>(startDestination = Home){
+fun NavGraphBuilder.homeGraph(navController: NavHostController, navigateToAuth: () -> Unit, navigateToActivity: (uid: String) -> Unit){
+    navigation<HomeGraph>(startDestination = Home){
         composable<Home> {
             HomeScreen(
                 onNavigateToAuth = navigateToAuth,
