@@ -5,6 +5,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
 @Composable
-fun ChatPageScreen() {
+fun ChatPageScreen(
+    uid: String,
+) {
     Text("ChatPage", style = MaterialTheme.typography.headlineSmall)
 }

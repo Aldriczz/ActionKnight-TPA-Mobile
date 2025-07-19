@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import edu.bluejack24_2.actionknight.presentation.navigation.auth.Login
 import edu.bluejack24_2.actionknight.presentation.navigation.auth.Register
+import edu.bluejack24_2.actionknight.presentation.ui.admin.AdminScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.EditProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard.LeaderboardScreen
@@ -19,6 +20,7 @@ object ProfileGraph
 @Serializable object EditProfile
 @Serializable object Leaderboard
 @Serializable object Shop
+@Serializable object Admin
 
 fun NavGraphBuilder.profileGraph(navController: NavHostController){
     navigation<ProfileGraph>(startDestination = Profile){
@@ -52,6 +54,9 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
         }
         composable<Shop> {
             ShopScreen()
+        }
+        composable<Admin> {
+            AdminScreen()
         }
     }
 }

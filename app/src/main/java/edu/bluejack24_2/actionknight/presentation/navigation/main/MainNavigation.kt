@@ -13,11 +13,15 @@ import edu.bluejack24_2.actionknight.presentation.navigation.graph.historyGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.homeGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.profileGraph
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityScreen
+import edu.bluejack24_2.actionknight.presentation.ui.chat.chat_list.ChatListScreen
+import edu.bluejack24_2.actionknight.presentation.ui.chat.chat_page.ChatPageScreen
 import kotlinx.serialization.Serializable
 
 @Serializable object MainAppGraph
 
 @Serializable data class ActivityRoute(val uid: String)
+@Serializable object ChatListRoute
+@Serializable data class ChatPageRoute(val uid: String)
 
 fun NavGraphBuilder.mainAppGraph(navController: NavHostController, navigateToAuth: () -> Unit) {
     navigation<MainAppGraph>(startDestination = HomeGraph) {
@@ -34,6 +38,13 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController, navigateToAut
             ActivityScreen(route.uid,
                 onNavigateToHome = {navController.navigate(HomeGraph)}
             )
+        }
+        composable<ChatListRoute> {
+            ChatListScreen()
+        }
+        composable<ChatPageRoute>{ entry ->
+            val route = entry.toRoute<ChatPageRoute>()
+            ChatPageScreen(route.uid)
         }
     }
 }
