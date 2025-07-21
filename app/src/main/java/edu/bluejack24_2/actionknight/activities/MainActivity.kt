@@ -18,6 +18,9 @@ import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavDestination.Companion.hierarchy
 import edu.bluejack24_2.actionknight.presentation.component.BottomNavigationBar
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.statusBars
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -36,14 +39,19 @@ class MainActivity : ComponentActivity() {
                         it.route?.contains("MainAppGraph") == true
                     }
                 } == true
-                
-                Scaffold(modifier = Modifier.fillMaxSize().background(Color(0xFFEFF6FF)),
+
+                Scaffold(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color(0xFFEFF6FF)),
                     bottomBar = {
                         if (showBottomBar) {
                             BottomNavigationBar(navController = navController)
                         }
                     },
-                    ) { innerPadding ->
+                    // Handle system bar insets properly
+                    contentWindowInsets = WindowInsets(0), // Remove default content insets
+                ) { innerPadding ->
                     AppNavigation(
                         navController = navController,
                         modifier = Modifier.padding(innerPadding)

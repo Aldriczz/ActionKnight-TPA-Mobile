@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-
 @Composable
 fun HomeHeaderSection(
     name: String,
@@ -32,8 +31,8 @@ fun HomeHeaderSection(
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
-                        Color(0xFFD1C4E9),
-                        Color(0xFFB3E5FC)
+                        MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                        MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)
                     )
                 )
             )
@@ -50,8 +49,16 @@ fun HomeHeaderSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Column {
-                    Text("Hi, Welcome Back", style = MaterialTheme.typography.bodyLarge)
-                    Text(name, style = MaterialTheme.typography.headlineSmall)
+                    Text(
+                        text = "Hi, Welcome Back",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Text(
+                        text = name,
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -59,7 +66,7 @@ fun HomeHeaderSection(
                         Icon(
                             imageVector = Icons.Default.ExitToApp,
                             contentDescription = "Logout",
-                            tint = Color.Red
+                            tint = MaterialTheme.colorScheme.error
                         )
                     }
                     IconButton(onClick = { /* handle notification click */ }) {
@@ -67,13 +74,14 @@ fun HomeHeaderSection(
                             Icon(
                                 imageVector = Icons.Default.Notifications,
                                 contentDescription = "Notifications",
-                                modifier = Modifier.size(24.dp)
+                                modifier = Modifier.size(24.dp),
+                                tint = MaterialTheme.colorScheme.onBackground
                             )
                             Box(
                                 modifier = Modifier
                                     .size(8.dp)
                                     .align(Alignment.TopEnd)
-                                    .background(Color.Cyan, shape = CircleShape)
+                                    .background(MaterialTheme.colorScheme.tertiary, shape = CircleShape)
                             )
                         }
                     }
@@ -82,7 +90,11 @@ fun HomeHeaderSection(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            Text("What do you want to do?", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                text = "What do you want to do?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onBackground
+            )
 
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -90,9 +102,12 @@ fun HomeHeaderSection(
                 Button(
                     onClick = { },
                     shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
-                    Text("Upcoming", color = Color.Black)
+                    Text("Upcoming")
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -100,13 +115,14 @@ fun HomeHeaderSection(
                 Button(
                     onClick = { },
                     shape = RoundedCornerShape(50),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface
+                    )
                 ) {
-                    Text("Joined", color = Color.Black)
+                    Text("Joined")
                 }
             }
         }
     }
 }
-
-

@@ -1,26 +1,17 @@
 package edu.bluejack24_2.actionknight.presentation.ui.activity
 
-import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,19 +28,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberAsyncImagePainter
 import edu.bluejack24_2.actionknight.presentation.component.activity.DetailTabContent
 import edu.bluejack24_2.actionknight.presentation.component.activity.GroupsTabContent
 import edu.bluejack24_2.actionknight.presentation.component.activity.MembersTabContent
-import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 
 @Composable
 fun ActivityScreen(
@@ -72,93 +63,159 @@ fun ActivityScreen(
     }
 
     LaunchedEffect(activityState.isSuccess) {
-        activityViewModel.getActivityMembers(uid)
+        if (activityState.isSuccess) {
+            activityViewModel.getActivityMembers(uid)
+        }
     }
 
-    Column (
-        modifier = Modifier
-            .fillMaxSize()
-    ) {
-        if (activityState.isSuccess) {
-            IconButton(
-                onClick = {onNavigateToHome()
-                          activityViewModel.clearState()},
-                modifier = Modifier
-                    .align(Alignment.Start)
-                    .padding(8.dp)
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (activityState.isSuccess && activity != null) {
+            Column(
+                modifier = Modifier.fillMaxSize()
             ) {
-                Icon(
-                    imageVector = Icons.Default.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color.Black
-                )
-            }
-
-            Image(
-                painter = rememberAsyncImagePainter(model = activity!!.pictureUrl),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(220.dp)
-                    .clip(RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp))
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            Text(
-                activity!!.name,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 0.dp),
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                "By ${activity!!.creator!!.username}",
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 0.dp),
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
-
-            Spacer(Modifier.height(16.dp))
-
-            TabRow(
-                selectedTabIndex = selectedTabIndex,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                tabTitles.forEachIndexed { index, title ->
-                    Tab (
-                        selected = selectedTabIndex == index,
-                        onClick = { selectedTabIndex = index },
-                        text = { Text(title) }
+                // Fixed Header Section (Image + Activity Info)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(280.dp)
+                ) {
+                    Image(
+                        painter = rememberAsyncImagePainter(model = activity!!.pictureUrl),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
                     )
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    colors = listOf(
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.3f),
+                                        androidx.compose.ui.graphics.Color.Transparent,
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)
+                                    )
+                                ),
+                                shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
+                            )
+                    )
+
+                    IconButton(
+                        onClick = {
+                            onNavigateToHome()
+                            activityViewModel.clearState()
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .padding(16.dp)
+                            .background(
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                CircleShape
+                            )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowBack,
+                            contentDescription = "Back",
+                            tint = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(24.dp)
+                    ) {
+                        Text(
+                            text = activity!!.name,
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = androidx.compose.ui.graphics.Color.White
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "By ${activity!!.creator?.username ?: "Unknown"}",
+                            fontSize = 16.sp,
+                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+
+                Spacer(Modifier.height(24.dp))
+
+                // Fixed Tab Row
+                TabRow(
+                    selectedTabIndex = selectedTabIndex,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    indicator = { tabPositions ->
+                        Box(
+                            modifier = Modifier
+                                .tabIndicatorOffset(tabPositions[selectedTabIndex])
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                                .background(MaterialTheme.colorScheme.primary)
+                        )
+                    }
+                ) {
+                    tabTitles.forEachIndexed { index, title ->
+                        Tab(
+                            selected = selectedTabIndex == index,
+                            onClick = { selectedTabIndex = index },
+                            text = {
+                                Text(
+                                    text = title,
+                                    fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
+                                    fontSize = 16.sp
+                                )
+                            },
+                            selectedContentColor = MaterialTheme.colorScheme.primary,
+                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                // Scrollable Tab Content
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.background)
+                ) {
+                    when (selectedTabIndex) {
+                        0 -> DetailTabContent(
+                            activity = activity!!,
+                            activityViewModel = activityViewModel,
+                        )
+                        1 -> MembersTabContent(
+                            activityId = uid,
+                            activityMembers = activityMembers,
+                        )
+                        2 -> GroupsTabContent(
+                            activityId = uid,
+                        )
+                    }
                 }
             }
-            when (selectedTabIndex) {
-                0 -> DetailTabContent(activity = activity!!, activityViewModel = activityViewModel)
-                1 -> MembersTabContent(activityId = uid, activityMembers = activityMembers)
-                2 -> GroupsTabContent(activityId = uid)
+        }
+
+        if (activityState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 4.dp
+                )
             }
-
-
-            Spacer(Modifier.height(16.dp))
         }
-    }
-    if (activityState.isLoading) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.3f)),
-            contentAlignment = Alignment.Center
-        ) {
-            CircularProgressIndicator(color = Color(0xFF00BCD4))
-        }
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun ActivityScreenPreview() {
-    ActionKnightTheme {
-        ActivityScreen("sampleUid", {})
     }
 }

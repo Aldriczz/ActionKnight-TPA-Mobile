@@ -32,7 +32,7 @@ fun HomeScreen(
         homeViewModel.getActivities()
     }
     Scaffold(
-        containerColor = Color(0xFFEFF6FF),
+        containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0)
     ) { innerPadding ->
 
