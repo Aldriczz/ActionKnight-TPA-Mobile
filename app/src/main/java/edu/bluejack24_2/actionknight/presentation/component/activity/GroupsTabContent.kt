@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -32,9 +31,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import edu.bluejack24_2.actionknight.data.model.Activity
+import kotlin.math.ceil
 
 @Composable
-fun GroupsTabContent(activityId: String) {
+fun GroupsTabContent(
+    activity: Activity,
+    activityId: String
+) {
+    val totalGroups = ceil(activity.maxMember.toFloat() / activity.maxGroup).toInt()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -43,36 +49,6 @@ fun GroupsTabContent(activityId: String) {
     ) {
         Spacer(Modifier.height(20.dp))
 
-        // Create Group Button
-        Button(
-            onClick = {
-                // TODO: Implement create group functionality
-            },
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(56.dp),
-            shape = RoundedCornerShape(16.dp)
-        ) {
-            Icon(
-                Icons.Default.Person,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = "Create New Group",
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp
-            )
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-        // Groups Section Header
         Text(
             text = "Activity Groups",
             fontWeight = FontWeight.Bold,
@@ -81,22 +57,15 @@ fun GroupsTabContent(activityId: String) {
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        // Sample Groups (Replace with actual data)
-        repeat(3) { index ->
+        repeat(totalGroups) { index ->
             GroupCard(
                 groupName = "Group ${index + 1}",
-                memberCount = (3..8).random(),
-                description = "This is a sample group description for group ${index + 1}. Members collaborate on specific tasks.",
+                memberAvatars = List(activity.maxGroup) { null },
                 onJoinClick = {
                     // TODO: Implement join group functionality
                 }
             )
             Spacer(Modifier.height(12.dp))
-        }
-
-        // Empty State (Show when no groups exist)
-        if (false) { // Replace with actual empty state condition
-            EmptyGroupsState()
         }
 
         Spacer(Modifier.height(24.dp))
@@ -106,8 +75,7 @@ fun GroupsTabContent(activityId: String) {
 @Composable
 private fun GroupCard(
     groupName: String,
-    memberCount: Int,
-    description: String,
+    memberAvatars: List<String?>,
     onJoinClick: () -> Unit
 ) {
     Card(
@@ -118,9 +86,7 @@ private fun GroupCard(
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
-        Column(
-            modifier = Modifier.padding(20.dp)
-        ) {
+        Column(modifier = Modifier.padding(20.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -135,22 +101,39 @@ private fun GroupCard(
                         fontSize = 18.sp,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+
                     Spacer(Modifier.height(8.dp))
+
                     Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                            Icons.Default.Person,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(4.dp))
-                        Text(
-                            text = "$memberCount members",
-                            fontSize = 14.sp,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                        )
+                        memberAvatars.forEach { avatarUrl ->
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (avatarUrl != null) {
+                                    // Load avatar with Coil/ImageLoader of your choice
+                                    // e.g. AsyncImage(model = avatarUrl, contentDescription = null)
+                                    Icon(
+                                        Icons.Default.Person,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                } else {
+                                    Text(
+                                        text = "✕", // Cross symbol
+                                        color = MaterialTheme.colorScheme.error,
+                                        fontSize = 16.sp
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -169,59 +152,6 @@ private fun GroupCard(
                     )
                 }
             }
-
-            Spacer(Modifier.height(12.dp))
-
-            Text(
-                text = description,
-                fontSize = 14.sp,
-                lineHeight = 20.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun EmptyGroupsState() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(64.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.Default.Person,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
-                )
-            }
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "No Groups Yet",
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 18.sp,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = "Create the first group to get started!",
-                fontSize = 14.sp,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-            )
         }
     }
 }

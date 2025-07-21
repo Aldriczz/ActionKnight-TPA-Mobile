@@ -197,6 +197,7 @@ fun ActivityScreen(
                             activityMembers = activityMembers,
                         )
                         2 -> GroupsTabContent(
+                            activity = activity!!,
                             activityId = uid,
                         )
                     }
