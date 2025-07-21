@@ -19,8 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.navigation.NavDestination.Companion.hierarchy
 import edu.bluejack24_2.actionknight.presentation.component.BottomNavigationBar
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.statusBars
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {

@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">ActionKnight</string>
-    <string name="title_activity_main">MainActivity</string>
+    <string name="title_activity_main">ActionKnight</string>
     <string name="title_activity_login">LoginActivity</string>
     <string name="title_activity_register">RegisterActivity</string>
     <string name="title_activity_toast_utils">ToastUtils</string>
