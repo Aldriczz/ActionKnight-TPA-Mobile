@@ -31,7 +31,10 @@ class CreateActivityViewModel @Inject constructor(
                        briefDescription : String,
                        goals : String,
                        qualifications : String,
-                       pointRewards : Int
+                       pointRewards : Int,
+                       maxMember: Int,
+                       maxGroup: Int,
+
     ) {
         viewModelScope.launch {
             _createActivityState.value = UIState(isLoading = true)
@@ -46,7 +49,9 @@ class CreateActivityViewModel @Inject constructor(
                 briefDescription,
                 goals,
                 qualifications,
-                pointRewards
+                pointRewards,
+                maxMember,
+                maxGroup
             )) {
                 is Resource.Success -> {
                     _createActivityState.value = UIState(isSuccess = true)

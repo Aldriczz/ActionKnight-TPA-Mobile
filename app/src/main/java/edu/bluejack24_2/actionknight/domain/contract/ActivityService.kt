@@ -17,7 +17,9 @@ interface ActivityService {
         briefDescription : String,
         goals : String,
         qualifications : String,
-        pointRewards : Int
+        pointRewards : Int,
+        maxMember: Int,
+        maxGroup: Int
     ) : Resource<Activity>
 
     suspend fun getActivities(): Resource<List<Activity>>

@@ -7,7 +7,6 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,7 +20,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -56,7 +54,6 @@ fun CreateActivityScreen(
     var goals by remember { mutableStateOf("") }
     var points by remember { mutableStateOf(0f) }
     var qualifications by remember { mutableStateOf(listOf<String>()) }
-    var qualificationsAppend by remember { mutableStateOf("") }
     var qualificationInput by remember { mutableStateOf("") }
     var activityPictureUri by remember { mutableStateOf<Uri?>(null) }
     var selectedStartDateTime by remember { mutableStateOf<Calendar?>(null) }
@@ -64,6 +61,8 @@ fun CreateActivityScreen(
     var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
     var locationAddress by remember { mutableStateOf("") }
     var endTimeError by remember { mutableStateOf<String?>(null) }
+    var maxMember by remember { mutableStateOf(0) }
+    var maxGroup by remember { mutableStateOf(0) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -79,7 +78,7 @@ fun CreateActivityScreen(
         }
     }
 
-    Scaffold(containerColor = Color(0xFFEFF6FF)) { paddingValues ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { paddingValues ->
         Column(
             modifier = modifier
                 .padding(paddingValues)
@@ -95,7 +94,7 @@ fun CreateActivityScreen(
                     .padding(vertical = 16.dp)
                     .size(160.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, Color.Gray.copy(alpha = 0.5f))
+                    .border(1.dp, MaterialTheme.colorScheme.outline)
                     .clickable {
                         photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     },
@@ -108,11 +107,17 @@ fun CreateActivityScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 } else {
-                    Text("Upload Photo", color = Color.Gray)
+                    Text("Upload Photo", color = MaterialTheme.colorScheme.outline)
                 }
             }
 
-            TextField(value = name, onValueChange = { name = it }, label = { Text("Activities Name") }, modifier = Modifier.fillMaxWidth())
+            TextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text("Activities Name") },
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Spacer(Modifier.height(12.dp))
 
             val formattedStartDate = selectedStartDateTime?.let { dateFormatter.format(it.time) } ?: ""
@@ -125,9 +130,11 @@ fun CreateActivityScreen(
                     .clickable {
                         val calendar = Calendar.getInstance()
                         DatePickerDialog(
-                            context, { _, y, m, d ->
+                            context,
+                            { _, y, m, d ->
                                 TimePickerDialog(
-                                    context, { _, h, min ->
+                                    context,
+                                    { _, h, min ->
                                         calendar.set(y, m, d, h, min)
                                         selectedStartDateTime = calendar
                                     },
@@ -159,35 +166,34 @@ fun CreateActivityScreen(
                         TimePickerDialog(
                             context,
                             { _, hour, minute ->
-                                val calendar = Calendar.getInstance()
-                                calendar.set(Calendar.HOUR_OF_DAY, hour)
-                                calendar.set(Calendar.MINUTE, minute)
-                                calendar.set(Calendar.SECOND, 0)
-                                calendar.set(Calendar.MILLISECOND, 0)
+                                val cal = Calendar.getInstance()
+                                cal.set(Calendar.HOUR_OF_DAY, hour)
+                                cal.set(Calendar.MINUTE, minute)
+                                cal.set(Calendar.SECOND, 0)
+                                cal.set(Calendar.MILLISECOND, 0)
 
-                                selectedStartDateTime?.let { startCalendar ->
+                                selectedStartDateTime?.let { startCal ->
                                     val endTimeOnly = Calendar.getInstance().apply {
-                                        time = calendar.time
+                                        time = cal.time
                                     }
                                     val startTimeOnly = Calendar.getInstance().apply {
-                                        set(Calendar.HOUR_OF_DAY, startCalendar.get(Calendar.HOUR_OF_DAY))
-                                        set(Calendar.MINUTE, startCalendar.get(Calendar.MINUTE))
+                                        set(Calendar.HOUR_OF_DAY, startCal.get(Calendar.HOUR_OF_DAY))
+                                        set(Calendar.MINUTE, startCal.get(Calendar.MINUTE))
                                     }
-
                                     if (endTimeOnly.before(startTimeOnly) || endTimeOnly == startTimeOnly) {
                                         endTimeError = "End time must be after start time."
                                         selectedEndDateTime = null
                                     } else {
-                                        selectedEndDateTime = calendar
+                                        selectedEndDateTime = cal
                                         endTimeError = null
                                     }
                                 } ?: run {
-                                    selectedEndDateTime = calendar
+                                    selectedEndDateTime = cal
                                     endTimeError = null
                                 }
                             },
-                            Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
-                            Calendar.getInstance().get(Calendar.MINUTE),
+                            calendar.get(Calendar.HOUR_OF_DAY),
+                            calendar.get(Calendar.MINUTE),
                             true
                         ).show()
                     },
@@ -197,9 +203,9 @@ fun CreateActivityScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            if (endTimeError != null) {
+            endTimeError?.let {
                 Text(
-                    text = endTimeError ?: "",
+                    text = it,
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.align(Alignment.Start).padding(top = 4.dp)
@@ -225,11 +231,7 @@ fun CreateActivityScreen(
                         val geocoder = Geocoder(context, Locale.getDefault())
                         try {
                             val addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1)
-                            if (!addresses.isNullOrEmpty()) {
-                                locationAddress = addresses[0].getAddressLine(0)
-                            } else {
-                                locationAddress = "Unknown location"
-                            }
+                            locationAddress = addresses?.firstOrNull()?.getAddressLine(0) ?: "Unknown location"
                         } catch (e: Exception) {
                             locationAddress = "Location lookup failed"
                         }
@@ -256,7 +258,7 @@ fun CreateActivityScreen(
             TextField(value = goals, onValueChange = { goals = it }, label = { Text("Goals") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Spacer(Modifier.height(12.dp))
 
-            Text("Points: ${points.toInt()}")
+            Text("Points: $${points.toInt()}")
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Slider(value = points, onValueChange = { points = it }, valueRange = 0f..100f, modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.width(12.dp))
@@ -271,6 +273,12 @@ fun CreateActivityScreen(
                 )
             }
 
+            Spacer(Modifier.height(12.dp))
+
+            TextField(value = maxMember.toString(), onValueChange = { it.toIntOrNull()?.let { v -> maxMember = v } }, label = { Text("Max Members") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            Spacer(Modifier.height(12.dp))
+
+            TextField(value = maxGroup.toString(), onValueChange = { it.toIntOrNull()?.let { v -> maxGroup = v } }, label = { Text("Max Groups") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
             Spacer(Modifier.height(12.dp))
 
             Text("Qualifications", style = MaterialTheme.typography.labelLarge)
@@ -292,34 +300,34 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(24.dp))
 
             val isFormValid = name.isNotBlank() && description.isNotBlank() && goals.isNotBlank() &&
-                    activityPictureUri != null && selectedStartDateTime != null && selectedLocation != null
-                    && endTimeError == null
+                    activityPictureUri != null && selectedStartDateTime != null && selectedLocation != null && endTimeError == null
 
             Button(
                 onClick = {
-                    qualificationsAppend = qualifications.joinToString(", ")
                     createActivityViewModel.createActivity(
                         name = name,
-                        location = locationAddress!!,
+                        location = locationAddress,
                         description = description,
                         pictureUri = activityPictureUri!!,
                         goals = goals,
                         pointRewards = points.toInt(),
-                        qualifications = qualificationsAppend,
+                        qualifications = qualifications.joinToString(", "),
                         briefDescription = briefDescription,
                         startDateTime = Timestamp(selectedStartDateTime!!.time),
-                        endDateTime = Timestamp(selectedEndDateTime!!.time)
+                        endDateTime = Timestamp(selectedEndDateTime!!.time),
+                        maxMember = maxMember,
+                        maxGroup = maxGroup
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = isFormValid && !state.isLoading,
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF7DC7FF)),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp)
             ) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White)
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), color = MaterialTheme.colorScheme.onPrimary)
                 } else {
-                    Text("Create Event")
+                    Text("Create Event", color = MaterialTheme.colorScheme.onPrimary)
                 }
             }
 

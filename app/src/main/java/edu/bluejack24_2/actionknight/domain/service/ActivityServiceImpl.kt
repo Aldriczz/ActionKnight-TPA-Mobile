@@ -33,6 +33,8 @@ class ActivityServiceImpl @Inject constructor(
         goals: String,
         qualifications: String,
         pointRewards: Int,
+        maxMember: Int,
+        maxGroup: Int
     ): Resource<Activity> {
         var creatorId =  userService.getCurrentUserInfo().data?.userId
         if(creatorId == null){
@@ -53,7 +55,9 @@ class ActivityServiceImpl @Inject constructor(
             qualifications = qualifications,
             pointRewards = pointRewards,
             score = pointRewards,
-            status = "pending"
+            status = "pending",
+            maxMember = maxMember,
+            maxGroup = maxGroup
         )
         joinActivity(newActivity.activtyId)
         return repository.createActivity(newActivity)

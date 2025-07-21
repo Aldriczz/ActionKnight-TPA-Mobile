@@ -19,4 +19,6 @@ data class Activity(
     var creatorId : String = "",
     var joined : Boolean = false,
     var creator : User? = null,
+    var maxMember : Int = 5,
+    var maxGroup : Int = 5,
 )
