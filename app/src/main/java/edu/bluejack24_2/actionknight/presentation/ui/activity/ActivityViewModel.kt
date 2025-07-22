@@ -34,6 +34,9 @@ class ActivityViewModel @Inject constructor(
     private val _joinActivityState = MutableStateFlow(UIState())
     val joinActivityState: StateFlow<UIState> = _joinActivityState.asStateFlow()
 
+    private val _joinGroupState = MutableStateFlow(UIState())
+    val joinGroupState: StateFlow<UIState> = _joinGroupState.asStateFlow()
+
     private val _leaveActivityState = MutableStateFlow(UIState())
     val leaveActivityState: StateFlow<UIState> = _leaveActivityState.asStateFlow()
 
@@ -45,6 +48,24 @@ class ActivityViewModel @Inject constructor(
 
     private val _userState = MutableStateFlow(UIState())
     val userState: StateFlow<UIState> = _userState.asStateFlow()
+
+    fun joinActivityGroup(activityId:String, groupNumber: Int){
+        viewModelScope.launch {
+            _joinGroupState.value = UIState(isLoading = true)
+
+            when (val groupResult = activityService.joinActivityGroup(activityId, groupNumber)) {
+                is Resource.Success -> {
+                    _joinGroupState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _joinGroupState.value = UIState(errorMessage = groupResult.message)
+                }
+                is Resource.Loading -> {
+                    _joinGroupState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
 
     fun getCurrentUserInfo(){
         viewModelScope.launch {

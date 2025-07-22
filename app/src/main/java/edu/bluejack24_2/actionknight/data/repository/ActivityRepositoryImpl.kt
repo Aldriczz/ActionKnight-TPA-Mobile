@@ -137,6 +137,32 @@ class ActivityRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun joinActivityGroup(activityId: String, groupNumber: Int): Resource<String> {
+        return try {
+            val userId = auth.currentUser?.uid
+            if (userId == null) {
+                return Resource.Error("Unauthorized user!")
+            }
+
+            val snapshot = firestore.collection("activityMembers")
+                .whereEqualTo("activityId", activityId)
+                .whereEqualTo("userId", userId)
+                .get().await()
+
+            if(snapshot.isEmpty){
+                return Resource.Error("User is not a member")
+            }
+
+            val document = snapshot.documents.first()
+            document.reference.update("groupNumber", groupNumber).await()
+
+            Resource.Success("Joined group successfully")
+
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error joining activity group")
+        }
+    }
+
     private suspend fun isCurrentUserActivityMember(activityId : String, userId : String) : Boolean{
         val queryResult = firestore.collection("activityMembers")
             .whereEqualTo("activityId", activityId)

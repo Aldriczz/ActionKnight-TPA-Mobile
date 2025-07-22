@@ -199,6 +199,9 @@ fun ActivityScreen(
                             activity = activity!!,
                             activityId = uid,
                             currentUser = user!!,
+                            onJoinClick = { groupNumber ->
+                                activityViewModel.joinActivityGroup(uid, groupNumber)
+                            }
                         )
                     }
                 }

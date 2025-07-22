@@ -43,7 +43,8 @@ fun GroupsTabContent(
     activityId: String,
     currentUser: User,
     activityGroups: List<ActivityGroup> = emptyList(),
-    onJoinClick: (groupNumber: Int) -> Unit = {},
+    onJoinClick: (groupNumber: Int) -> Unit,
+    onLeaveClick: (groupNumber: Int) -> Unit = {},
     onSubmitReportClick: (groupNumber: Int) -> Unit = {},
     onDownloadReportClick: (reportUrl: String) -> Unit = {},
     onAcceptReportClick: (groupNumber: Int) -> Unit = {}
@@ -81,6 +82,7 @@ fun GroupsTabContent(
                 hasReport = hasReport,
                 reportUrl = activityGroup?.reportUrl ?: "",
                 onJoinClick = { onJoinClick(groupNumber) },
+                onLeaveClick = {onLeaveClick(groupNumber)},
                 onSubmitReportClick = { onSubmitReportClick(groupNumber) },
                 onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
                 onAcceptReportClick = { onAcceptReportClick(groupNumber) }
@@ -101,6 +103,7 @@ private fun GroupCard(
     hasReport: Boolean,
     reportUrl: String,
     onJoinClick: () -> Unit,
+    onLeaveClick: () -> Unit,
     onSubmitReportClick: () -> Unit,
     onDownloadReportClick: () -> Unit,
     onAcceptReportClick: () -> Unit
