@@ -40,6 +40,32 @@ class ActivityViewModel @Inject constructor(
     private val _getActivityMembersState = MutableStateFlow(UIState())
     val getActivityMembersState: StateFlow<UIState> = _getActivityMembersState.asStateFlow()
 
+    private val _user = MutableStateFlow<User?>(null)
+    val user: StateFlow<User?> = _user.asStateFlow()
+
+    private val _userState = MutableStateFlow(UIState())
+    val userState: StateFlow<UIState> = _userState.asStateFlow()
+
+    fun getCurrentUserInfo(){
+        viewModelScope.launch {
+            _userState.value = UIState(isLoading = true)
+
+            when (val userResult = userService.getCurrentUserInfo()) {
+                is Resource.Success -> {
+                    _user.value = userResult.data
+                    _userState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _userState.value = UIState(errorMessage = userResult.message)
+                }
+                is Resource.Loading -> {
+                    _userState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+
     fun getActivity(uid: String){
         viewModelScope.launch {
             _activityState.value = UIState(isLoading = true)

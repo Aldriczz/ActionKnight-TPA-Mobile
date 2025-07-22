@@ -49,6 +49,7 @@ fun ActivityScreen(
 ) {
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val activity by activityViewModel.activity.collectAsState()
+    val user by activityViewModel.user.collectAsState()
     val activityMembers by activityViewModel.activityMembers.collectAsState()
     val activityState = activityViewModel.activityState.collectAsState().value
     val joinActivityState = activityViewModel.activityState.collectAsState().value
@@ -60,6 +61,7 @@ fun ActivityScreen(
 
     LaunchedEffect(Unit) {
         activityViewModel.getActivity(uid)
+        activityViewModel.getCurrentUserInfo()
     }
 
     LaunchedEffect(activityState.isSuccess) {
@@ -180,8 +182,6 @@ fun ActivityScreen(
                         )
                     }
                 }
-
-                // Scrollable Tab Content
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -199,6 +199,7 @@ fun ActivityScreen(
                         2 -> GroupsTabContent(
                             activity = activity!!,
                             activityId = uid,
+                            currentUser = user!!,
                         )
                     }
                 }

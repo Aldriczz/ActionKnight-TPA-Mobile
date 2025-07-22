@@ -32,14 +32,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityGroup
+import edu.bluejack24_2.actionknight.data.model.User
+import java.util.Date
 import kotlin.math.ceil
 
 @Composable
 fun GroupsTabContent(
     activity: Activity,
-    activityId: String
+    activityId: String,
+    currentUser: User,
+    activityGroups: List<ActivityGroup> = emptyList(),
+    onJoinClick: (groupNumber: Int) -> Unit = {},
+    onSubmitReportClick: (groupNumber: Int) -> Unit = {},
+    onDownloadReportClick: (reportUrl: String) -> Unit = {},
+    onAcceptReportClick: (groupNumber: Int) -> Unit = {}
 ) {
     val totalGroups = ceil(activity.maxMember.toFloat() / activity.maxGroup).toInt()
+    val isCreator = activity.creatorId == currentUser.userId
+    val isAfterStartDate = Date().after(activity.startDatetime.toDate())
 
     Column(
         modifier = Modifier
@@ -58,12 +69,21 @@ fun GroupsTabContent(
         )
 
         repeat(totalGroups) { index ->
+            val groupNumber = index + 1
+            val activityGroup = activityGroups.find { it.groupNumber == groupNumber }
+            val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+
             GroupCard(
-                groupName = "Group ${index + 1}",
+                groupName = "Group $groupNumber",
                 memberAvatars = List(activity.maxGroup) { null },
-                onJoinClick = {
-                    // TODO: Implement join group functionality
-                }
+                isCreator = isCreator,
+                isAfterStartDate = isAfterStartDate,
+                hasReport = hasReport,
+                reportUrl = activityGroup?.reportUrl ?: "",
+                onJoinClick = { onJoinClick(groupNumber) },
+                onSubmitReportClick = { onSubmitReportClick(groupNumber) },
+                onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
+                onAcceptReportClick = { onAcceptReportClick(groupNumber) }
             )
             Spacer(Modifier.height(12.dp))
         }
@@ -76,7 +96,14 @@ fun GroupsTabContent(
 private fun GroupCard(
     groupName: String,
     memberAvatars: List<String?>,
-    onJoinClick: () -> Unit
+    isCreator: Boolean,
+    isAfterStartDate: Boolean,
+    hasReport: Boolean,
+    reportUrl: String,
+    onJoinClick: () -> Unit,
+    onSubmitReportClick: () -> Unit,
+    onDownloadReportClick: () -> Unit,
+    onAcceptReportClick: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -117,8 +144,6 @@ private fun GroupCard(
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (avatarUrl != null) {
-                                    // Load avatar with Coil/ImageLoader of your choice
-                                    // e.g. AsyncImage(model = avatarUrl, contentDescription = null)
                                     Icon(
                                         Icons.Default.Person,
                                         contentDescription = null,
@@ -127,7 +152,7 @@ private fun GroupCard(
                                     )
                                 } else {
                                     Text(
-                                        text = "✕", // Cross symbol
+                                        text = "✕",
                                         color = MaterialTheme.colorScheme.error,
                                         fontSize = 16.sp
                                     )
@@ -137,19 +162,68 @@ private fun GroupCard(
                     }
                 }
 
-                Button(
-                    onClick = onJoinClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(
-                        text = "Join",
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp
-                    )
+                if (isCreator) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = onDownloadReportClick,
+                            enabled = hasReport,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = "Download",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 12.sp
+                            )
+                        }
+
+                        Button(
+                            onClick = onAcceptReportClick,
+                            enabled = hasReport,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                                disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = "Accept",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+                else {
+                    Button(
+                        onClick = if (isAfterStartDate) onSubmitReportClick else onJoinClick,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isAfterStartDate)
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            else
+                                MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = if (isAfterStartDate)
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            else
+                                MaterialTheme.colorScheme.onPrimaryContainer
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text(
+                            text = if (isAfterStartDate) "Submit Report" else "Join",
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp
+                        )
+                    }
                 }
             }
         }

@@ -28,19 +28,18 @@ class HomeViewModel @Inject constructor(
     private val _user = MutableStateFlow<User?>(null)
     val user: StateFlow<User?> = _user.asStateFlow()
 
-    private val _activities = MutableStateFlow<List<Activity>>(emptyList())
-    val activities: StateFlow<List<Activity>> = _activities.asStateFlow()
-
     private val _userState = MutableStateFlow(UIState())
     val userState: StateFlow<UIState> = _userState.asStateFlow()
 
+    private val _activities = MutableStateFlow<List<Activity>>(emptyList())
+    val activities: StateFlow<List<Activity>> = _activities.asStateFlow()
 
     private val _getActivitiesState = MutableStateFlow(UIState())
     val getActivitiesState: StateFlow<UIState> = _getActivitiesState.asStateFlow()
 
     fun getCurrentUserInfo(){
         viewModelScope.launch {
-            _getActivitiesState.value = UIState(isLoading = true)
+            _userState.value = UIState(isLoading = true)
 
             when (val userResult = userService.getCurrentUserInfo()) {
                 is Resource.Success -> {
