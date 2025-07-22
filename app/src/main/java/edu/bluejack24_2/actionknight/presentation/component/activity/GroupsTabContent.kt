@@ -31,6 +31,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.User
@@ -42,6 +43,7 @@ fun GroupsTabContent(
     activity: Activity,
     activityId: String,
     currentUser: User,
+    activityMembers: List<ActivityMemberDTO>,
     groupNumber: Int,
     activityGroups: List<ActivityGroup> = emptyList(),
     onJoinClick: (groupNumber: Int) -> Unit,

@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -26,8 +27,8 @@ class ActivityViewModel @Inject constructor(
     private val _activity = MutableStateFlow<Activity?>(null)
     val activity: StateFlow<Activity?> = _activity.asStateFlow()
 
-    private val _activityMembers = MutableStateFlow<List<User>>(emptyList())
-    val activityMembers: StateFlow<List<User>> = _activityMembers.asStateFlow()
+    private val _activityMembers = MutableStateFlow<List<ActivityMemberDTO>>(emptyList())
+    val activityMembers: StateFlow<List<ActivityMemberDTO>> = _activityMembers.asStateFlow()
 
     private val _activityState = MutableStateFlow(UIState())
     val activityState: StateFlow<UIState> = _activityState.asStateFlow()
@@ -144,7 +145,8 @@ class ActivityViewModel @Inject constructor(
                         _activity.value = oldActivity.copy(joined = true)
                     }
                     val user = userService.getCurrentUserInfo().data
-                    _activityMembers.value = _activityMembers.value + user!!
+//                    _activityMembers.value = _activityMembers.value + user!!
+                        //Update LaunchEffect to refetch data if joinActivityState success
                 }
                 is Resource.Error -> {
                     _joinActivityState.value = UIState(errorMessage = activityResult.message)

@@ -230,7 +230,8 @@ fun ActivityScreen(
                                     groupNumber = userGroupNumber,
                                     onJoinClick = { groupNumber ->
                                         activityViewModel.joinActivityGroup(uid, groupNumber)
-                                    }
+                                    },
+                                    activityMembers = activityMembers
                                 )
                             }
                         }

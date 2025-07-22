@@ -2,6 +2,7 @@ package edu.bluejack24_2.actionknight.domain.service
 
 import android.net.Uri
 import com.google.firebase.Timestamp
+import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -129,20 +130,25 @@ class ActivityServiceImpl @Inject constructor(
         return repository.leaveActivity(activityid)
     }
 
-    override suspend fun getActivityMembers(activityId: String): Resource<List<User>> {
+    override suspend fun getActivityMembers(activityId: String): Resource<List<ActivityMemberDTO>> {
         val activityMembers = repository.getActivityMembers(activityId)
 
         return when (activityMembers) {
             is Resource.Success -> {
                 val activityMembersData = activityMembers.data ?: emptyList()
 
-                val activityMembersUserData = mutableListOf<User>()
+                val activityMembersUserData = mutableListOf<ActivityMemberDTO>()
 
                 for (activityMemberData in activityMembersData) {
                     val userResource = userRepository.getUserById(activityMemberData.userId)
 
                     if (userResource is Resource.Success && userResource.data != null) {
-                        activityMembersUserData.add(userResource.data)
+                        activityMembersUserData.add(ActivityMemberDTO(
+                            user = userResource.data,
+                            activityMemberId = activityMemberData.activityMemberId,
+                            activityId = activityMemberData.activityId,
+                            groupNumber = activityMemberData.groupNumber,
+                        ))
                     }
                 }
 

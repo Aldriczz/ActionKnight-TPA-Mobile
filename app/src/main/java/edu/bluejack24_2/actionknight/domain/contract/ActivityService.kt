@@ -2,6 +2,7 @@ package edu.bluejack24_2.actionknight.domain.contract
 
 import android.net.Uri
 import com.google.firebase.Timestamp
+import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -28,7 +29,7 @@ interface ActivityService {
     suspend fun joinActivity(activityId: String): Resource<ActivityMembers>
     suspend fun leaveActivity(activityid : String): Resource<String>
 
-    suspend fun getActivityMembers(activityid : String): Resource<List<User>>
+    suspend fun getActivityMembers(activityid : String): Resource<List<ActivityMemberDTO>>
     suspend fun joinActivityGroup(activityId : String, groupNumber: Int): Resource<String>
     suspend fun getUserGroup(activityId: String, userId: String): Resource<Int>
 }

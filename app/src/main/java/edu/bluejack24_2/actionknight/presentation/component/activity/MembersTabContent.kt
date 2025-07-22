@@ -31,13 +31,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.User
-import edu.bluejack24_2.actionknight.presentation.component.ProfileCard
 
 @Composable
 fun MembersTabContent(
     activityId: String,
-    activityMembers: List<User>,
+    activityMembers: List<ActivityMemberDTO>,
     creatorId: String? = null
 ) {
     LazyColumn(
@@ -124,7 +124,7 @@ private fun MembersHeader(memberCount: Int) {
 
 @Composable
 private fun EnhancedProfileCard(
-    member: User,
+    member: ActivityMemberDTO?,
     isCreator: Boolean,
     index: Int
 ) {
@@ -154,7 +154,7 @@ private fun EnhancedProfileCard(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = member.username.take(1).uppercase(),
+                    text = member!!.user!!.username.take(1).uppercase(),
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp,
                     color = MaterialTheme.colorScheme.primary
@@ -171,7 +171,7 @@ private fun EnhancedProfileCard(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = member.username,
+                        text = member!!.user!!.username,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp,
                         color = if (isCreator)
@@ -191,7 +191,7 @@ private fun EnhancedProfileCard(
                     }
                 }
 
-                member.email?.let { email ->
+                member!!.user!!.email?.let { email ->
                     Text(
                         text = email,
                         fontSize = 14.sp,
