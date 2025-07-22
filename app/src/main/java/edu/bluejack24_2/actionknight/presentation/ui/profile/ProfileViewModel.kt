@@ -27,7 +27,6 @@ class ProfileViewModel @Inject constructor(
     private val _editProfileState = MutableStateFlow(UIState())
     val editProfileState: StateFlow<UIState> = _editProfileState.asStateFlow()
 
-
     fun getCurrentUserInfo(){
         viewModelScope.launch {
             _profileState.value = UIState(isLoading = true)

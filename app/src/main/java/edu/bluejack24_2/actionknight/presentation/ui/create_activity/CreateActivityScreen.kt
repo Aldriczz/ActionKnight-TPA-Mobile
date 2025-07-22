@@ -258,7 +258,7 @@ fun CreateActivityScreen(
             TextField(value = goals, onValueChange = { goals = it }, label = { Text("Goals") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
             Spacer(Modifier.height(12.dp))
 
-            Text("Points: $${points.toInt()}")
+            Text("Points: ${points.toInt()}")
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Slider(value = points, onValueChange = { points = it }, valueRange = 0f..100f, modifier = Modifier.weight(1f))
                 Spacer(modifier = Modifier.width(12.dp))

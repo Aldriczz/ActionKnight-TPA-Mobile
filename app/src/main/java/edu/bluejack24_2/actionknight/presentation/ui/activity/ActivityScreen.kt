@@ -75,7 +75,6 @@ fun ActivityScreen(
             Column(
                 modifier = Modifier.fillMaxSize()
             ) {
-                // Fixed Header Section (Image + Activity Info)
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
