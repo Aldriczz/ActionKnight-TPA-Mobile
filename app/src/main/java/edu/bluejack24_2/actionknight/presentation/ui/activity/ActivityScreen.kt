@@ -52,12 +52,27 @@ fun ActivityScreen(
     val user by activityViewModel.user.collectAsState()
     val activityMembers by activityViewModel.activityMembers.collectAsState()
     val activityState = activityViewModel.activityState.collectAsState().value
+    val userGroupNumber by activityViewModel.userGroupNumber.collectAsState()
     val joinActivityState = activityViewModel.activityState.collectAsState().value
+    val joinGroupState = activityViewModel.joinGroupState.collectAsState().value
     val leaveActivityState = activityViewModel.activityState.collectAsState().value
     val getActivityMembersState = activityViewModel.getActivityMembersState.collectAsState().value
 
-    val tabTitles = listOf("Detail", "Members", "Groups")
+    val tabTitles = remember(activity) {
+        if (activity != null && activity!!.maxGroup >= activity!!.maxMember) {
+            listOf("Detail", "Members")
+        } else {
+            listOf("Detail", "Members", "Groups")
+        }
+    }
+
     var selectedTabIndex by remember { mutableStateOf(0) }
+
+    LaunchedEffect(tabTitles) {
+        if (selectedTabIndex >= tabTitles.size) {
+            selectedTabIndex = 0
+        }
+    }
 
     LaunchedEffect(Unit) {
         activityViewModel.getActivity(uid)
@@ -67,6 +82,18 @@ fun ActivityScreen(
     LaunchedEffect(activityState.isSuccess) {
         if (activityState.isSuccess) {
             activityViewModel.getActivityMembers(uid)
+        }
+    }
+
+    LaunchedEffect(user, activity) {
+        if (user != null && activity != null && tabTitles.contains("Groups")) {
+            activityViewModel.getUserGroup(uid, user!!.userId)
+        }
+    }
+
+    LaunchedEffect(joinGroupState.isSuccess) {
+        if (joinGroupState.isSuccess && user != null) {
+            activityViewModel.getUserGroup(uid, user!!.userId)
         }
     }
 
@@ -147,7 +174,6 @@ fun ActivityScreen(
 
                 Spacer(Modifier.height(24.dp))
 
-                // Fixed Tab Row
                 TabRow(
                     selectedTabIndex = selectedTabIndex,
                     modifier = Modifier
@@ -195,14 +221,19 @@ fun ActivityScreen(
                             activityId = uid,
                             activityMembers = activityMembers,
                         )
-                        2 -> GroupsTabContent(
-                            activity = activity!!,
-                            activityId = uid,
-                            currentUser = user!!,
-                            onJoinClick = { groupNumber ->
-                                activityViewModel.joinActivityGroup(uid, groupNumber)
+                        2 -> {
+                            if (tabTitles.size > 2) {
+                                GroupsTabContent(
+                                    activity = activity!!,
+                                    activityId = uid,
+                                    currentUser = user!!,
+                                    groupNumber = userGroupNumber,
+                                    onJoinClick = { groupNumber ->
+                                        activityViewModel.joinActivityGroup(uid, groupNumber)
+                                    }
+                                )
                             }
-                        )
+                        }
                     }
                 }
             }

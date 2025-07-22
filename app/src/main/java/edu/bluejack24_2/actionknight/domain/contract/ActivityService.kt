@@ -29,7 +29,6 @@ interface ActivityService {
     suspend fun leaveActivity(activityid : String): Resource<String>
 
     suspend fun getActivityMembers(activityid : String): Resource<List<User>>
-
     suspend fun joinActivityGroup(activityId : String, groupNumber: Int): Resource<String>
-
+    suspend fun getUserGroup(activityId: String, userId: String): Resource<Int>
 }

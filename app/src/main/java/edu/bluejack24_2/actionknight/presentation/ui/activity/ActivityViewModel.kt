@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.ui.activity
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -49,6 +50,12 @@ class ActivityViewModel @Inject constructor(
     private val _userState = MutableStateFlow(UIState())
     val userState: StateFlow<UIState> = _userState.asStateFlow()
 
+    private val _userGroupNumber = MutableStateFlow(0)
+    val userGroupNumber: StateFlow<Int> = _userGroupNumber.asStateFlow()
+
+    private val _getUserGroupState = MutableStateFlow(UIState())
+    val getUserGroupState: StateFlow<UIState> = _getUserGroupState.asStateFlow()
+
     fun joinActivityGroup(activityId:String, groupNumber: Int){
         viewModelScope.launch {
             _joinGroupState.value = UIState(isLoading = true)
@@ -62,6 +69,26 @@ class ActivityViewModel @Inject constructor(
                 }
                 is Resource.Loading -> {
                     _joinGroupState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun getUserGroup(activityId: String, userId: String) {
+        viewModelScope.launch {
+            _getUserGroupState.value = UIState(isLoading = true)
+            when (val groupResult = activityService.getUserGroup(activityId, userId)) {
+                is Resource.Success -> {
+                    _userGroupNumber.value = groupResult.data ?: 0
+                    _getUserGroupState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _userGroupNumber.value = 0
+                    Log.v("Resource Error, ActivityViewModel", groupResult.message ?: "Unknown error")
+                    _getUserGroupState.value = UIState(errorMessage = groupResult.message)
+                }
+                is Resource.Loading -> {
+                    _getUserGroupState.value = UIState(isLoading = true)
                 }
             }
         }

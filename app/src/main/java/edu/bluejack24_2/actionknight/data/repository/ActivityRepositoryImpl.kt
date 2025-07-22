@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.data.repository
 
+import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import edu.bluejack24_2.actionknight.data.model.Activity
@@ -163,6 +164,26 @@ class ActivityRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getUserGroup(activityId: String, userId: String): Resource<Int> {
+        return try {
+            val snapshot = firestore.collection("activityMembers")
+                .whereEqualTo("activityId", activityId)
+                .whereEqualTo("userId", userId)
+                .get()
+                .await()
+
+            if(snapshot.isEmpty){
+                return Resource.Error("User is not a member")
+            }
+
+            val document = snapshot.documents.first()
+            val groupNumber = document.get("groupNumber") as Long
+            Resource.Success(groupNumber.toInt())
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error getting user group")
+        }
+    }
+
     private suspend fun isCurrentUserActivityMember(activityId : String, userId : String) : Boolean{
         val queryResult = firestore.collection("activityMembers")
             .whereEqualTo("activityId", activityId)
@@ -171,5 +192,4 @@ class ActivityRepositoryImpl @Inject constructor(
             .await()
         return !queryResult.isEmpty
     }
-
 }

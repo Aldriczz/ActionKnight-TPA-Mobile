@@ -42,6 +42,7 @@ fun GroupsTabContent(
     activity: Activity,
     activityId: String,
     currentUser: User,
+    groupNumber: Int,
     activityGroups: List<ActivityGroup> = emptyList(),
     onJoinClick: (groupNumber: Int) -> Unit,
     onLeaveClick: (groupNumber: Int) -> Unit = {},
@@ -69,8 +70,36 @@ fun GroupsTabContent(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        repeat(totalGroups) { index ->
-            val groupNumber = index + 1
+        Text(
+            text = "User Group Number : $groupNumber",
+            fontWeight = FontWeight.Bold,
+            fontSize = 20.sp,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+
+        if(groupNumber == 0){
+            repeat(totalGroups) { index ->
+                val number = index + 1
+                val activityGroup = activityGroups.find { it.groupNumber == number }
+                val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+
+                GroupCard(
+                    groupName = "Group $number",
+                    memberAvatars = List(activity.maxGroup) { null },
+                    isCreator = isCreator,
+                    isAfterStartDate = isAfterStartDate,
+                    hasReport = hasReport,
+                    reportUrl = activityGroup?.reportUrl ?: "",
+                    onJoinClick = { onJoinClick(number) },
+                    onLeaveClick = {onLeaveClick(number)},
+                    onSubmitReportClick = { onSubmitReportClick(number) },
+                    onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
+                    onAcceptReportClick = { onAcceptReportClick(number) }
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+        } else {
             val activityGroup = activityGroups.find { it.groupNumber == groupNumber }
             val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
 
@@ -87,7 +116,6 @@ fun GroupsTabContent(
                 onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
                 onAcceptReportClick = { onAcceptReportClick(groupNumber) }
             )
-            Spacer(Modifier.height(12.dp))
         }
 
         Spacer(Modifier.height(24.dp))

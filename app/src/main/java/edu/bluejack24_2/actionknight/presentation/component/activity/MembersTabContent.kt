@@ -50,7 +50,6 @@ fun MembersTabContent(
             Spacer(Modifier.height(8.dp))
         }
 
-        // Members Header with Count
         item {
             MembersHeader(memberCount = activityMembers.size)
         }
