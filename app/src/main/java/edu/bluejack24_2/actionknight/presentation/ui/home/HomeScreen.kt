@@ -19,7 +19,9 @@ import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 @Composable
 fun HomeScreen(
     onNavigateToAuth: () -> Unit,
-    onNavigateToActivity: (activityId: String) -> Unit
+    onNavigateToActivity: (activityId: String) -> Unit,
+    onProfileClick: () -> Unit,
+    onNotificationClick: () -> Unit
 ) {
     val homeViewModel: HomeViewModel = hiltViewModel()
     val user by homeViewModel.user.collectAsState()
@@ -50,7 +52,9 @@ fun HomeScreen(
                     onLogout = {
                         homeViewModel.signOut()
                         onNavigateToAuth()
-                    }
+                    },
+                    onProfileClick,
+                    onNotificationClick
                 )
             }
 
@@ -88,7 +92,9 @@ fun MainScreenPreview() {
     ActionKnightTheme {
         HomeScreen(
             onNavigateToAuth = {},
-            onNavigateToActivity = ({ uid -> {}})
+            onNavigateToActivity = ({ uid -> {}}),
+            onProfileClick = {},
+            onNotificationClick = {}
         )
     }
 }

@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.HomeGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.graph.ProfileGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.calendarGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.createActivityGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.historyGraph
@@ -22,11 +23,19 @@ import kotlinx.serialization.Serializable
 @Serializable object ChatListRoute
 @Serializable data class ChatPageRoute(val uid: String)
 
-fun NavGraphBuilder.mainAppGraph(navController: NavHostController, navigateToAuth: () -> Unit) {
+fun NavGraphBuilder.mainAppGraph(navController: NavHostController,
+                                 navigateToAuth: () -> Unit) {
     navigation<MainAppGraph>(startDestination = HomeGraph) {
-        homeGraph(navController, navigateToAuth, navigateToActivity = { uid ->
-            navController.navigate(ActivityRoute(uid))
-        })
+        homeGraph(
+            navController,
+            navigateToAuth,
+            navigateToActivity = { uid ->
+                navController.navigate(ActivityRoute(uid))
+            },
+            navigateToProfile = {
+                navController.navigate(ProfileGraph)
+            }
+            )
         createActivityGraph(navController)
         profileGraph(navController)
         calendarGraph(navController)

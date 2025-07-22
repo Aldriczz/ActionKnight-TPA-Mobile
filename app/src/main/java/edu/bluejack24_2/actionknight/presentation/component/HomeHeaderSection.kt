@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.presentation.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +23,9 @@ import coil.compose.AsyncImage
 fun HomeHeaderSection(
     name: String,
     imageUrl: String,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onProfileClick: () -> Unit,
+    onNotificationClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -70,7 +73,7 @@ fun HomeHeaderSection(
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
-                    IconButton(onClick = { /* handle notification click */ }) {
+                    IconButton(onClick = { onNotificationClick() }) {
                         Box {
                             Icon(
                                 imageVector = Icons.Default.Notifications,
@@ -94,6 +97,7 @@ fun HomeHeaderSection(
                             .size(40.dp)
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surface)
+                            .clickable { onProfileClick() }
                     ) {
                         if (imageUrl.isNotEmpty()) {
                             AsyncImage(
