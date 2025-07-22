@@ -7,31 +7,38 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-
 
 @Composable
 fun StatCircle(value: String, label: String) {
+    val colorScheme = MaterialTheme.colorScheme
+
     Card(
         shape = CircleShape,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFFE0F7FA)),
+        colors = CardDefaults.cardColors(containerColor = colorScheme.surfaceVariant),
         modifier = Modifier.size(120.dp),
-        elevation = CardDefaults.cardElevation(4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
     ) {
         Column(
             Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(value, color = Color(0xFF00BCD4), fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            Text(label, fontWeight = FontWeight.Medium)
+            Text(
+                text = value,
+                color = colorScheme.tertiary,
+                style = MaterialTheme.typography.titleLarge
+            )
+            Text(
+                text = label,
+                color = colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
     }
 }

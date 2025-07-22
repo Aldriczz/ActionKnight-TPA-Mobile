@@ -1,17 +1,16 @@
 package edu.bluejack24_2.actionknight.presentation.ui.home
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.google.firebase.auth.FirebaseAuth
 import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
 import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
@@ -20,38 +19,68 @@ import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 @Composable
 fun HomeScreen(
     onNavigateToAuth: () -> Unit,
-    onNavigateToActivity : (activityId : String) -> Unit
+    onNavigateToActivity: (activityId: String) -> Unit
 ) {
-    val user = FirebaseAuth.getInstance().currentUser
-    val userEmail = user?.email ?: "Guest"
     val homeViewModel: HomeViewModel = hiltViewModel()
+    val user by homeViewModel.user.collectAsState()
+
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val activityList by homeViewModel.activities.collectAsState()
     val activityState by homeViewModel.getActivitiesState.collectAsState()
+
     LaunchedEffect(Unit) {
+        homeViewModel.getCurrentUserInfo()
         homeViewModel.getActivities()
     }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        contentWindowInsets = WindowInsets(0)
+        contentWindowInsets = WindowInsets.systemBars
     ) { innerPadding ->
-
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
+                .padding(innerPadding),
+            verticalArrangement = Arrangement.spacedBy(0.dp)
         ) {
-            HomeHeaderSection(userEmail, "", {
-                homeViewModel.signOut()
-                onNavigateToAuth()
-            })
-            Spacer(modifier = Modifier.height(12.dp))
-            ActivityListCard(activityList, activityState,
-                onNavigateToActivity = onNavigateToActivity, activityViewModel =  activityViewModel)
+            item {
+                HomeHeaderSection(
+                    name = user?.username ?: "Guest",
+                    imageUrl = user?.profilePicture ?: "",
+                    onLogout = {
+                        homeViewModel.signOut()
+                        onNavigateToAuth()
+                    }
+                )
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
+            item {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = "Upcoming Activities",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        modifier = Modifier.padding(bottom = 16.dp)
+                    )
+
+                    ActivityListCard(
+                        activities = activityList,
+                        activityState = activityState,
+                        onNavigateToActivity = onNavigateToActivity,
+                        activityViewModel = activityViewModel,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            }
         }
     }
 }
-
 
 @Preview(showBackground = true)
 @Composable

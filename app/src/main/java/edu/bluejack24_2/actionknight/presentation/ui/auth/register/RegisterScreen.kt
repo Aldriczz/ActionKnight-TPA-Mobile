@@ -12,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -33,15 +32,14 @@ fun RegisterScreen(
     var username by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var profilePictureUri by remember { mutableStateOf<Uri?>(null) }
+    val colorScheme = MaterialTheme.colorScheme
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        profilePictureUri = uri
-    }
+    ) { uri -> profilePictureUri = uri }
 
-    LaunchedEffect(key1 = true) {
-        if(registerViewModel.isUserLoggedIn()){
+    LaunchedEffect(true) {
+        if (registerViewModel.isUserLoggedIn()) {
             registerViewModel.clearState()
             onNavigateToMain()
         }
@@ -57,22 +55,23 @@ fun RegisterScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFEFF6FF)),
+            .background(colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
                 .padding(24.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color.White)
+                .background(colorScheme.surface)
                 .padding(24.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("Create Account", style = MaterialTheme.typography.headlineSmall)
+
             Spacer(Modifier.height(16.dp))
 
-            // Profile Picture
+            // Profile Picture Selector
             Button(
                 onClick = {
                     photoPickerLauncher.launch(
@@ -97,6 +96,17 @@ fun RegisterScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            @Composable
+            fun textFieldColors() = TextFieldDefaults.colors(
+                focusedIndicatorColor = colorScheme.primary,
+                unfocusedIndicatorColor = colorScheme.outline,
+                focusedContainerColor = colorScheme.surfaceVariant,
+                unfocusedContainerColor = colorScheme.surfaceVariant,
+                cursorColor = colorScheme.primary,
+                focusedLabelColor = colorScheme.primary,
+                unfocusedLabelColor = colorScheme.onSurfaceVariant
+            )
+
             TextField(
                 value = username,
                 onValueChange = { username = it },
@@ -104,13 +114,9 @@ fun RegisterScreen(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
                 enabled = !state.isLoading,
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
-                )
+                colors = textFieldColors()
             )
+
             Spacer(Modifier.height(12.dp))
 
             TextField(
@@ -120,13 +126,9 @@ fun RegisterScreen(
                 modifier = Modifier.fillMaxWidth().height(56.dp),
                 singleLine = true,
                 enabled = !state.isLoading,
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
-                )
+                colors = textFieldColors()
             )
+
             Spacer(Modifier.height(12.dp))
 
             TextField(
@@ -137,13 +139,9 @@ fun RegisterScreen(
                 singleLine = true,
                 enabled = !state.isLoading,
                 visualTransformation = PasswordVisualTransformation(),
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
-                )
+                colors = textFieldColors()
             )
+
             Spacer(Modifier.height(12.dp))
 
             TextField(
@@ -154,34 +152,29 @@ fun RegisterScreen(
                 singleLine = true,
                 enabled = !state.isLoading,
                 visualTransformation = PasswordVisualTransformation(),
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
-                )
+                colors = textFieldColors()
             )
 
             Spacer(Modifier.height(20.dp))
 
-            val isFormValid = email.isNotBlank() && 
-                            password.isNotBlank() && 
-                            username.isNotBlank() && 
-                            password == confirmPassword
+            val isFormValid = email.isNotBlank() &&
+                    password.isNotBlank() &&
+                    username.isNotBlank() &&
+                    password == confirmPassword
 
             Button(
-                onClick = { registerViewModel.register(email, password, username, profilePictureUri) },
+                onClick = {
+                    registerViewModel.register(email, password, username, profilePictureUri)
+                },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isLoading && isFormValid,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF7DC7FF)
-                ),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        color = Color.White
+                        color = colorScheme.onPrimary,
+                        strokeWidth = 2.dp
                     )
                 } else {
                     Text("Register")
@@ -201,7 +194,7 @@ fun RegisterScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = error,
-                    color = MaterialTheme.colorScheme.error,
+                    color = colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -210,7 +203,7 @@ fun RegisterScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "Passwords do not match",
-                    color = MaterialTheme.colorScheme.error,
+                    color = colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }

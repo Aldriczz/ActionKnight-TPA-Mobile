@@ -25,11 +25,12 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     val loginViewModel: LoginViewModel = hiltViewModel()
     val state = loginViewModel.loginState.collectAsState().value
+    val colorScheme = MaterialTheme.colorScheme
 
     LaunchedEffect(key1 = true) {
-       if(loginViewModel.isUserLoggedIn()){
-           onNavigateToMain()
-       }
+        if (loginViewModel.isUserLoggedIn()) {
+            onNavigateToMain()
+        }
     }
 
     LaunchedEffect(state) {
@@ -39,76 +40,81 @@ fun LoginScreen(
         }
     }
 
-    state.errorMessage?.let { error ->
-        LaunchedEffect(error) {
-        }
-    }
-
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFFEFF6FF)),
+            .background(colorScheme.background),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
                 .padding(24.dp)
                 .clip(RoundedCornerShape(24.dp))
-                .background(Color.White)
+                .background(colorScheme.surface)
                 .padding(24.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text("Welcome Back", style = MaterialTheme.typography.headlineSmall)
+
             Spacer(Modifier.height(16.dp))
 
             TextField(
                 value = email,
                 onValueChange = { email = it },
                 label = { Text("Email") },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
                 singleLine = true,
                 enabled = !state.isLoading,
                 colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
+                    focusedIndicatorColor = colorScheme.primary,
+                    unfocusedIndicatorColor = colorScheme.outline,
+                    focusedContainerColor = colorScheme.surfaceVariant,
+                    unfocusedContainerColor = colorScheme.surfaceVariant,
+                    cursorColor = colorScheme.primary,
+                    focusedLabelColor = colorScheme.primary,
+                    unfocusedLabelColor = colorScheme.onSurfaceVariant
                 )
             )
+
             Spacer(Modifier.height(12.dp))
 
             TextField(
                 value = password,
                 onValueChange = { password = it },
                 label = { Text("Password") },
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
                 singleLine = true,
                 enabled = !state.isLoading,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color(0xFF2196F3),
-                    unfocusedIndicatorColor = Color(0xFFBDBDBD),
-                    unfocusedContainerColor = Color(0xFFE0F6FF),
-                    focusedContainerColor = Color(0xFFE0F6FF)
+                    focusedIndicatorColor = colorScheme.primary,
+                    unfocusedIndicatorColor = colorScheme.outline,
+                    focusedContainerColor = colorScheme.surfaceVariant,
+                    unfocusedContainerColor = colorScheme.surfaceVariant,
+                    cursorColor = colorScheme.primary,
+                    focusedLabelColor = colorScheme.primary,
+                    unfocusedLabelColor = colorScheme.onSurfaceVariant
                 )
             )
 
             Spacer(Modifier.height(20.dp))
 
             Button(
-                onClick = { loginViewModel.login(email, password)},
+                onClick = { loginViewModel.login(email, password) },
                 modifier = Modifier.fillMaxWidth(),
                 enabled = !state.isLoading && email.isNotBlank() && password.isNotBlank(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFF7DC7FF)
-                ),
                 shape = RoundedCornerShape(16.dp)
             ) {
                 if (state.isLoading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
-                        color = Color.White
+                        color = colorScheme.onPrimary,
+                        strokeWidth = 2.dp
                     )
                 } else {
                     Text("Login")
@@ -131,13 +137,14 @@ fun LoginScreen(
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = error,
-                    color = MaterialTheme.colorScheme.error,
+                    color = colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
             }
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable
