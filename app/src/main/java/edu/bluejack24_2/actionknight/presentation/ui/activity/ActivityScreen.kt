@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.ui.activity
 
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -59,11 +60,19 @@ fun ActivityScreen(
     val leaveActivityState = activityViewModel.leaveActivityState.collectAsState().value
     val getActivityMembersState = activityViewModel.getActivityMembersState.collectAsState().value
 
-    val tabTitles = remember(activity) {
+    val isUserMember = remember(user, activityMembers) {
+        user?.let { currentUser ->
+            activityMembers.any { member -> member.user!!.userId == currentUser.userId }
+        } == true
+    }
+
+    val tabTitles = remember(activity, isUserMember) {
         if (activity != null && activity!!.maxGroup >= activity!!.maxMember) {
             listOf("Detail", "Members")
-        } else {
+        } else if (activity != null && isUserMember) {
             listOf("Detail", "Members", "Groups")
+        } else {
+            listOf("Detail", "Members")
         }
     }
 

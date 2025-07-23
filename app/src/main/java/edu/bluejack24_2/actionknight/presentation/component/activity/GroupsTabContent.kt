@@ -75,14 +75,6 @@ fun GroupsTabContent(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        Text(
-            text = "User Group Number : $groupNumber",
-            fontWeight = FontWeight.Bold,
-            fontSize = 20.sp,
-            color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
-
         if(groupNumber == 0){
             repeat(totalGroups) { index ->
                 val number = index + 1
