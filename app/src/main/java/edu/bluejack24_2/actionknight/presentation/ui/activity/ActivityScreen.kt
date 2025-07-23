@@ -71,10 +71,19 @@ fun ActivityScreen(
     }
 
     val tabTitles = remember(activity, isUserMember) {
-        if (activity != null && activity!!.maxGroup >= activity!!.maxMember) {
-            listOf("Detail", "Members")
-        } else if (activity != null && isUserMember) {
-            listOf("Detail", "Members", "Groups")
+        if (activity != null && isUserMember) {
+            // Calculate total groups needed
+            val totalGroups = if (activity!!.maxGroup > 0) {
+                kotlin.math.ceil(activity!!.maxMember.toFloat() / activity!!.maxGroup).toInt()
+            } else {
+                1
+            }
+            // Show Groups tab if there are multiple groups possible
+            if (totalGroups > 1) {
+                listOf("Detail", "Members", "Groups")
+            } else {
+                listOf("Detail", "Members")
+            }
         } else {
             listOf("Detail", "Members")
         }

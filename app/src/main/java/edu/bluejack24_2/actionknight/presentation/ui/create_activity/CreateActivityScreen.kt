@@ -61,8 +61,8 @@ fun CreateActivityScreen(
     var selectedLocation by remember { mutableStateOf<LatLng?>(null) }
     var locationAddress by remember { mutableStateOf("") }
     var endTimeError by remember { mutableStateOf<String?>(null) }
-    var maxMember by remember { mutableStateOf(0) }
-    var maxGroup by remember { mutableStateOf(0) }
+    var maxMember by remember { mutableStateOf(10) }
+    var maxGroup by remember { mutableStateOf(5) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -275,10 +275,32 @@ fun CreateActivityScreen(
 
             Spacer(Modifier.height(12.dp))
 
-            TextField(value = maxMember.toString(), onValueChange = { it.toIntOrNull()?.let { v -> maxMember = v } }, label = { Text("Max Members") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            TextField(
+                value = maxMember.toString(), 
+                onValueChange = { 
+                    it.toIntOrNull()?.let { v -> 
+                        if (v > 0) maxMember = v 
+                    }
+                }, 
+                label = { Text("Max Members") }, 
+                modifier = Modifier.fillMaxWidth(), 
+                singleLine = true,
+                placeholder = { Text("Enter number of members (e.g., 10)") }
+            )
             Spacer(Modifier.height(12.dp))
 
-            TextField(value = maxGroup.toString(), onValueChange = { it.toIntOrNull()?.let { v -> maxGroup = v } }, label = { Text("Max Groups") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+            TextField(
+                value = maxGroup.toString(), 
+                onValueChange = { 
+                    it.toIntOrNull()?.let { v -> 
+                        if (v > 0) maxGroup = v 
+                    }
+                }, 
+                label = { Text("Max Members per Group") }, 
+                modifier = Modifier.fillMaxWidth(), 
+                singleLine = true,
+                placeholder = { Text("Enter members per group (e.g., 5)") }
+            )
             Spacer(Modifier.height(12.dp))
 
             Text("Qualifications", style = MaterialTheme.typography.labelLarge)
@@ -300,7 +322,8 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(24.dp))
 
             val isFormValid = name.isNotBlank() && description.isNotBlank() && goals.isNotBlank() &&
-                    activityPictureUri != null && selectedStartDateTime != null && selectedLocation != null && endTimeError == null
+                    activityPictureUri != null && selectedStartDateTime != null && selectedLocation != null && 
+                    endTimeError == null && maxMember > 0 && maxGroup > 0
 
             Button(
                 onClick = {

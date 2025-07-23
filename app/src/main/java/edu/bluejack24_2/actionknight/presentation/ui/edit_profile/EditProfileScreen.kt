@@ -1,5 +1,9 @@
 package edu.bluejack24_2.actionknight.presentation.ui.profile
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,7 +33,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.rememberAsyncImagePainter
+import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.presentation.component.StatCircle
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,6 +52,14 @@ fun EditProfileScreen(
     var age by remember { mutableStateOf("-") }
     var score by remember { mutableStateOf(0) }
     var points by remember { mutableStateOf(0) }
+    var selectedProfilePictureUri by remember { mutableStateOf<Uri?>(null) }
+
+    // Photo picker launcher
+    val photoPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri -> 
+        selectedProfilePictureUri = uri
+    }
 
     LaunchedEffect(Unit) {
         profileViewModel.getCurrentUserInfo()
@@ -60,6 +72,12 @@ fun EditProfileScreen(
         age = user?.age.toString()
         score = user?.score ?: 0
         points = user?.points ?: 0
+    }
+
+    LaunchedEffect(editProfileState.isSuccess) {
+        if (editProfileState.isSuccess) {
+            onNavigateToProfile()
+        }
     }
 
     Box(
@@ -118,16 +136,32 @@ fun EditProfileScreen(
                         .align(Alignment.BottomStart)
                         .padding(start = 16.dp)
                         .size(80.dp)
+                        .clickable {
+                            photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        }
                 ) {
-                    Image(
-                        painter = rememberAsyncImagePainter(photoProfileUrl),
-                        contentDescription = "Profile Photo",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(80.dp)
-                            .clip(CircleShape)
-                            .border(2.dp, Color.Magenta, CircleShape)
-                    )
+                    // Display selected image or current profile picture
+                    if (selectedProfilePictureUri != null) {
+                        AsyncImage(
+                            model = selectedProfilePictureUri,
+                            contentDescription = "Selected Profile Photo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(CircleShape)
+                                .border(2.dp, Color.Magenta, CircleShape)
+                        )
+                    } else {
+                        AsyncImage(
+                            model = photoProfileUrl,
+                            contentDescription = "Profile Photo",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(80.dp)
+                                .clip(CircleShape)
+                                .border(2.dp, Color.Magenta, CircleShape)
+                        )
+                    }
 
                     Icon(
                         imageVector = Icons.Default.Edit,
@@ -196,11 +230,17 @@ fun EditProfileScreen(
 
 
             Button(
-                onClick = {  profileViewModel.editUserInfo(
-                    username = username.toString(),
-                    email = email.toString(),
-                    age = age.toInt()) },
-                modifier = Modifier.fillMaxWidth(),
+                onClick = {  
+                    profileViewModel.editUserInfoWithPicture(
+                        username = username,
+                        email = email,
+                        age = age.toInt(),
+                        profilePictureUri = selectedProfilePictureUri
+                    )
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp),
                 enabled = !editProfileState.isLoading && isFormValid,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0xFF7DC7FF)

@@ -58,9 +58,19 @@ fun GroupsTabContent(
     onAcceptReportClick: (groupNumber: Int) -> Unit = {},
     onNavigateToChat: (chatId: String) -> Unit = {}
 ) {
-    val totalGroups = ceil(activity.maxMember.toFloat() / activity.maxGroup).toInt()
+    val totalGroups = if (activity.maxGroup > 0) {
+        ceil(activity.maxMember.toFloat() / activity.maxGroup).toInt()
+    } else {
+        1 // Default to 1 group if maxGroup is 0
+    }
     val isCreator = activity.creatorId == currentUser.userId
     val isAfterStartDate = Date().after(activity.startDatetime.toDate())
+    
+    // Check if user is already in ANY group for this activity (excluding default group 0)
+    val userCurrentGroup = activityMembers.find { 
+        it.userId == currentUser.userId && it.groupNumber != null && it.groupNumber!! > 0 
+    }
+    val isUserAlreadyInAGroup = userCurrentGroup != null
 
     Column(
         modifier = Modifier
@@ -84,12 +94,19 @@ fun GroupsTabContent(
                 val activityGroup = activityGroups.find { it.groupNumber == number }
                 val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
                 val groupMembers = activityMembers.filter { it.groupNumber == number }
+                
+                // Check if current user is a member of this specific group
+                val isUserMemberOfThisGroup = groupMembers.any { it.userId == currentUser.userId }
+                
+                // User can only join if they're not already in any group, or if they're already in this specific group
+                val canJoinThisGroup = !isUserAlreadyInAGroup || isUserMemberOfThisGroup
 
                 GroupCard(
                     groupName = "Group $number",
                     members = groupMembers,
                     isCreator = isCreator,
-                    isMember = false,
+                    isMember = isUserMemberOfThisGroup,
+                    canJoin = canJoinThisGroup,
                     maxGroup = activity.maxGroup,
                     isAfterStartDate = isAfterStartDate,
                     hasReport = hasReport,
@@ -116,6 +133,7 @@ fun GroupsTabContent(
                 members = groupMembers,
                 isCreator = isCreator,
                 isMember = true,
+                canJoin = true, // User is already in this group
                 maxGroup = activity.maxGroup,
                 isAfterStartDate = isAfterStartDate,
                 hasReport = hasReport,
@@ -141,6 +159,7 @@ private fun GroupCard(
     groupName: String,
     maxGroup: Int,
     isMember: Boolean,
+    canJoin: Boolean,
     members: List<ActivityMemberDTO>,
     isCreator: Boolean,
     isAfterStartDate: Boolean,
@@ -229,14 +248,14 @@ private fun GroupCard(
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "Group Chat",
+                        text = "Group Messages",
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp
                     )
                 }
+                
+                Spacer(Modifier.height(8.dp))
             }
-
-            Spacer(Modifier.height(8.dp))
 
             if (isCreator) {
                 Row(
@@ -282,26 +301,56 @@ private fun GroupCard(
                     }
                 }
             } else {
-                Button(
-                    onClick = if (isAfterStartDate) onSubmitReportClick else if (isMember) onLeaveClick else onJoinClick,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isAfterStartDate)
-                            MaterialTheme.colorScheme.tertiaryContainer
-                        else
-                            MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = if (isAfterStartDate)
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        else
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text(
-                        text = if (isAfterStartDate) "Submit Report" else if (isMember) "Leave" else "Join",
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp
-                    )
+                if (isMember) {
+                    // Show Leave button for members
+                    Button(
+                        onClick = if (isAfterStartDate) onSubmitReportClick else onLeaveClick,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (isAfterStartDate)
+                                MaterialTheme.colorScheme.tertiaryContainer
+                            else
+                                MaterialTheme.colorScheme.errorContainer,
+                            contentColor = if (isAfterStartDate)
+                                MaterialTheme.colorScheme.onTertiaryContainer
+                            else
+                                MaterialTheme.colorScheme.onErrorContainer
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = if (isAfterStartDate) "Submit Report" else "Leave Group",
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp
+                        )
+                    }
+                } else {
+                    // Show Join button for non-members (only if they can join and group is not full)
+                    val isGroupFull = members.size >= maxGroup
+                    val canActuallyJoin = canJoin && !isGroupFull
+                    
+                    Button(
+                        onClick = onJoinClick,
+                        enabled = canActuallyJoin,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = when {
+                                isGroupFull -> "Group Full"
+                                !canJoin -> "Already in a Group"
+                                else -> "Join Group"
+                            },
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 14.sp
+                        )
+                    }
                 }
             }
         }
