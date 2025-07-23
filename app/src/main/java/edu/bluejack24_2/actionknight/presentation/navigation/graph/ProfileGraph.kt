@@ -34,6 +34,15 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                             }
                         }
                     }
+                },
+                onNavigateToAuth = {
+                    if (!navController.popBackStack(route = Login, inclusive = false)) {
+                        navController.navigate(Login) {
+                            popUpTo(Profile) {
+                                inclusive = false
+                            }
+                        }
+                    }
                 }
             )
         }

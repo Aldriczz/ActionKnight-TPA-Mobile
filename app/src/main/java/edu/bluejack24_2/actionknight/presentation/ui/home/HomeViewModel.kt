@@ -21,10 +21,6 @@ class HomeViewModel @Inject constructor(
     private val activityService: ActivityService
 ) : ViewModel() {
 
-    fun signOut() {
-        userService.signOut()
-    }
-
     private val _user = MutableStateFlow<User?>(null)
     val user: StateFlow<User?> = _user.asStateFlow()
 

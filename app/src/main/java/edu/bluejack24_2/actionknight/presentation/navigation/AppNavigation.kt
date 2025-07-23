@@ -37,10 +37,6 @@ fun AppNavigation(
                 popUpTo(AuthGraph) { inclusive = true }
             }
         })
-        mainAppGraph(navController, navigateToAuth = {
-            navController.navigate(AuthGraph){
-                popUpTo(MainAppGraph) { inclusive = true }
-            }
-        })
+        mainAppGraph(navController)
     }
 }

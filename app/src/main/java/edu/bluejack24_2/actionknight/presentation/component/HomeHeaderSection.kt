@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.*
@@ -23,9 +24,9 @@ import coil.compose.AsyncImage
 fun HomeHeaderSection(
     name: String,
     imageUrl: String,
-    onLogout: () -> Unit,
     onProfileClick: () -> Unit,
-    onNotificationClick: () -> Unit
+    onNotificationClick: () -> Unit,
+    onChatClick : () -> Unit
 ) {
     Box(
         modifier = Modifier
@@ -66,11 +67,11 @@ fun HomeHeaderSection(
                 }
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onLogout) {
+                    IconButton(onClick = onChatClick) {
                         Icon(
-                            imageVector = Icons.Default.ExitToApp,
-                            contentDescription = "Logout",
-                            tint = MaterialTheme.colorScheme.error
+                            imageVector = Icons.Default.Email,
+                            contentDescription = "Chat",
+                            tint = MaterialTheme.colorScheme.onBackground
                         )
                     }
                     IconButton(onClick = { onNotificationClick() }) {

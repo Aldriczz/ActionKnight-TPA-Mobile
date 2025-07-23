@@ -23,12 +23,10 @@ import kotlinx.serialization.Serializable
 @Serializable object ChatListRoute
 @Serializable data class ChatPageRoute(val uid: String)
 
-fun NavGraphBuilder.mainAppGraph(navController: NavHostController,
-                                 navigateToAuth: () -> Unit) {
+fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
     navigation<MainAppGraph>(startDestination = HomeGraph) {
         homeGraph(
             navController,
-            navigateToAuth,
             navigateToActivity = { uid ->
                 navController.navigate(ActivityRoute(uid))
             },

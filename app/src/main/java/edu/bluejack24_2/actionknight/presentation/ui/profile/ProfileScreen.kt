@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,7 +25,8 @@ import edu.bluejack24_2.actionknight.presentation.component.StatCircle
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(
-    onNavigateToEditProfile : () -> Unit
+    onNavigateToEditProfile : () -> Unit,
+    onNavigateToAuth : () -> Unit
 ) {
     val profileViewModel : ProfileViewModel = hiltViewModel()
     val user by profileViewModel.user.collectAsState()
@@ -55,6 +57,15 @@ fun ProfileScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+
+            IconButton(onClick = {profileViewModel.signOut()
+                                    onNavigateToAuth()}) {
+                Icon(
+                    imageVector = Icons.Default.ExitToApp,
+                    contentDescription = "Logout",
+                    tint = MaterialTheme.colorScheme.error
+                )
+            }
 
             Box(
                 modifier = Modifier
