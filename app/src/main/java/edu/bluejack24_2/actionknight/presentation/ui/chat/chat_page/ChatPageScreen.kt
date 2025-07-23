@@ -54,7 +54,7 @@ fun ChatPageScreen(
 
     LaunchedEffect(chatId) {
         chatPageViewModel.load(chatId)
-        chatPageViewModel.getMessages(chatId)
+        chatPageViewModel.startListeningToMessages(chatId)
     }
 
     Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
@@ -95,7 +95,6 @@ fun ChatPageScreen(
         }
         Divider(thickness = 2.dp, color = Color(0xFFE0E0E0))
         
-        // Messages section with scrolling
         Box(
             modifier = Modifier.weight(1f).fillMaxWidth()
         ) {
@@ -126,7 +125,6 @@ fun ChatPageScreen(
                             horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start
                         ) {
                             if (!isMe) {
-                                // Display other user's profile picture
                                 if (senderUser?.profilePicture?.isNotEmpty() == true) {
                                     AsyncImage(
                                         model = senderUser.profilePicture,
@@ -168,7 +166,6 @@ fun ChatPageScreen(
                             }
                             if (isMe) {
                                 Spacer(modifier = Modifier.width(4.dp))
-                                // Display current user's profile picture
                                 if (currentUser?.profilePicture?.isNotEmpty() == true) {
                                     AsyncImage(
                                         model = currentUser!!.profilePicture,
@@ -195,7 +192,6 @@ fun ChatPageScreen(
                     }
                 }
                 
-                // Auto-scroll to bottom when new messages arrive
                 LaunchedEffect(messages.size) {
                     if (messages.isNotEmpty()) {
                         listState.animateScrollToItem(messages.size - 1)

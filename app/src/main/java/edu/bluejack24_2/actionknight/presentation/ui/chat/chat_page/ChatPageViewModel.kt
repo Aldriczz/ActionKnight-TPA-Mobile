@@ -35,7 +35,6 @@ class ChatPageViewModel @Inject constructor(
     private val _currentUser = MutableStateFlow<User?>(null)
     val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
-    // Map to store user data by userId for message display
     private val _messageUsers = MutableStateFlow<Map<String, User>>(emptyMap())
     val messageUsers: StateFlow<Map<String, User>> = _messageUsers.asStateFlow()
 
@@ -54,54 +53,45 @@ class ChatPageViewModel @Inject constructor(
         }
     }
 
-    fun getMessages(chatId: String) {
+    fun startListeningToMessages(chatId: String) {
         viewModelScope.launch {
             _messagesState.value = UIState(isLoading = true)
-            when (val result = chatService.getMessages(chatId)) {
-                is Resource.Success -> {
-                    _messages.value = result.data ?: emptyList()
-                    
-                    // Fetch user data for all message senders
-                    val uniqueSenderIds = _messages.value.map { it.senderId }.toSet()
-                    val usersMap = mutableMapOf<String, User>()
-                    
-                    for (senderId in uniqueSenderIds) {
-                        when (val userResult = userService.getUserById(senderId)) {
-                            is Resource.Success -> {
-                                userResult.data?.let { user ->
-                                    usersMap[senderId] = user
-                                }
-                            }
-                            else -> {
-                                // Create fallback user data if fetch fails
-                                usersMap[senderId] = User(
-                                    userId = senderId,
-                                    username = "User $senderId",
-                                    profilePicture = ""
-                                )
+            
+            chatService.getMessagesRealtime(chatId).collect { messages ->
+                _messages.value = messages
+                
+                val uniqueSenderIds = messages.map { it.senderId }.toSet()
+                val usersMap = _messageUsers.value.toMutableMap()
+                
+                val newSenderIds = uniqueSenderIds.filter { !usersMap.containsKey(it) }
+                
+                for (senderId in newSenderIds) {
+                    when (val userResult = userService.getUserById(senderId)) {
+                        is Resource.Success -> {
+                            userResult.data?.let { user ->
+                                usersMap[senderId] = user
                             }
                         }
+                        else -> {
+                            usersMap[senderId] = User(
+                                userId = senderId,
+                                username = "User $senderId",
+                                profilePicture = ""
+                            )
+                        }
                     }
-                    
-                    _messageUsers.value = usersMap
-                    _messagesState.value = UIState(isSuccess = true)
                 }
-                is Resource.Error -> {
-                    _messagesState.value = UIState(errorMessage = result.message)
-                }
-                is Resource.Loading -> {
-                    _messagesState.value = UIState(isLoading = true)
-                }
+                
+                _messageUsers.value = usersMap
+                _messagesState.value = UIState(isSuccess = true)
             }
         }
     }
 
     fun sendMessage(chatId: String, message: ChatMessage) {
         viewModelScope.launch {
-            _messagesState.value = UIState(isLoading = true)
             when (val result = chatService.sendMessage(chatId, message)) {
                 is Resource.Success -> {
-                    getMessages(chatId)
                     _messagesState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {

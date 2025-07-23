@@ -11,6 +11,9 @@ import edu.bluejack24_2.actionknight.data.model.ChatSummary
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.domain.repository.ChatRepository
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.channels.awaitClose
 import javax.inject.Inject
 
 class ChatRepositoryImpl @Inject constructor(
@@ -98,6 +101,34 @@ class ChatRepositoryImpl @Inject constructor(
             Resource.Success(chatSummaries)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error fetching user group chats")
+        }
+    }
+
+    override fun getMessagesRealtime(chatId: String): Flow<List<ChatMessage>> = callbackFlow {
+        val messagesRef = database.getReference("chats").child(chatId).child("messages")
+        
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                val messages = mutableListOf<ChatMessage>()
+                for (msgSnap in snapshot.children) {
+                    val msg = msgSnap.getValue(ChatMessage::class.java)
+                    if (msg != null) {
+                        messages.add(msg)
+                    }
+                }
+                messages.sortBy { it.time }
+                trySend(messages)
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                trySend(emptyList())
+            }
+        }
+        
+        messagesRef.addValueEventListener(listener)
+        
+        awaitClose {
+            messagesRef.removeEventListener(listener)
         }
     }
 
