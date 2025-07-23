@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -46,7 +49,8 @@ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 @Composable
 fun ActivityScreen(
     uid: String,
-    onNavigateToHome : () -> Unit
+    onNavigateToHome : () -> Unit,
+    onNavigateToChat: (chatId: String) -> Unit = {}
 ) {
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val activity by activityViewModel.activity.collectAsState()
@@ -266,12 +270,34 @@ fun ActivityScreen(
                                     onLeaveClick = {
                                         activityViewModel.leaveActivityGroup(uid)
                                     } ,
-                                    activityMembers = activityMembers
+                                    activityMembers = activityMembers,
+                                    onNavigateToChat = onNavigateToChat
                                 )
                             }
                         }
                     }
                 }
+            }
+        }
+
+        // Chat FloatingActionButton for activity members
+        if (activityState.isSuccess && activity != null && isUserMember) {
+            FloatingActionButton(
+                onClick = {
+                    // Navigate to default group chat (activityId-00)
+                    val defaultGroupChatId = "${uid}-00"
+                    onNavigateToChat(defaultGroupChatId)
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(16.dp),
+                containerColor = MaterialTheme.colorScheme.primary
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Email,
+                    contentDescription = "Group Chat",
+                    tint = MaterialTheme.colorScheme.onPrimary
+                )
             }
         }
 

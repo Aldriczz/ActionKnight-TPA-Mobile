@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,7 +55,8 @@ fun GroupsTabContent(
     onLeaveClick: (groupNumber: Int) -> Unit,
     onSubmitReportClick: (groupNumber: Int) -> Unit = {},
     onDownloadReportClick: (reportUrl: String) -> Unit = {},
-    onAcceptReportClick: (groupNumber: Int) -> Unit = {}
+    onAcceptReportClick: (groupNumber: Int) -> Unit = {},
+    onNavigateToChat: (chatId: String) -> Unit = {}
 ) {
     val totalGroups = ceil(activity.maxMember.toFloat() / activity.maxGroup).toInt()
     val isCreator = activity.creatorId == currentUser.userId
@@ -95,7 +98,11 @@ fun GroupsTabContent(
                     onLeaveClick = {onLeaveClick(number)},
                     onSubmitReportClick = { onSubmitReportClick(number) },
                     onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
-                    onAcceptReportClick = { onAcceptReportClick(number) }
+                    onAcceptReportClick = { onAcceptReportClick(number) },
+                    onChatClick = { 
+                        val chatId = "${activityId}-${String.format("%02d", number)}"
+                        onNavigateToChat(chatId)
+                    }
                 )
                 Spacer(Modifier.height(12.dp))
             }
@@ -117,7 +124,11 @@ fun GroupsTabContent(
                 onLeaveClick = {onLeaveClick(groupNumber)},
                 onSubmitReportClick = { onSubmitReportClick(groupNumber) },
                 onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
-                onAcceptReportClick = { onAcceptReportClick(groupNumber) }
+                onAcceptReportClick = { onAcceptReportClick(groupNumber) },
+                onChatClick = { 
+                    val chatId = "${activityId}-${String.format("%02d", groupNumber)}"
+                    onNavigateToChat(chatId)
+                }
             )
         }
 
@@ -139,7 +150,8 @@ private fun GroupCard(
     onLeaveClick: () -> Unit,
     onSubmitReportClick: () -> Unit,
     onDownloadReportClick: () -> Unit,
-    onAcceptReportClick: () -> Unit
+    onAcceptReportClick: () -> Unit,
+    onChatClick: () -> Unit
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -199,6 +211,30 @@ private fun GroupCard(
             }
 
             Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = onChatClick,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                ),
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Email,
+                    contentDescription = "Chat",
+                    modifier = Modifier.size(16.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "Group Chat",
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 14.sp
+                )
+            }
+
+            Spacer(Modifier.height(8.dp))
 
             if (isCreator) {
                 Row(

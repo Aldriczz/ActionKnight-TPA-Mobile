@@ -21,7 +21,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable data class ActivityRoute(val uid: String)
 @Serializable object ChatListRoute
-@Serializable data class ChatPageRoute(val uid: String)
+@Serializable data class ChatPageRoute(val chatId: String)
 
 fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
     navigation<MainAppGraph>(startDestination = HomeGraph) {
@@ -32,6 +32,9 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
             },
             navigateToProfile = {
                 navController.navigate(ProfileGraph)
+            },
+            navigateToChat = {
+                navController.navigate(ChatListRoute)
             }
             )
         createActivityGraph(navController)
@@ -41,15 +44,21 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
         composable<ActivityRoute>{ entry ->
             val route = entry.toRoute<ActivityRoute>()
             ActivityScreen(route.uid,
-                onNavigateToHome = {navController.navigate(HomeGraph)}
+                onNavigateToHome = {navController.navigate(HomeGraph)},
+                onNavigateToChat = { chatId ->
+                    navController.navigate(ChatPageRoute(chatId))
+                }
             )
         }
         composable<ChatListRoute> {
-            ChatListScreen()
+            ChatListScreen(navigateToChat = { chatId ->
+                navController.navigate(ChatPageRoute(chatId))
+            },
+                navigateToHome = {navController.navigate(HomeGraph)})
         }
         composable<ChatPageRoute>{ entry ->
             val route = entry.toRoute<ChatPageRoute>()
-            ChatPageScreen(route.uid)
+            ChatPageScreen(chatId = route.chatId, onNavigateToChatList = {navController.navigate(ChatListRoute)})
         }
     }
 }

@@ -5,9 +5,11 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
+import edu.bluejack24_2.actionknight.domain.contract.ChatService
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.domain.service.ActivityServiceImpl
+import edu.bluejack24_2.actionknight.domain.service.ChatServiceImpl
 import edu.bluejack24_2.actionknight.domain.service.CloudinaryServiceImpl
 import edu.bluejack24_2.actionknight.domain.service.UserServiceImpl
 import javax.inject.Singleton
@@ -32,5 +34,11 @@ abstract class ServiceModule {
     abstract fun bindUserService(
         userServiceImpl: UserServiceImpl
     ): UserService
+
+    @Binds
+    @Singleton
+    abstract fun bindChatService(
+        chatServiceImpl: ChatServiceImpl
+    ): ChatService
 
 }

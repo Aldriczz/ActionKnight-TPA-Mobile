@@ -17,11 +17,11 @@ object HomeGraph
 
 @Serializable object Home
 @Serializable object Notification
-@Serializable object Chat
 
 fun NavGraphBuilder.homeGraph(navController: NavHostController,
                               navigateToActivity: (uid: String) -> Unit,
-                              navigateToProfile: () -> Unit){
+                              navigateToProfile: () -> Unit,
+                              navigateToChat : () -> Unit){
     navigation<HomeGraph>(startDestination = Home){
         composable<Home> {
             HomeScreen(
@@ -30,17 +30,11 @@ fun NavGraphBuilder.homeGraph(navController: NavHostController,
                 onNotificationClick = {
                     navController.navigate(Notification)
                 },
-                onChatClick = {
-                    navController.navigate(Chat)
-                }
+                onChatClick = navigateToChat
             )
         }
         composable<Notification> {
             NotificationScreen()
-        }
-
-        composable<Chat> {
-            ChatListScreen()
         }
     }
 }

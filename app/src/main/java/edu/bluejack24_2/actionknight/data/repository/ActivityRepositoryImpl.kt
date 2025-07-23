@@ -210,6 +210,31 @@ class ActivityRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String> {
+        return try {
+            val snapshot = firestore.collection("activityMembers")
+                .whereEqualTo("activityId", activityId)
+                .whereEqualTo("userId", userId)
+                .get()
+                .await()
+
+            if(snapshot.isEmpty){
+                return Resource.Error("User is not a member")
+            }
+
+            val document = snapshot.documents.first()
+            val currentGroupNumber = document.getLong("groupNumber")?.toInt() ?: 0
+            
+            if (currentGroupNumber == 0) {
+                Resource.Success("User is already in default group")
+            } else {
+                Resource.Success("User has specific group assignment")
+            }
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error ensuring user in default group")
+        }
+    }
+
     private suspend fun isCurrentUserActivityMember(activityId : String, userId : String) : Boolean{
         val queryResult = firestore.collection("activityMembers")
             .whereEqualTo("activityId", activityId)

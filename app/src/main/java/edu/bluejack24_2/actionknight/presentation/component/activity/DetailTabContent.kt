@@ -61,7 +61,6 @@ fun DetailTabContent(
             val isCreator = activity.creatorId == currentUser.userId
             val isJoined = activity.joined
 
-            // Enhanced Action Button
             Button(
                 onClick = {
                     if (!isJoined) {
@@ -101,7 +100,6 @@ fun DetailTabContent(
 
             Spacer(Modifier.height(24.dp))
 
-            // Enhanced DateTime and Points Card
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -122,7 +120,6 @@ fun DetailTabContent(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Date Section
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1f)
@@ -141,7 +138,6 @@ fun DetailTabContent(
                         )
                     }
 
-                    // Time Section
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1.5f)
@@ -161,7 +157,6 @@ fun DetailTabContent(
                         )
                     }
 
-                    // Points Section
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.weight(1f)
@@ -184,7 +179,6 @@ fun DetailTabContent(
 
             Spacer(Modifier.height(20.dp))
 
-            // Enhanced Location Section
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -217,7 +211,6 @@ fun DetailTabContent(
 
             Spacer(Modifier.height(32.dp))
 
-            // Enhanced Content Sections
             Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
                 EnhancedSectionWithText("Activity Description", activity.description)
                 EnhancedSectionWithText("Activity Goals", activity.goals)

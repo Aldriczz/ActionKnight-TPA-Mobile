@@ -166,7 +166,6 @@ private fun EnhancedProfileCard(
 
             Spacer(Modifier.width(16.dp))
 
-            // Member Info
             Column(
                 modifier = Modifier.weight(1f)
             ) {

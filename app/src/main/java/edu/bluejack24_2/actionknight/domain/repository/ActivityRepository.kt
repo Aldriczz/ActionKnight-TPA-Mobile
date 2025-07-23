@@ -27,4 +27,6 @@ interface ActivityRepository {
     suspend fun leaveActivityGroup(activityId: String) : Resource<String>
 
     suspend fun getUserGroup(activityId: String, userId: String): Resource<Int>
+
+    suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String>
 }

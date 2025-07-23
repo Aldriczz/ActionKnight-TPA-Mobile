@@ -179,4 +179,8 @@ class ActivityServiceImpl @Inject constructor(
     override suspend fun getUserGroup(activityId: String, userId: String): Resource<Int> {
         return repository.getUserGroup(activityId, userId)
     }
+
+    override suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String> {
+        return repository.ensureUserInDefaultGroup(activityId, userId)
+    }
 }

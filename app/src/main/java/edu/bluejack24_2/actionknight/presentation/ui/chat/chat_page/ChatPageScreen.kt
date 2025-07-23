@@ -1,12 +1,198 @@
 package edu.bluejack24_2.actionknight.presentation.ui.chat.chat_page
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.painterResource
+import androidx.hilt.navigation.compose.hiltViewModel
+import coil.compose.AsyncImage
+import edu.bluejack24_2.actionknight.presentation.ui.chat.chat_page.ChatPageViewModel
+import edu.bluejack24_2.actionknight.data.model.ChatMessage
+import androidx.compose.foundation.clickable
+import edu.bluejack24_2.actionknight.data.model.Activity
 
 @Composable
 fun ChatPageScreen(
-    uid: String,
+    chatId: String,
+    onNavigateToChatList : () -> Unit
 ) {
-    Text("ChatPage", style = MaterialTheme.typography.headlineSmall)
+    val colorScheme = MaterialTheme.colorScheme
+    val chatPageViewModel: ChatPageViewModel = hiltViewModel()
+    val messages by chatPageViewModel.messages.collectAsState()
+    val activity by chatPageViewModel.activity.collectAsState()
+    val currentUser by chatPageViewModel.currentUser.collectAsState()
+    val messagesState = chatPageViewModel.messagesState.collectAsState().value
+
+    var messageText by remember { mutableStateOf("") }
+
+    val groupInfo = remember(chatId) {
+        val parts = chatId.split("-")
+        if (parts.size >= 2) {
+            val groupNumber = parts.last()
+            if (groupNumber == "00") "Default Group" else "Group ${groupNumber.toIntOrNull() ?: groupNumber}"
+        } else {
+            "Group Chat"
+        }
+    }
+
+    LaunchedEffect(chatId) {
+        chatPageViewModel.load(chatId)
+        chatPageViewModel.getMessages(chatId)
+    }
+
+    Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(
+                onClick = onNavigateToChatList
+            ){
+                Icon(
+                    imageVector = Icons.Default.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color(0xFF2196F3),
+                    modifier = Modifier.size(28.dp),
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            if (activity?.pictureUrl?.isNotBlank() == true) {
+                AsyncImage(
+                    model = activity?.pictureUrl,
+                    contentDescription = "Activity Image",
+                    modifier = Modifier.size(40.dp).clip(CircleShape)
+                )
+            } else {
+                Box(
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFFFE0B2)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(activity?.name?.take(1)?.uppercase() ?: "?", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                }
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Column {
+                Text(activity?.name ?: "...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(groupInfo, color = Color.Gray, fontSize = 12.sp)
+            }
+        }
+        Divider(thickness = 2.dp, color = Color(0xFFE0E0E0))
+        Column(
+            modifier = Modifier.weight(1f).padding(horizontal = 8.dp).fillMaxWidth(),
+            verticalArrangement = Arrangement.Top
+        ) {
+            if (messagesState.isLoading) {
+                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            } else if (messages.isEmpty()) {
+                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                    Text("No messages yet.", color = Color.Gray)
+                }
+            } else {
+                messages.forEach { msg ->
+                    val isMe = msg.senderId == currentUser?.userId
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Bottom,
+                        horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start
+                    ) {
+                        if (!isMe) {
+                            Box(
+                                modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFF6FAFC)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(msg.senderId.take(1).uppercase(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            }
+                            Spacer(modifier = Modifier.width(4.dp))
+                        }
+                        Column(horizontalAlignment = if (isMe) Alignment.End else Alignment.Start) {
+                            Text(
+                                if (isMe) currentUser?.username ?: "Me" else msg.senderId,
+                                fontSize = 12.sp,
+                                color = Color(0xFF2196F3),
+                                fontWeight = FontWeight.Bold
+                            )
+                            Box(
+                                modifier = Modifier.background(
+                                    if (isMe) Color(0xFFF6FAFC) else Color.White,
+                                    RoundedCornerShape(8.dp)
+                                ).padding(8.dp)
+                            ) {
+                                Text(msg.message, color = Color.Black, fontSize = 14.sp)
+                            }
+                        }
+                        if (isMe) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Box(
+                                modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFF6FAFC)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(currentUser?.username?.take(1)?.uppercase() ?: "?", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color.White)
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextField(
+                value = messageText,
+                onValueChange = { messageText = it },
+                placeholder = { Text("Message") },
+                modifier = Modifier.weight(1f).background(Color(0xFFF6FAFC), RoundedCornerShape(12.dp)),
+                colors = TextFieldDefaults.colors(focusedIndicatorColor = colorScheme.primary,
+                    unfocusedIndicatorColor = colorScheme.outline,
+                    focusedContainerColor = colorScheme.surfaceVariant,
+                    unfocusedContainerColor = colorScheme.surfaceVariant,
+                    cursorColor = colorScheme.primary,
+                    focusedLabelColor = colorScheme.primary,
+                    unfocusedLabelColor = colorScheme.onSurfaceVariant),
+                singleLine = true
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Box(
+                modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFF6FAFC)).clickable(enabled = messageText.isNotBlank()) {
+                    if (messageText.isNotBlank() && currentUser != null) {
+                        chatPageViewModel.sendMessage(
+                            chatId,
+                            ChatMessage(
+                                senderId = currentUser!!.userId,
+                                message = messageText,
+                                time = System.currentTimeMillis()
+                            )
+                        )
+                        messageText = ""
+                    }
+                },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(id = android.R.drawable.ic_menu_send),
+                    contentDescription = "Send",
+                    tint = if (messageText.isNotBlank()) Color(0xFF21C7F3) else Color.Gray,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+        }
+    }
 }
