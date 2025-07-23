@@ -28,9 +28,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
@@ -85,11 +88,13 @@ fun GroupsTabContent(
                 val number = index + 1
                 val activityGroup = activityGroups.find { it.groupNumber == number }
                 val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+                val groupMembers = activityMembers.filter { it.groupNumber == number }
 
                 GroupCard(
                     groupName = "Group $number",
-                    memberAvatars = List(activity.maxGroup) { null },
+                    members = groupMembers,
                     isCreator = isCreator,
+                    maxGroup = activity.maxGroup,
                     isAfterStartDate = isAfterStartDate,
                     hasReport = hasReport,
                     reportUrl = activityGroup?.reportUrl ?: "",
@@ -104,11 +109,13 @@ fun GroupsTabContent(
         } else {
             val activityGroup = activityGroups.find { it.groupNumber == groupNumber }
             val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+            val groupMembers = activityMembers.filter { it.groupNumber == groupNumber }
 
             GroupCard(
                 groupName = "Group $groupNumber",
-                memberAvatars = List(activity.maxGroup) { null },
+                members = groupMembers,
                 isCreator = isCreator,
+                maxGroup = activity.maxGroup,
                 isAfterStartDate = isAfterStartDate,
                 hasReport = hasReport,
                 reportUrl = activityGroup?.reportUrl ?: "",
@@ -127,7 +134,8 @@ fun GroupsTabContent(
 @Composable
 private fun GroupCard(
     groupName: String,
-    memberAvatars: List<String?>,
+    maxGroup: Int,
+    members: List<ActivityMemberDTO>,
     isCreator: Boolean,
     isAfterStartDate: Boolean,
     hasReport: Boolean,
@@ -160,7 +168,7 @@ private fun GroupCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                memberAvatars.forEach { avatarUrl ->
+                members.forEach { member ->
                     Box(
                         modifier = Modifier
                             .size(32.dp)
@@ -168,20 +176,29 @@ private fun GroupCard(
                             .background(MaterialTheme.colorScheme.surfaceVariant),
                         contentAlignment = Alignment.Center
                     ) {
-                        if (avatarUrl != null) {
-                            Icon(
-                                Icons.Default.Person,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        } else {
-                            Text(
-                                text = "✕",
-                                color = MaterialTheme.colorScheme.error,
-                                fontSize = 16.sp
-                            )
-                        }
+                        AsyncImage(
+                            model = member.user!!.profilePicture,
+                            contentDescription = "Profile picture",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop,
+                        )
+                    }
+                }
+                repeat(maxGroup - members.size) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "✕",
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 16.sp
+                        )
                     }
                 }
             }

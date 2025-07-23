@@ -95,8 +95,15 @@ fun ActivityScreen(
         if (joinGroupState.isSuccess && user != null) {
             activityViewModel.getUserGroup(uid, user!!.userId)
         }
+        activityViewModel.getActivityMembers(uid)
     }
 
+    LaunchedEffect(joinActivityState.isSuccess) {
+        if (joinActivityState.isSuccess && user != null) {
+            activityViewModel.getUserGroup(uid, user!!.userId)
+        }
+        activityViewModel.getActivityMembers(uid)
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         if (activityState.isSuccess && activity != null) {
             Column(

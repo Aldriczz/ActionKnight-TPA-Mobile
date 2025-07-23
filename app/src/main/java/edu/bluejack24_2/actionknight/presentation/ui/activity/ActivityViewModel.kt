@@ -203,7 +203,10 @@ class ActivityViewModel @Inject constructor(
     fun clearState() {
         _activityState.value = UIState()
         _joinActivityState.value = UIState()
+        _joinGroupState.value = UIState()
         _leaveActivityState.value = UIState()
         _getActivityMembersState.value = UIState()
+        _getUserGroupState.value = UIState()
+        _userState.value = UIState()
     }
 }
