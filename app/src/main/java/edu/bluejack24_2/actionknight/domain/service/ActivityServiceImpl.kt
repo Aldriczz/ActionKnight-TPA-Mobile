@@ -170,6 +170,12 @@ class ActivityServiceImpl @Inject constructor(
         return repository.joinActivityGroup(activityId, groupNumber)
     }
 
+    override suspend fun leaveActivityGroup(
+        activityId: String,
+    ): Resource<String> {
+        return repository.leaveActivityGroup(activityId)
+    }
+
     override suspend fun getUserGroup(activityId: String, userId: String): Resource<Int> {
         return repository.getUserGroup(activityId, userId)
     }

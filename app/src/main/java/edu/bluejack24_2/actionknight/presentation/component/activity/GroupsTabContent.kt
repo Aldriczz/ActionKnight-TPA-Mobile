@@ -50,7 +50,7 @@ fun GroupsTabContent(
     groupNumber: Int,
     activityGroups: List<ActivityGroup> = emptyList(),
     onJoinClick: (groupNumber: Int) -> Unit,
-    onLeaveClick: (groupNumber: Int) -> Unit = {},
+    onLeaveClick: (groupNumber: Int) -> Unit,
     onSubmitReportClick: (groupNumber: Int) -> Unit = {},
     onDownloadReportClick: (reportUrl: String) -> Unit = {},
     onAcceptReportClick: (groupNumber: Int) -> Unit = {}
@@ -94,6 +94,7 @@ fun GroupsTabContent(
                     groupName = "Group $number",
                     members = groupMembers,
                     isCreator = isCreator,
+                    isMember = false,
                     maxGroup = activity.maxGroup,
                     isAfterStartDate = isAfterStartDate,
                     hasReport = hasReport,
@@ -115,6 +116,7 @@ fun GroupsTabContent(
                 groupName = "Group $groupNumber",
                 members = groupMembers,
                 isCreator = isCreator,
+                isMember = true,
                 maxGroup = activity.maxGroup,
                 isAfterStartDate = isAfterStartDate,
                 hasReport = hasReport,
@@ -135,6 +137,7 @@ fun GroupsTabContent(
 private fun GroupCard(
     groupName: String,
     maxGroup: Int,
+    isMember: Boolean,
     members: List<ActivityMemberDTO>,
     isCreator: Boolean,
     isAfterStartDate: Boolean,
@@ -250,7 +253,7 @@ private fun GroupCard(
                 }
             } else {
                 Button(
-                    onClick = if (isAfterStartDate) onSubmitReportClick else onJoinClick,
+                    onClick = if (isAfterStartDate) onSubmitReportClick else if (isMember) onLeaveClick else onJoinClick,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = if (isAfterStartDate)
                             MaterialTheme.colorScheme.tertiaryContainer
@@ -265,7 +268,7 @@ private fun GroupCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = if (isAfterStartDate) "Submit Report" else "Join",
+                        text = if (isAfterStartDate) "Submit Report" else if (isMember) "Leave" else "Join",
                         fontWeight = FontWeight.Medium,
                         fontSize = 14.sp
                     )

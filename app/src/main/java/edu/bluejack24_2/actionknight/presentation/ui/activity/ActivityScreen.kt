@@ -53,9 +53,10 @@ fun ActivityScreen(
     val activityMembers by activityViewModel.activityMembers.collectAsState()
     val activityState = activityViewModel.activityState.collectAsState().value
     val userGroupNumber by activityViewModel.userGroupNumber.collectAsState()
-    val joinActivityState = activityViewModel.activityState.collectAsState().value
+    val joinActivityState = activityViewModel.joinActivityState.collectAsState().value
     val joinGroupState = activityViewModel.joinGroupState.collectAsState().value
-    val leaveActivityState = activityViewModel.activityState.collectAsState().value
+    val leaveGroupState = activityViewModel.leaveGroupState.collectAsState().value
+    val leaveActivityState = activityViewModel.leaveActivityState.collectAsState().value
     val getActivityMembersState = activityViewModel.getActivityMembersState.collectAsState().value
 
     val tabTitles = remember(activity) {
@@ -104,6 +105,21 @@ fun ActivityScreen(
         }
         activityViewModel.getActivityMembers(uid)
     }
+
+    LaunchedEffect(leaveGroupState.isSuccess) {
+        if (leaveGroupState.isSuccess && user != null) {
+            activityViewModel.getUserGroup(uid, user!!.userId)
+        }
+        activityViewModel.getActivityMembers(uid)
+    }
+
+    LaunchedEffect(leaveActivityState.isSuccess) {
+        if (leaveActivityState.isSuccess && user != null) {
+            activityViewModel.getUserGroup(uid, user!!.userId)
+        }
+        activityViewModel.getActivityMembers(uid)
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         if (activityState.isSuccess && activity != null) {
             Column(
@@ -238,6 +254,9 @@ fun ActivityScreen(
                                     onJoinClick = { groupNumber ->
                                         activityViewModel.joinActivityGroup(uid, groupNumber)
                                     },
+                                    onLeaveClick = {
+                                        activityViewModel.leaveActivityGroup(uid)
+                                    } ,
                                     activityMembers = activityMembers
                                 )
                             }
