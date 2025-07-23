@@ -2,6 +2,9 @@ package edu.bluejack24_2.actionknight.presentation.ui.chat.chat_page
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -12,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -33,6 +37,7 @@ fun ChatPageScreen(
     val messages by chatPageViewModel.messages.collectAsState()
     val activity by chatPageViewModel.activity.collectAsState()
     val currentUser by chatPageViewModel.currentUser.collectAsState()
+    val messageUsers by chatPageViewModel.messageUsers.collectAsState()
     val messagesState = chatPageViewModel.messagesState.collectAsState().value
 
     var messageText by remember { mutableStateOf("") }
@@ -89,62 +94,112 @@ fun ChatPageScreen(
             }
         }
         Divider(thickness = 2.dp, color = Color(0xFFE0E0E0))
-        Column(
-            modifier = Modifier.weight(1f).padding(horizontal = 8.dp).fillMaxWidth(),
-            verticalArrangement = Arrangement.Top
+        
+        // Messages section with scrolling
+        Box(
+            modifier = Modifier.weight(1f).fillMaxWidth()
         ) {
             if (messagesState.isLoading) {
-                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator()
                 }
             } else if (messages.isEmpty()) {
-                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Text("No messages yet.", color = Color.Gray)
                 }
             } else {
-                messages.forEach { msg ->
-                    val isMe = msg.senderId == currentUser?.userId
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.Bottom,
-                        horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start
-                    ) {
-                        if (!isMe) {
-                            Box(
-                                modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFF6FAFC)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(msg.senderId.take(1).uppercase(), fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                val listState = rememberLazyListState()
+                
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(vertical = 8.dp)
+                ) {
+                    items(messages) { msg ->
+                        val isMe = msg.senderId == currentUser?.userId
+                        val senderUser = messageUsers[msg.senderId]
+                        
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = if (isMe) Arrangement.End else Arrangement.Start
+                        ) {
+                            if (!isMe) {
+                                // Display other user's profile picture
+                                if (senderUser?.profilePicture?.isNotEmpty() == true) {
+                                    AsyncImage(
+                                        model = senderUser.profilePicture,
+                                        contentDescription = "User Profile Picture",
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFF6FAFC)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            senderUser?.username?.take(1)?.uppercase() ?: msg.senderId.take(1).uppercase(),
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 16.sp
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.width(4.dp))
                             }
-                            Spacer(modifier = Modifier.width(4.dp))
-                        }
-                        Column(horizontalAlignment = if (isMe) Alignment.End else Alignment.Start) {
-                            Text(
-                                if (isMe) currentUser?.username ?: "Me" else msg.senderId,
-                                fontSize = 12.sp,
-                                color = Color(0xFF2196F3),
-                                fontWeight = FontWeight.Bold
-                            )
-                            Box(
-                                modifier = Modifier.background(
-                                    if (isMe) Color(0xFFF6FAFC) else Color.White,
-                                    RoundedCornerShape(8.dp)
-                                ).padding(8.dp)
-                            ) {
-                                Text(msg.message, color = Color.Black, fontSize = 14.sp)
+                            Column(horizontalAlignment = if (isMe) Alignment.End else Alignment.Start) {
+                                Text(
+                                    if (isMe) currentUser?.username ?: "Me" else senderUser?.username ?: "Unknown User",
+                                    fontSize = 12.sp,
+                                    color = Color(0xFF2196F3),
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Box(
+                                    modifier = Modifier.background(
+                                        if (isMe) Color(0xFFF6FAFC) else Color.White,
+                                        RoundedCornerShape(8.dp)
+                                    ).padding(8.dp)
+                                ) {
+                                    Text(msg.message, color = Color.Black, fontSize = 14.sp)
+                                }
                             }
-                        }
-                        if (isMe) {
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Box(
-                                modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFF6FAFC)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(currentUser?.username?.take(1)?.uppercase() ?: "?", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            if (isMe) {
+                                Spacer(modifier = Modifier.width(4.dp))
+                                // Display current user's profile picture
+                                if (currentUser?.profilePicture?.isNotEmpty() == true) {
+                                    AsyncImage(
+                                        model = currentUser!!.profilePicture,
+                                        contentDescription = "My Profile Picture",
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .clip(CircleShape),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                } else {
+                                    Box(
+                                        modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFF6FAFC)),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            currentUser?.username?.take(1)?.uppercase() ?: "?",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 16.sp
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
-                    Spacer(modifier = Modifier.height(8.dp))
+                }
+                
+                // Auto-scroll to bottom when new messages arrive
+                LaunchedEffect(messages.size) {
+                    if (messages.isNotEmpty()) {
+                        listState.animateScrollToItem(messages.size - 1)
+                    }
                 }
             }
         }
