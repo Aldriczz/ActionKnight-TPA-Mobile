@@ -83,4 +83,8 @@ class UserServiceImpl @Inject constructor(
     override suspend fun getUserById(userId : String): Resource<User> {
         return repository.getUserById(userId)
     }
+
+    override suspend fun getAllUsersSortedByScore(): Resource<List<User>> {
+        return repository.getAllUsersSortedByScore()
+    }
 }

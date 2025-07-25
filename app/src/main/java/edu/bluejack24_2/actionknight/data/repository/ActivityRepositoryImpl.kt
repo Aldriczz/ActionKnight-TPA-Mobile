@@ -43,7 +43,7 @@ class ActivityRepositoryImpl @Inject constructor(
 
     override suspend fun getActivities(): Resource<List<Activity>> {
         return try {
-            val documents = firestore.collection("activities")
+            val documents = firestore.collection("activities").whereEqualTo("status", "approved")
                 .get()
                 .await()
 

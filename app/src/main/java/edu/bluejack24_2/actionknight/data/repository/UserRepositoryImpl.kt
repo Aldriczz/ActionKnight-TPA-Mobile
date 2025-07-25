@@ -60,4 +60,22 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getAllUsersSortedByScore(): Resource<List<User>> {
+        return try {
+            val querySnapshot = firestore.collection("users")
+                .orderBy("score", com.google.firebase.firestore.Query.Direction.DESCENDING)
+                .get()
+                .await()
+
+            val users = querySnapshot.documents.mapNotNull { document ->
+                document.toObject(User::class.java)
+            }
+
+            Resource.Success(users)
+        } catch (e: Exception) {
+            Log.w("Firestore", "Error fetching leaderboard", e)
+            Resource.Error(e.message ?: "Error fetching leaderboard data")
+        }
+    }
+
 }

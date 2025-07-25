@@ -53,7 +53,6 @@ class AdminViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = activityRepository.approveActivity(activityId)) {
                 is Resource.Success -> {
-                    // Remove the activity from pending list
                     val updatedActivities = _uiState.value.pendingActivities.filter {
                         it.activtyId != activityId
                     }
@@ -68,7 +67,6 @@ class AdminViewModel @Inject constructor(
                     )
                 }
                 is Resource.Loading -> {
-                    // Show loading state if needed
                 }
             }
         }
@@ -78,7 +76,6 @@ class AdminViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = activityRepository.rejectActivity(activityId)) {
                 is Resource.Success -> {
-                    // Remove the activity from pending list
                     val updatedActivities = _uiState.value.pendingActivities.filter {
                         it.activtyId != activityId
                     }
@@ -93,7 +90,6 @@ class AdminViewModel @Inject constructor(
                     )
                 }
                 is Resource.Loading -> {
-                    // Show loading state if needed
                 }
             }
         }

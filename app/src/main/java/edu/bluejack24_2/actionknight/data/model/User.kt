@@ -3,6 +3,7 @@ package edu.bluejack24_2.actionknight.data.model
 data class User(
     val userId: String = "",
     val username: String = "",
+    val name: String = "",
     val email: String = "",
     var profilePicture: String = "",
     val score : Int = 0,
