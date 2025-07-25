@@ -39,8 +39,6 @@ class HomeViewModel @Inject constructor(
     val joinedActivities: StateFlow<List<Activity>> = _joinedActivities.asStateFlow()
 
     private fun filterActivities(activities: List<Activity>) {
-        val currentTimestamp = Timestamp.now()
-
         _upcomingActivities.value = activities.filter { activity ->
             Date().before(activity.startDatetime.toDate())
         }

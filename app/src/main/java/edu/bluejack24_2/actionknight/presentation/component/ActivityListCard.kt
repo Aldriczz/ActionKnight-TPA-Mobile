@@ -72,21 +72,11 @@ fun ActivityListCard(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text(
-                        text = "🎯",
-                        style = MaterialTheme.typography.displayMedium
-                    )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "No activities yet",
+                        text = "No activities",
                         style = MaterialTheme.typography.titleMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "Start exploring activities to join!",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center
                     )
                 }
             }

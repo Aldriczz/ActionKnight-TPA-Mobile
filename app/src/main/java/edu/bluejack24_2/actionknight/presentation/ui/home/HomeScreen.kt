@@ -64,31 +64,32 @@ fun HomeScreen(
                     onChatClick
                 )
             }
-
-            item {
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-
             item {
                 Column(
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    tabTitles.forEachIndexed { index, title ->
-                        Tab(
-                            selected = pagerState.currentPage == index,
-                            onClick = {
-                                coroutineScope.launch {
-                                    pagerState.animateScrollToPage(index)
+                    TabRow(
+                        selectedTabIndex = pagerState.currentPage,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        tabTitles.forEachIndexed { index, title ->
+                            Tab(
+                                selected = pagerState.currentPage == index,
+                                onClick = {
+                                    coroutineScope.launch {
+                                        pagerState.animateScrollToPage(index)
+                                    }
+                                },
+                                text = {
+                                    Text(
+                                        text = title,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
                                 }
-                            },
-                            text = {
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.titleMedium
-                                )
-                            }
-                        )
+                            )
+                        }
                     }
+
                     Spacer(modifier = Modifier.height(16.dp))
                     HorizontalPager(
                         state = pagerState,
