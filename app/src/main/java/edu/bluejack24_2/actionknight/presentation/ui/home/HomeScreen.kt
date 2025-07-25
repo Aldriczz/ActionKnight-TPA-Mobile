@@ -34,6 +34,7 @@ fun HomeScreen(
     val upcomingActivities by homeViewModel.upcomingActivities.collectAsState()
     val ongoingActivities by homeViewModel.ongoingActivities.collectAsState()
     val joinedActivities by homeViewModel.joinedActivities.collectAsState()
+    val completedActivities by homeViewModel.joinedActivities.collectAsState()
     val activityState by homeViewModel.getActivitiesState.collectAsState()
 
     val pagerState = rememberPagerState (pageCount = { 3 })

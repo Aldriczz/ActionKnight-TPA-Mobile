@@ -35,20 +35,25 @@ class HomeViewModel @Inject constructor(
     private val _ongoingActivities = MutableStateFlow<List<Activity>>(emptyList())
     val ongoingActivities: StateFlow<List<Activity>> = _ongoingActivities.asStateFlow()
 
+    private val _completedActivities = MutableStateFlow<List<Activity>>(emptyList())
+    val completedActivities: StateFlow<List<Activity>> = _completedActivities.asStateFlow()
+
     private val _joinedActivities = MutableStateFlow<List<Activity>>(emptyList())
     val joinedActivities: StateFlow<List<Activity>> = _joinedActivities.asStateFlow()
 
     private fun filterActivities(activities: List<Activity>) {
         _upcomingActivities.value = activities.filter { activity ->
             Date().before(activity.startDatetime.toDate())
-        }
-
+        }.sortedByDescending { it.startDatetime.toDate() }
         _ongoingActivities.value = activities.filter { activity ->
             Date().after(activity.startDatetime.toDate()) && Date().before(activity.endDatetime.toDate())
-        }
+        }.sortedByDescending { it.startDatetime.toDate() }
         _joinedActivities.value = activities.filter { activity ->
             activity.joined
-        }
+        }.sortedByDescending { it.startDatetime.toDate() }
+        _completedActivities.value = activities.filter { activity ->
+            Date().after(activity.endDatetime.toDate())
+        }.sortedByDescending { it.startDatetime.toDate() }
     }
 
     private val _getActivitiesState = MutableStateFlow(UIState())
