@@ -3,6 +3,7 @@ package edu.bluejack24_2.actionknight.domain.repository
 import android.util.Log
 import com.google.firebase.auth.FirebaseUser
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
@@ -31,6 +32,8 @@ interface ActivityRepository {
     suspend fun getUserGroup(activityId: String, userId: String): Resource<Int>
 
     suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String>
+
+    suspend fun uploadReport(activityGroup: ActivityGroup): Resource<String>
 
     // Admin methods
     suspend fun getPendingActivities(): Resource<List<Activity>>

@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.sp
 
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
+import androidx.compose.material3.Scaffold
 
 @Composable
 fun ActivityScreen(
@@ -63,6 +66,9 @@ fun ActivityScreen(
     val leaveGroupState = activityViewModel.leaveGroupState.collectAsState().value
     val leaveActivityState = activityViewModel.leaveActivityState.collectAsState().value
     val getActivityMembersState = activityViewModel.getActivityMembersState.collectAsState().value
+    val submitReportState = activityViewModel.submitReportState.collectAsState().value
+
+    val snackbarHostState = remember { SnackbarHostState() }
 
     val isUserMember = remember(user, activityMembers) {
         user?.let { currentUser ->
@@ -145,187 +151,218 @@ fun ActivityScreen(
         activityViewModel.getActivityMembers(uid)
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        if (activityState.isSuccess && activity != null) {
-            Column(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(280.dp)
-                ) {
-                    Image(
-                        painter = rememberAsyncImagePainter(model = activity!!.pictureUrl),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-                    )
+    // Handle report submission state
+    LaunchedEffect(submitReportState.isSuccess) {
+        if (submitReportState.isSuccess) {
+            snackbarHostState.showSnackbar("Report submitted successfully!")
+            // Refresh data after successful submission
+            activityViewModel.getActivity(uid)
+            activityViewModel.getActivityMembers(uid)
+            if (user != null) {
+                activityViewModel.getUserGroup(uid, user!!.userId)
+            }
+            activityViewModel.clearSubmitReportState()
+        }
+    }
 
+    LaunchedEffect(submitReportState.errorMessage) {
+        submitReportState.errorMessage?.let { errorMessage ->
+            snackbarHostState.showSnackbar("Failed to submit report: $errorMessage")
+            activityViewModel.clearSubmitReportState()
+        }
+    }
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            if (activityState.isSuccess && activity != null) {
+                Column(
+                    modifier = Modifier.fillMaxSize()
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(280.dp)
+                    ) {
+                        Image(
+                            painter = rememberAsyncImagePainter(model = activity!!.pictureUrl),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                                        colors = listOf(
+                                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.3f),
+                                            androidx.compose.ui.graphics.Color.Transparent,
+                                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)
+                                        )
+                                    ),
+                                    shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
+                                )
+                        )
+
+                        IconButton(
+                            onClick = {
+                                onNavigateToHome()
+                                activityViewModel.clearState()
+                            },
+                            modifier = Modifier
+                                .align(Alignment.TopStart)
+                                .padding(16.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                    CircleShape
+                                )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.ArrowBack,
+                                contentDescription = "Back",
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .padding(24.dp)
+                        ) {
+                            Text(
+                                text = activity!!.name,
+                                fontSize = 28.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = androidx.compose.ui.graphics.Color.White
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = "By ${activity!!.creator?.username ?: "Unknown"}",
+                                fontSize = 16.sp,
+                                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
+                    Spacer(Modifier.height(24.dp))
+
+                    TabRow(
+                        selectedTabIndex = selectedTabIndex,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        indicator = { tabPositions ->
+                            Box(
+                                modifier = Modifier
+                                    .tabIndicatorOffset(tabPositions[selectedTabIndex])
+                                    .height(4.dp)
+                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                                    .background(MaterialTheme.colorScheme.primary)
+                            )
+                        }
+                    ) {
+                        tabTitles.forEachIndexed { index, title ->
+                            Tab(
+                                selected = selectedTabIndex == index,
+                                onClick = { selectedTabIndex = index },
+                                text = {
+                                    Text(
+                                        text = title,
+                                        fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
+                                        fontSize = 16.sp
+                                    )
+                                },
+                                selectedContentColor = MaterialTheme.colorScheme.primary,
+                                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(
-                                androidx.compose.ui.graphics.Brush.verticalGradient(
-                                    colors = listOf(
-                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.3f),
-                                        androidx.compose.ui.graphics.Color.Transparent,
-                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f)
+                            .background(MaterialTheme.colorScheme.background)
+                    ) {
+                        when (selectedTabIndex) {
+                            0 -> DetailTabContent(
+                                activity = activity!!,
+                                activityViewModel = activityViewModel,
+                            )
+                            1 -> MembersTabContent(
+                                activityId = uid,
+                                activityMembers = activityMembers,
+                                creatorId = activity!!.creatorId,
+                                shouldShowAction = tabTitles.size <= 2
+                            )
+                            2 -> {
+                                if (tabTitles.size > 2) {
+                                    GroupsTabContent(
+                                        activity = activity!!,
+                                        activityId = uid,
+                                        currentUser = user!!,
+                                        groupNumber = userGroupNumber,
+                                        onJoinClick = { groupNumber ->
+                                            activityViewModel.joinActivityGroup(uid, groupNumber)
+                                        },
+                                        onLeaveClick = {
+                                            activityViewModel.leaveActivityGroup(uid)
+                                        } ,
+                                        activityMembers = activityMembers,
+                                        onNavigateToChat = onNavigateToChat,
+                                        onSubmitReportClick = { groupNumber, pdfUri, reportUri ->
+                                            activityViewModel.submitReportGroup(uid, groupNumber, pdfUri, reportUri)
+                                        },
+                                        isSubmittingReport = submitReportState.isLoading
                                     )
-                                ),
-                                shape = RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp)
-                            )
-                    )
-
-                    IconButton(
-                        onClick = {
-                            onNavigateToHome()
-                            activityViewModel.clearState()
-                        },
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(16.dp)
-                            .background(
-                                MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                                CircleShape
-                            )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(24.dp)
-                    ) {
-                        Text(
-                            text = activity!!.name,
-                            fontSize = 28.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = androidx.compose.ui.graphics.Color.White
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Text(
-                            text = "By ${activity!!.creator?.username ?: "Unknown"}",
-                            fontSize = 16.sp,
-                            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
-                }
-
-                Spacer(Modifier.height(24.dp))
-
-                TabRow(
-                    selectedTabIndex = selectedTabIndex,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    indicator = { tabPositions ->
-                        Box(
-                            modifier = Modifier
-                                .tabIndicatorOffset(tabPositions[selectedTabIndex])
-                                .height(4.dp)
-                                .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                .background(MaterialTheme.colorScheme.primary)
-                        )
-                    }
-                ) {
-                    tabTitles.forEachIndexed { index, title ->
-                        Tab(
-                            selected = selectedTabIndex == index,
-                            onClick = { selectedTabIndex = index },
-                            text = {
-                                Text(
-                                    text = title,
-                                    fontWeight = if (selectedTabIndex == index) FontWeight.Bold else FontWeight.Medium,
-                                    fontSize = 16.sp
-                                )
-                            },
-                            selectedContentColor = MaterialTheme.colorScheme.primary,
-                            unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
-                ) {
-                    when (selectedTabIndex) {
-                        0 -> DetailTabContent(
-                            activity = activity!!,
-                            activityViewModel = activityViewModel,
-                        )
-                        1 -> MembersTabContent(
-                            activityId = uid,
-                            activityMembers = activityMembers,
-                            creatorId = activity!!.creatorId,
-                            shouldShowAction = tabTitles.size <= 2
-                        )
-                        2 -> {
-                            if (tabTitles.size > 2) {
-                                GroupsTabContent(
-                                    activity = activity!!,
-                                    activityId = uid,
-                                    currentUser = user!!,
-                                    groupNumber = userGroupNumber,
-                                    onJoinClick = { groupNumber ->
-                                        activityViewModel.joinActivityGroup(uid, groupNumber)
-                                    },
-                                    onLeaveClick = {
-                                        activityViewModel.leaveActivityGroup(uid)
-                                    } ,
-                                    activityMembers = activityMembers,
-                                    onNavigateToChat = onNavigateToChat
-                                )
+                                }
                             }
                         }
                     }
                 }
             }
-        }
 
-        // Chat FloatingActionButton for activity members
-        if (activityState.isSuccess && activity != null && isUserMember) {
-            FloatingActionButton(
-                onClick = {
-                    // Navigate to default group chat (activityId-00)
-                    val defaultGroupChatId = "${uid}-00"
-                    onNavigateToChat(defaultGroupChatId)
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(16.dp),
-                containerColor = MaterialTheme.colorScheme.primary
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Email,
-                    contentDescription = "Group Chat",
-                    tint = MaterialTheme.colorScheme.onPrimary
-                )
+            if (activityState.isSuccess && activity != null && isUserMember) {
+                FloatingActionButton(
+                    onClick = {
+                        val defaultGroupChatId = "${uid}-00"
+                        onNavigateToChat(defaultGroupChatId)
+                    },
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(16.dp),
+                    containerColor = MaterialTheme.colorScheme.primary
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Email,
+                        contentDescription = "Group Chat",
+                        tint = MaterialTheme.colorScheme.onPrimary
+                    )
+                }
             }
-        }
 
-        if (activityState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.primary,
-                    strokeWidth = 4.dp
-                )
+            if (activityState.isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.8f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary,
+                        strokeWidth = 4.dp
+                    )
+                }
             }
         }
     }

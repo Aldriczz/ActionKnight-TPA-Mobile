@@ -1,5 +1,8 @@
 package edu.bluejack24_2.actionknight.presentation.component.activity
 
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,24 +20,39 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
@@ -51,9 +69,10 @@ fun GroupsTabContent(
     activityMembers: List<ActivityMemberDTO>,
     groupNumber: Int,
     activityGroups: List<ActivityGroup> = emptyList(),
+    isSubmittingReport: Boolean = false,
     onJoinClick: (groupNumber: Int) -> Unit,
     onLeaveClick: (groupNumber: Int) -> Unit,
-    onSubmitReportClick: (groupNumber: Int) -> Unit = {},
+    onSubmitReportClick: (groupNumber: Int, pdfUri: Uri, imageUri: Uri) -> Unit,
     onDownloadReportClick: (reportUrl: String) -> Unit = {},
     onAcceptReportClick: (groupNumber: Int) -> Unit = {},
     onNavigateToChat: (chatId: String) -> Unit = {}
@@ -71,6 +90,7 @@ fun GroupsTabContent(
         it.userId == currentUser.userId && it.groupNumber > 0
     }
     val isUserAlreadyInAGroup = userCurrentGroup != null
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -100,6 +120,7 @@ fun GroupsTabContent(
 
                 GroupCard(
                     groupName = "Group $number",
+                    groupNumber = number,
                     members = groupMembers,
                     isCreator = isCreator,
                     isMember = isUserMemberOfThisGroup,
@@ -109,9 +130,10 @@ fun GroupsTabContent(
                     isAfterEndDate = isAfterEndDate,
                     hasReport = hasReport,
                     reportUrl = activityGroup?.reportUrl ?: "",
+                    isSubmittingReport = isSubmittingReport,
                     onJoinClick = { onJoinClick(number) },
                     onLeaveClick = { onLeaveClick(number) },
-                    onSubmitReportClick = { onSubmitReportClick(number) },
+                    onSubmitReportClick = onSubmitReportClick,
                     onDownloadReportClick = {
                         onDownloadReportClick(
                             activityGroup?.reportUrl ?: ""
@@ -132,18 +154,20 @@ fun GroupsTabContent(
 
             GroupCard(
                 groupName = "Group $groupNumber",
+                groupNumber = groupNumber,
                 members = groupMembers,
                 isCreator = isCreator,
                 isMember = true,
-                canJoin = true, // User is already in this group
+                canJoin = true,
                 maxGroup = activity.maxGroup,
                 isAfterStartDate = isAfterStartDate,
                 isAfterEndDate = isAfterEndDate,
                 hasReport = hasReport,
                 reportUrl = activityGroup?.reportUrl ?: "",
+                isSubmittingReport = isSubmittingReport,
                 onJoinClick = { onJoinClick(groupNumber) },
                 onLeaveClick = { onLeaveClick(groupNumber) },
-                onSubmitReportClick = { onSubmitReportClick(groupNumber) },
+                onSubmitReportClick = onSubmitReportClick,
                 onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
                 onAcceptReportClick = { onAcceptReportClick(groupNumber) },
                 onChatClick = {
@@ -160,6 +184,7 @@ fun GroupsTabContent(
 @Composable
 private fun GroupCard(
     groupName: String,
+    groupNumber: Int,
     maxGroup: Int,
     isMember: Boolean,
     canJoin: Boolean,
@@ -169,13 +194,20 @@ private fun GroupCard(
     isAfterEndDate: Boolean,
     hasReport: Boolean,
     reportUrl: String,
+    isSubmittingReport: Boolean,
     onJoinClick: () -> Unit,
     onLeaveClick: () -> Unit,
-    onSubmitReportClick: () -> Unit,
+    onSubmitReportClick: (groupNumber: Int, pdfUri: Uri, imageUri: Uri) -> Unit,
     onDownloadReportClick: () -> Unit,
     onAcceptReportClick: () -> Unit,
     onChatClick: () -> Unit
 ) {
+    var showUploadModal by remember { mutableStateOf(false) }
+
+    fun showModal() {
+        showUploadModal = true
+    }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
@@ -315,7 +347,12 @@ private fun GroupCard(
             } else {
                 if (isMember) {
                     Button(
-                        onClick = if (isAfterStartDate) onSubmitReportClick else onLeaveClick,
+                        onClick = if (isAfterStartDate) {
+                            { showUploadModal = true }
+                        } else {
+                            onLeaveClick
+                        },
+                        enabled = !isSubmittingReport,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isAfterStartDate)
                                 MaterialTheme.colorScheme.tertiaryContainer
@@ -324,16 +361,32 @@ private fun GroupCard(
                             contentColor = if (isAfterStartDate)
                                 MaterialTheme.colorScheme.onTertiaryContainer
                             else
-                                MaterialTheme.colorScheme.onErrorContainer
+                                MaterialTheme.colorScheme.onErrorContainer,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(
-                            text = if (isAfterStartDate) "Submit Report" else "Leave Group",
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp
-                        )
+                        if (isSubmittingReport && isAfterStartDate) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Submitting...",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp
+                            )
+                        } else {
+                            Text(
+                                text = if (isAfterStartDate) "Submit Report" else "Leave Group",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp
+                            )
+                        }
                     }
                 } else if(!isAfterEndDate) {
                     val isGroupFull = members.size >= maxGroup
@@ -362,6 +415,199 @@ private fun GroupCard(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (showUploadModal) {
+        UploadReportModal(
+            onDismiss = { showUploadModal = false },
+            onSubmit = { pdfUri, imageUri ->
+                onSubmitReportClick(groupNumber, pdfUri, imageUri)
+                showUploadModal = false
+            },
+            isSubmitting = isSubmittingReport
+        )
+    }
+}
+
+@Composable
+private fun UploadReportModal(
+    onDismiss: () -> Unit,
+    onSubmit: (pdfUri: Uri, imageUri: Uri) -> Unit,
+    isSubmitting: Boolean = false
+) {
+    var pdfUri by remember { mutableStateOf<Uri?>(null) }
+    var imageUri by remember { mutableStateOf<Uri?>(null) }
+
+    val pdfLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        pdfUri = uri
+    }
+
+    val imageLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.GetContent()
+    ) { uri ->
+        imageUri = uri
+    }
+
+    Dialog(onDismissRequest = if (isSubmitting) { {} } else onDismiss) {
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Submit Report",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    if (!isSubmitting) {
+                        IconButton(onClick = onDismiss) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = "Close",
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = "Upload PDF Report",
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                OutlinedButton(
+                    onClick = { pdfLauncher.launch("application/pdf") },
+                    enabled = !isSubmitting,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (pdfUri != null)
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f)
+                        else
+                            Color.Transparent
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Add PDF",
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (pdfUri != null) "PDF Selected ✓" else "Select PDF File",
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Text(
+                    text = "Upload Supporting Image",
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                OutlinedButton(
+                    onClick = { imageLauncher.launch("image/*") },
+                    enabled = !isSubmitting,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = if (imageUri != null)
+                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f)
+                        else
+                            Color.Transparent
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = "Add Image",
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = if (imageUri != null) "Image Selected ✓" else "Select Image File",
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (!isSubmitting) {
+                        TextButton(
+                            onClick = onDismiss,
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text(
+                                text = "Cancel",
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+
+                    Button(
+                        onClick = { onSubmit(pdfUri!!, imageUri!!) },
+                        enabled = pdfUri != null && imageUri != null && !isSubmitting,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
+                        )
+                    ) {
+                        if (isSubmitting) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Submitting...",
+                                fontWeight = FontWeight.Medium
+                            )
+                        } else {
+                            Text(
+                                text = "Submit",
+                                fontWeight = FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = if (isSubmitting)
+                        "Please wait while your report is being submitted..."
+                    else
+                        "Both PDF report and supporting image are required to submit.",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }

@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.ui.activity
 
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -47,6 +48,9 @@ class ActivityViewModel @Inject constructor(
 
     private val _getActivityMembersState = MutableStateFlow(UIState())
     val getActivityMembersState: StateFlow<UIState> = _getActivityMembersState.asStateFlow()
+
+    private val _submitReportState = MutableStateFlow(UIState())
+    val submitReportState: StateFlow<UIState> = _submitReportState.asStateFlow()
 
     private val _user = MutableStateFlow<User?>(null)
     val user: StateFlow<User?> = _user.asStateFlow()
@@ -135,7 +139,6 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
-
     fun getActivity(uid: String){
         viewModelScope.launch {
             _activityState.value = UIState(isLoading = true)
@@ -155,6 +158,26 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
+    fun submitReportGroup(activityId: String, groupNumber: Int, pdfUri: Uri, photoUri: Uri){
+        viewModelScope.launch {
+            _submitReportState.value = UIState(isLoading = true)
+
+            when (val reportResult = activityService.uploadActivityReport(activityId, pdfUri, photoUri, groupNumber)) {
+                is Resource.Success -> {
+                    _submitReportState.value = UIState(isSuccess = true)
+                    Log.d("ActivityViewModel", "Report submitted successfully: ${reportResult.data}")
+                }
+                is Resource.Error -> {
+                    _submitReportState.value = UIState(errorMessage = reportResult.message)
+                    Log.e("ActivityViewModel", "Failed to submit report: ${reportResult.message}")
+                }
+                is Resource.Loading -> {
+                    _submitReportState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
     fun joinActivity(activityId : String){
         viewModelScope.launch {
             _joinActivityState.value = UIState(isLoading = true)
@@ -167,7 +190,7 @@ class ActivityViewModel @Inject constructor(
                     }
                     val user = userService.getCurrentUserInfo().data
 //                    _activityMembers.value = _activityMembers.value + user!!
-                        //Update LaunchEffect to refetch data if joinActivityState success
+                    //Update LaunchEffect to refetch data if joinActivityState success
                 }
                 is Resource.Error -> {
                     _joinActivityState.value = UIState(errorMessage = activityResult.message)
@@ -221,6 +244,10 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
+    fun clearSubmitReportState() {
+        _submitReportState.value = UIState()
+    }
+
     fun clearState() {
         _activityState.value = UIState()
         _joinActivityState.value = UIState()
@@ -230,5 +257,6 @@ class ActivityViewModel @Inject constructor(
         _getActivityMembersState.value = UIState()
         _getUserGroupState.value = UIState()
         _userState.value = UIState()
+        _submitReportState.value = UIState()
     }
 }

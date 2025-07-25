@@ -4,4 +4,5 @@ data class ActivityGroup(
     val activtyId: String = "",
     val groupNumber: Int = 0,
     val reportUrl: String = "",
+    val photoUrl: String = "",
 )
