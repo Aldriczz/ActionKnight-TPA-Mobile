@@ -183,4 +183,28 @@ class ActivityServiceImpl @Inject constructor(
     override suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String> {
         return repository.ensureUserInDefaultGroup(activityId, userId)
     }
+
+    override suspend fun getPendingActivities(): Resource<List<Activity>> {
+        return repository.getPendingActivities()
+    }
+
+    override suspend fun approveActivity(activityId: String): Resource<Unit> {
+        return when (val result = repository.approveActivity(activityId)) {
+            is Resource.Success -> {
+                val result = getActivityById(activityId)
+                val creatorUser = result.data?.creator
+                creatorUser?.activitiesCreated += 1
+
+                userService.updateUser(creatorUser!!)
+
+                Resource.Success(Unit)
+            }
+            is Resource.Error -> result
+            is Resource.Loading -> result
+        }
+    }
+
+    override suspend fun rejectActivity(activityId: String): Resource<Unit> {
+        return repository.rejectActivity(activityId)
+    }
 }

@@ -10,13 +10,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import edu.bluejack24_2.actionknight.data.model.User
-import edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard.PodiumItem
 
 
 @Composable
 fun TopThreePodium(
     users: List<User>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onUserClick: (String) -> Unit = {}
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -29,7 +29,8 @@ fun TopThreePodium(
                 user = users[1],
                 rank = 2,
                 height = 120.dp,
-                crownEmoji = "🥈"
+                crownEmoji = "🥈",
+                onUserClick = onUserClick
             )
         }
 
@@ -41,7 +42,8 @@ fun TopThreePodium(
                 user = users[0],
                 rank = 1,
                 height = 160.dp,
-                crownEmoji = "👑"
+                crownEmoji = "👑",
+                onUserClick = onUserClick
             )
         }
 
@@ -53,7 +55,8 @@ fun TopThreePodium(
                 user = users[2],
                 rank = 3,
                 height = 100.dp,
-                crownEmoji = "🥉"
+                crownEmoji = "🥉",
+                onUserClick = onUserClick
             )
         }
     }

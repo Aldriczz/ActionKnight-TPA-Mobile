@@ -32,7 +32,6 @@ interface ActivityRepository {
 
     suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String>
 
-    // Admin methods
     suspend fun getPendingActivities(): Resource<List<Activity>>
     suspend fun approveActivity(activityId: String): Resource<Unit>
     suspend fun rejectActivity(activityId: String): Resource<Unit>

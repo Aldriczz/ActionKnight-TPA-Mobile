@@ -33,7 +33,8 @@ import edu.bluejack24_2.actionknight.presentation.component.leaderboard.TopThree
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LeaderboardScreen(
-    viewModel: LeaderboardViewModel = hiltViewModel()
+    viewModel: LeaderboardViewModel = hiltViewModel(),
+    onNavigateToOtherProfile: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -112,7 +113,12 @@ fun LeaderboardScreen(
                 if (uiState.users.size >= 3) {
                     TopThreePodium(
                         users = uiState.users.take(3),
-                        modifier = Modifier.padding(bottom = 24.dp)
+                        modifier = Modifier.padding(bottom = 24.dp),
+                        onUserClick = { userId ->
+                            if (userId != uiState.currentUser?.userId) {
+                                onNavigateToOtherProfile(userId)
+                            }
+                        }
                     )
                 }
 
@@ -131,7 +137,8 @@ fun LeaderboardScreen(
                             user = currentUser,
                             rank = currentUserRank,
                             isCurrentUser = true,
-                            modifier = Modifier.padding(bottom = 16.dp)
+                            modifier = Modifier.padding(bottom = 16.dp),
+                            onUserClick = onNavigateToOtherProfile
                         )
                     }
                 }
@@ -149,7 +156,12 @@ fun LeaderboardScreen(
                         LeaderboardItem(
                             user = user,
                             rank = actualRank,
-                            isCurrentUser = isCurrentUser
+                            isCurrentUser = isCurrentUser,
+                            onUserClick = { userId ->
+                                if (userId != uiState.currentUser?.userId) {
+                                    onNavigateToOtherProfile(userId)
+                                }
+                            }
                         )
                     }
                 }

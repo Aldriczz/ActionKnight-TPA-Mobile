@@ -9,5 +9,7 @@ data class User(
     val score : Int = 0,
     val points : Int = 0,
     val age : Int = 0,
-    val role : String = ""
+    val role : String = "",
+    var activitiesCompleted : Int = 0,
+    var activitiesCreated : Int = 0,
 )

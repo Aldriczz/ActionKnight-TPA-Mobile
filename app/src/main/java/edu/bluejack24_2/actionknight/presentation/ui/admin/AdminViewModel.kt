@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,7 +15,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AdminViewModel @Inject constructor(
-    private val activityRepository: ActivityRepository
+    private val activityService: ActivityService
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AdminUiState())
@@ -28,7 +29,7 @@ class AdminViewModel @Inject constructor(
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true)
 
-            when (val result = activityRepository.getPendingActivities()) {
+            when (val result = activityService.getPendingActivities()) {
                 is Resource.Success -> {
                     _uiState.value = _uiState.value.copy(
                         pendingActivities = result.data ?: emptyList(),
@@ -51,7 +52,7 @@ class AdminViewModel @Inject constructor(
 
     fun approveActivity(activityId: String) {
         viewModelScope.launch {
-            when (val result = activityRepository.approveActivity(activityId)) {
+            when (val result = activityService.approveActivity(activityId)) {
                 is Resource.Success -> {
                     val updatedActivities = _uiState.value.pendingActivities.filter {
                         it.activtyId != activityId
@@ -74,7 +75,7 @@ class AdminViewModel @Inject constructor(
 
     fun rejectActivity(activityId: String) {
         viewModelScope.launch {
-            when (val result = activityRepository.rejectActivity(activityId)) {
+            when (val result = activityService.rejectActivity(activityId)) {
                 is Resource.Success -> {
                     val updatedActivities = _uiState.value.pendingActivities.filter {
                         it.activtyId != activityId

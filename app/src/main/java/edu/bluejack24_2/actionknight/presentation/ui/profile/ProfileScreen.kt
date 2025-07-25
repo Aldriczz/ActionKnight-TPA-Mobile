@@ -143,7 +143,7 @@ fun ProfileScreen(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        "15 Activities Joined",
+                        "${user?.activitiesCompleted ?: 0} Completed Activities",
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(top = 12.dp)
                     )
@@ -154,7 +154,7 @@ fun ProfileScreen(
                         color = Color(0xFFB3E5FC)
                     )
                     Text(
-                        "1 Activities Created",
+                        "${user?.activitiesCreated ?: 0} Created Activities",
                         color = Color.Gray,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )

@@ -34,4 +34,8 @@ interface ActivityService {
     suspend fun leaveActivityGroup(activityId: String) : Resource<String>
     suspend fun getUserGroup(activityId: String, userId: String): Resource<Int>
     suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String>
+
+    suspend fun getPendingActivities(): Resource<List<Activity>>
+    suspend fun approveActivity(activityId: String): Resource<Unit>
+    suspend fun rejectActivity(activityId: String): Resource<Unit>
 }

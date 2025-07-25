@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.presentation.component.leaderboard
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,10 +35,13 @@ fun LeaderboardItem(
     user: User,
     rank: Int,
     isCurrentUser: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onUserClick: (String) -> Unit = {}
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable { onUserClick(user.userId) },
         colors = CardDefaults.cardColors(
             containerColor = if (isCurrentUser) {
                 MaterialTheme.colorScheme.primary.copy(alpha = 0.1f)

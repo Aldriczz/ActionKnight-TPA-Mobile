@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.component.leaderboard
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,10 +40,12 @@ fun PodiumItem(
     user: User,
     rank: Int,
     height: Dp,
-    crownEmoji: String
+    crownEmoji: String,
+    onUserClick: (String) -> Unit = {}
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.clickable { onUserClick(user.userId) }
     ) {
         // Profile picture with crown
         Box(
