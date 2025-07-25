@@ -28,6 +28,18 @@ class ActivityRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun updateActivity(activity: Activity): Resource<Unit> {
+        return try {
+            firestore.collection("activities")
+                .document(activity.activtyId)
+                .set(activity)
+                .await()
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error updating user profile")
+        }
+    }
+
     override suspend fun getActivities(): Resource<List<Activity>> {
         return try {
             val documents = firestore.collection("activities")
@@ -232,6 +244,49 @@ class ActivityRepositoryImpl @Inject constructor(
             }
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error ensuring user in default group")
+        }
+    }
+
+    override suspend fun getPendingActivities(): Resource<List<Activity>> {
+        return try {
+            val snapshot = firestore.collection("activities")
+                .whereEqualTo("status", "pending")
+                .get()
+                .await()
+
+            val activities = snapshot.documents.mapNotNull { doc ->
+                doc.toObject(Activity::class.java)?.copy(activtyId = doc.id)
+            }
+
+            Resource.Success(activities)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to fetch pending activities")
+        }
+    }
+
+    override suspend fun approveActivity(activityId: String): Resource<Unit> {
+        return try {
+            firestore.collection("activities")
+                .document(activityId)
+                .update("status", "approved")
+                .await()
+
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to approve activity")
+        }
+    }
+
+    override suspend fun rejectActivity(activityId: String): Resource<Unit> {
+        return try {
+            firestore.collection("activities")
+                .document(activityId)
+                .update("status", "rejected")
+                .await()
+
+            Resource.Success(Unit)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to reject activity")
         }
     }
 

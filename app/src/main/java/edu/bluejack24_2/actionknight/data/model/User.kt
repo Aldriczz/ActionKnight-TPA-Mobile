@@ -8,4 +8,5 @@ data class User(
     val score : Int = 0,
     val points : Int = 0,
     val age : Int = 0,
+    val role : String = ""
 )

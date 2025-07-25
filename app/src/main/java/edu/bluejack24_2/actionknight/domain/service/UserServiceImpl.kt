@@ -45,7 +45,8 @@ class UserServiceImpl @Inject constructor(
                     userId,
                     username,
                     email,
-                    profilePicture = profilePictureUrl
+                    profilePicture = profilePictureUrl,
+                    role = "user"
                 )
 
                 createUser(newUser)

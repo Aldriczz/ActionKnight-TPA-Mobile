@@ -12,6 +12,8 @@ interface ActivityRepository {
 
     suspend fun createActivity(activity : Activity): Resource<Activity>
 
+    suspend fun updateActivity(activity: Activity): Resource<Unit>
+
     suspend fun getActivities(): Resource<List<Activity>>
 
     suspend fun getActivityById(uid: String): Resource<Activity>
@@ -29,4 +31,9 @@ interface ActivityRepository {
     suspend fun getUserGroup(activityId: String, userId: String): Resource<Int>
 
     suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String>
+
+    // Admin methods
+    suspend fun getPendingActivities(): Resource<List<Activity>>
+    suspend fun approveActivity(activityId: String): Resource<Unit>
+    suspend fun rejectActivity(activityId: String): Resource<Unit>
 }

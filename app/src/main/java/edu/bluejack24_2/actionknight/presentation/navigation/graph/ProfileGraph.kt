@@ -43,6 +43,9 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                             }
                         }
                     }
+                },
+                onNavigateToAdmin = {
+                    navController.navigate(Admin)
                 }
             )
         }
@@ -65,7 +68,11 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
             ShopScreen()
         }
         composable<Admin> {
-            AdminScreen()
+            AdminScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }
