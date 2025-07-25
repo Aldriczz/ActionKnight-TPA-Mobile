@@ -268,6 +268,8 @@ fun ActivityScreen(
                         1 -> MembersTabContent(
                             activityId = uid,
                             activityMembers = activityMembers,
+                            creatorId = activity!!.creatorId,
+                            shouldShowAction = tabTitles.size <= 2
                         )
                         2 -> {
                             if (tabTitles.size > 2) {

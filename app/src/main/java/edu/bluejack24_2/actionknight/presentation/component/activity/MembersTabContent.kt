@@ -40,7 +40,8 @@ import edu.bluejack24_2.actionknight.data.model.User
 fun MembersTabContent(
     activityId: String,
     activityMembers: List<ActivityMemberDTO>,
-    creatorId: String? = null
+    creatorId: String,
+    shouldShowAction: Boolean,
 ) {
     LazyColumn(
         modifier = Modifier

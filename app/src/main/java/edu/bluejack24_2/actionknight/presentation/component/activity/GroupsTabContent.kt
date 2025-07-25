@@ -65,12 +65,12 @@ fun GroupsTabContent(
     }
     val isCreator = activity.creatorId == currentUser.userId
     val isAfterStartDate = Date().after(activity.startDatetime.toDate())
+    val isAfterEndDate = Date().after(activity.endDatetime.toDate())
 
-    val userCurrentGroup = activityMembers.find { 
-        it.userId == currentUser.userId && it.groupNumber != null && it.groupNumber!! > 0 
+    val userCurrentGroup = activityMembers.find {
+        it.userId == currentUser.userId && it.groupNumber > 0
     }
     val isUserAlreadyInAGroup = userCurrentGroup != null
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -87,17 +87,15 @@ fun GroupsTabContent(
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        if(groupNumber == 0){
+        if (groupNumber == 0) {
             repeat(totalGroups) { index ->
                 val number = index + 1
                 val activityGroup = activityGroups.find { it.groupNumber == number }
                 val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
                 val groupMembers = activityMembers.filter { it.groupNumber == number }
-                
-                // Check if current user is a member of this specific group
+
                 val isUserMemberOfThisGroup = groupMembers.any { it.userId == currentUser.userId }
-                
-                // User can only join if they're not already in any group, or if they're already in this specific group
+
                 val canJoinThisGroup = !isUserAlreadyInAGroup || isUserMemberOfThisGroup
 
                 GroupCard(
@@ -108,14 +106,19 @@ fun GroupsTabContent(
                     canJoin = canJoinThisGroup,
                     maxGroup = activity.maxGroup,
                     isAfterStartDate = isAfterStartDate,
+                    isAfterEndDate = isAfterEndDate,
                     hasReport = hasReport,
                     reportUrl = activityGroup?.reportUrl ?: "",
                     onJoinClick = { onJoinClick(number) },
-                    onLeaveClick = {onLeaveClick(number)},
+                    onLeaveClick = { onLeaveClick(number) },
                     onSubmitReportClick = { onSubmitReportClick(number) },
-                    onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
+                    onDownloadReportClick = {
+                        onDownloadReportClick(
+                            activityGroup?.reportUrl ?: ""
+                        )
+                    },
                     onAcceptReportClick = { onAcceptReportClick(number) },
-                    onChatClick = { 
+                    onChatClick = {
                         val chatId = "${activityId}-${String.format("%02d", number)}"
                         onNavigateToChat(chatId)
                     }
@@ -135,14 +138,15 @@ fun GroupsTabContent(
                 canJoin = true, // User is already in this group
                 maxGroup = activity.maxGroup,
                 isAfterStartDate = isAfterStartDate,
+                isAfterEndDate = isAfterEndDate,
                 hasReport = hasReport,
                 reportUrl = activityGroup?.reportUrl ?: "",
                 onJoinClick = { onJoinClick(groupNumber) },
-                onLeaveClick = {onLeaveClick(groupNumber)},
+                onLeaveClick = { onLeaveClick(groupNumber) },
                 onSubmitReportClick = { onSubmitReportClick(groupNumber) },
                 onDownloadReportClick = { onDownloadReportClick(activityGroup?.reportUrl ?: "") },
                 onAcceptReportClick = { onAcceptReportClick(groupNumber) },
-                onChatClick = { 
+                onChatClick = {
                     val chatId = "${activityId}-${String.format("%02d", groupNumber)}"
                     onNavigateToChat(chatId)
                 }
@@ -162,6 +166,7 @@ private fun GroupCard(
     members: List<ActivityMemberDTO>,
     isCreator: Boolean,
     isAfterStartDate: Boolean,
+    isAfterEndDate: Boolean,
     hasReport: Boolean,
     reportUrl: String,
     onJoinClick: () -> Unit,
@@ -230,7 +235,7 @@ private fun GroupCard(
 
             Spacer(Modifier.height(16.dp))
 
-            if(isMember){
+            if (isMember) {
                 Button(
                     onClick = onChatClick,
                     colors = ButtonDefaults.buttonColors(
@@ -252,7 +257,7 @@ private fun GroupCard(
                         fontSize = 14.sp
                     )
                 }
-                
+
                 Spacer(Modifier.height(8.dp))
             }
 
@@ -267,8 +272,12 @@ private fun GroupCard(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.secondaryContainer,
                             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                            disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f),
-                            disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.3f)
+                            disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(
+                                alpha = 0.3f
+                            ),
+                            disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(
+                                alpha = 0.3f
+                            )
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
@@ -286,8 +295,12 @@ private fun GroupCard(
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.tertiaryContainer,
                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                            disabledContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.3f),
-                            disabledContentColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f)
+                            disabledContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
+                                alpha = 0.3f
+                            ),
+                            disabledContentColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(
+                                alpha = 0.3f
+                            )
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
@@ -301,7 +314,6 @@ private fun GroupCard(
                 }
             } else {
                 if (isMember) {
-                    // Show Leave button for members
                     Button(
                         onClick = if (isAfterStartDate) onSubmitReportClick else onLeaveClick,
                         colors = ButtonDefaults.buttonColors(
@@ -323,11 +335,10 @@ private fun GroupCard(
                             fontSize = 14.sp
                         )
                     }
-                } else {
-                    // Show Join button for non-members (only if they can join and group is not full)
+                } else if(!isAfterEndDate) {
                     val isGroupFull = members.size >= maxGroup
                     val canActuallyJoin = canJoin && !isGroupFull
-                    
+
                     Button(
                         onClick = onJoinClick,
                         enabled = canActuallyJoin,

@@ -36,6 +36,7 @@ import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Date
 
 @Composable
 fun DetailTabContent(
@@ -43,6 +44,7 @@ fun DetailTabContent(
     activityViewModel: ActivityViewModel,
 ) {
     val currentUserState = remember { mutableStateOf<User?>(null) }
+    val isBeforeStartDate = Date().before(activity.startDatetime.toDate())
 
     LaunchedEffect(Unit) {
         currentUserState.value = activityViewModel.userService.getCurrentUserInfo().data
@@ -61,41 +63,43 @@ fun DetailTabContent(
             val isCreator = activity.creatorId == currentUser.userId
             val isJoined = activity.joined
 
-            Button(
-                onClick = {
-                    if (!isJoined) {
-                        activityViewModel.joinActivity(activity.activtyId)
-                    } else {
-                        activityViewModel.leaveActivity(activity.activtyId)
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = when {
-                        isCreator -> MaterialTheme.colorScheme.surfaceVariant
-                        !isJoined -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.error
+            if(isBeforeStartDate){
+                Button(
+                    onClick = {
+                        if (!isJoined) {
+                            activityViewModel.joinActivity(activity.activtyId)
+                        } else {
+                            activityViewModel.leaveActivity(activity.activtyId)
+                        }
                     },
-                    contentColor = when {
-                        isCreator -> MaterialTheme.colorScheme.onSurfaceVariant
-                        !isJoined -> MaterialTheme.colorScheme.onPrimary
-                        else -> MaterialTheme.colorScheme.onError
-                    }
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                enabled = !isCreator
-            ) {
-                Text(
-                    text = when {
-                        isCreator -> "You are the creator"
-                        !isJoined -> "Join Activity"
-                        else -> "Leave Activity"
-                    },
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp
-                )
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = when {
+                            isCreator -> MaterialTheme.colorScheme.surfaceVariant
+                            !isJoined -> MaterialTheme.colorScheme.primary
+                            else -> MaterialTheme.colorScheme.error
+                        },
+                        contentColor = when {
+                            isCreator -> MaterialTheme.colorScheme.onSurfaceVariant
+                            !isJoined -> MaterialTheme.colorScheme.onPrimary
+                            else -> MaterialTheme.colorScheme.onError
+                        }
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    enabled = !isCreator
+                ) {
+                    Text(
+                        text = when {
+                            isCreator -> "You are the creator"
+                            !isJoined -> "Join Activity"
+                            else -> "Leave Activity"
+                        },
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 16.sp
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))
