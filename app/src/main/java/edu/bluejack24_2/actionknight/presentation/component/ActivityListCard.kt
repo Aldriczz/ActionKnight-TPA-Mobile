@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.presentation.component.calendar.CalendarActivityCard
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 
@@ -17,9 +18,10 @@ import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 fun ActivityListCard(
     activities: List<Activity>,
     activityState: UIState,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
     onNavigateToActivity: (activityId: String) -> Unit,
-    activityViewModel: ActivityViewModel
+    activityViewModel: ActivityViewModel? = null,
+    isCalendarView: Boolean = false
 ) {
     when {
         activityState.isLoading -> {
@@ -87,11 +89,18 @@ fun ActivityListCard(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 activities.forEach { activity ->
-                    ActivityCard(
-                        activity = activity,
-                        onNavigateToActivity = onNavigateToActivity,
-                        activityViewModel = activityViewModel,
-                    )
+                    if (isCalendarView) {
+                        CalendarActivityCard(
+                            activity = activity,
+                            onClick = { onNavigateToActivity(activity.activtyId) }
+                        )
+                    } else {
+                        ActivityCard(
+                            activity = activity,
+                            onNavigateToActivity = onNavigateToActivity,
+                            activityViewModel = activityViewModel!!,
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

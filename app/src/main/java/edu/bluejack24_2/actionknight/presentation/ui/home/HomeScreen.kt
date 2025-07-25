@@ -103,7 +103,8 @@ fun HomeScreen(
                                     activityState = activityState,
                                     onNavigateToActivity = onNavigateToActivity,
                                     activityViewModel = activityViewModel,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    isCalendarView = false
                                 )
                             }
                             1 -> {
@@ -112,7 +113,8 @@ fun HomeScreen(
                                     activityState = activityState,
                                     onNavigateToActivity = onNavigateToActivity,
                                     activityViewModel = activityViewModel,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    isCalendarView = false
                                 )
                             }
                             2 -> {
@@ -121,7 +123,8 @@ fun HomeScreen(
                                     activityState = activityState,
                                     onNavigateToActivity = onNavigateToActivity,
                                     activityViewModel = activityViewModel,
-                                    modifier = Modifier.fillMaxWidth()
+                                    modifier = Modifier.fillMaxWidth(),
+                                    isCalendarView = false
                                 )
                             }
                         }

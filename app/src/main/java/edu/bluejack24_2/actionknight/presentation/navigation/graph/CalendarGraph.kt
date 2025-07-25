@@ -10,10 +10,15 @@ import kotlinx.serialization.Serializable
 @Serializable object CalendarGraph
 @Serializable object Calendar
 
-fun NavGraphBuilder.calendarGraph(navController: NavHostController){
+fun NavGraphBuilder.calendarGraph(
+    navController: NavHostController,
+    navigateToActivity: (uid: String) -> Unit
+) {
     navigation<CalendarGraph>(startDestination = Calendar) {
         composable<Calendar> {
-            CalendarScreen()
+            CalendarScreen(
+                onNavigateToActivity = navigateToActivity
+            )
         }
     }
 }

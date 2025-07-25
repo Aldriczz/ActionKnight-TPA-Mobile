@@ -39,8 +39,11 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
             )
         createActivityGraph(navController)
         profileGraph(navController)
-        calendarGraph(navController)
+        calendarGraph(navController = navController, navigateToActivity = { activityId ->
+            navController.navigate(ActivityRoute(activityId))
+        })
         historyGraph(navController)
+
         composable<ActivityRoute>{ entry ->
             val route = entry.toRoute<ActivityRoute>()
             ActivityScreen(route.uid,

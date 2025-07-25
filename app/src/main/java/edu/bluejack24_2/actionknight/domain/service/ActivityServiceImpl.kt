@@ -225,4 +225,40 @@ class ActivityServiceImpl @Inject constructor(
     override suspend fun rejectActivity(activityId: String): Resource<Unit> {
         return repository.rejectActivity(activityId)
     }
+
+    override suspend fun getActivitiesByDate(date: Timestamp): Resource<List<Activity>> {
+        val calendar = java.util.Calendar.getInstance()
+        calendar.time = date.toDate()
+        
+        calendar.set(java.util.Calendar.HOUR_OF_DAY, 0)
+        calendar.set(java.util.Calendar.MINUTE, 0)
+        calendar.set(java.util.Calendar.SECOND, 0)
+        calendar.set(java.util.Calendar.MILLISECOND, 0)
+        val startOfDay = Timestamp(calendar.time)
+        
+        calendar.add(java.util.Calendar.DAY_OF_MONTH, 1)
+        val startOfNextDay = Timestamp(calendar.time)
+
+        val activitiesResource = repository.getActivitiesByDateRange(startOfDay, startOfNextDay)
+
+        return when (activitiesResource) {
+            is Resource.Success -> {
+                val activities = activitiesResource.data ?: emptyList()
+
+                for (activity in activities) {
+                    val userResource = userRepository.getUserById(activity.creatorId)
+                    if (userResource is Resource.Success) {
+                        activity.creator = userResource.data
+                    }
+                }
+                Resource.Success(activities)
+            }
+            is Resource.Error -> {
+                Resource.Error(activitiesResource.message ?: "Unknown error")
+            }
+            is Resource.Loading -> {
+                Resource.Loading()
+            }
+        }
+    }
 }

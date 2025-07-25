@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.data.repository
 
 import android.util.Log
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import edu.bluejack24_2.actionknight.data.model.Activity
@@ -311,6 +312,52 @@ class ActivityRepositoryImpl @Inject constructor(
             Resource.Error(e.message ?: "Failed to reject activity")
         }
     }
+
+    override suspend fun getActivitiesByDateRange(
+        startDate: Timestamp,
+        endDate: Timestamp
+    ): Resource<List<Activity>> {
+        return try {
+            Log.d("ActivityRepository", "Querying activities between ${startDate.toDate()} and ${endDate.toDate()}")
+
+            val querySnapshot = firestore.collection("activities")
+                .whereEqualTo("status", "approved")
+                .get()
+                .await()
+
+            val activities = querySnapshot.mapNotNull { document ->
+                try {
+                    val activity = document.toObject(Activity::class.java)
+                    val activityWithId = activity.copy(activtyId = document.id)
+                    
+                    val activityDate = activityWithId.startDatetime
+                    if (activityDate != null && 
+                        activityDate.seconds >= startDate.seconds && 
+                        activityDate.seconds < endDate.seconds) {
+                        activityWithId
+                    } else {
+                        null
+                    }
+                } catch (e: Exception) {
+                    Log.w("ActivityRepository", "Failed to parse activity: ${document.id}", e)
+                    null
+                }
+            }
+
+            val userId = auth.currentUser?.uid
+            if (userId != null) {
+                activities.forEach { activity ->
+                    activity.joined = isCurrentUserActivityMember(activity.activtyId, userId)
+                }
+            }
+
+            Resource.Success(activities)
+        } catch (e: Exception) {
+            Log.e("ActivityRepository", "Error fetching activities by date range", e)
+            Resource.Error(e.message ?: "Error fetching activities for date range")
+        }
+    }
+
 
     private suspend fun isCurrentUserActivityMember(activityId : String, userId : String) : Boolean{
         val queryResult = firestore.collection("activityMembers")
