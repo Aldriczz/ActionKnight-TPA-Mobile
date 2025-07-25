@@ -46,6 +46,15 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                 },
                 onNavigateToAdmin = {
                     navController.navigate(Admin)
+                },
+                onNavigateToLeaderboard = {
+                    if (!navController.popBackStack(route = Leaderboard, inclusive = false)) {
+                        navController.navigate(Leaderboard) {
+                            popUpTo(Profile) {
+                                inclusive = false
+                            }
+                        }
+                    }
                 }
             )
         }

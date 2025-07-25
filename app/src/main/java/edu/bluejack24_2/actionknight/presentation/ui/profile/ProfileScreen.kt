@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -28,7 +29,8 @@ import edu.bluejack24_2.actionknight.presentation.component.StatCircle
 fun ProfileScreen(
     onNavigateToEditProfile : () -> Unit,
     onNavigateToAuth : () -> Unit,
-    onNavigateToAdmin : () -> Unit = {}
+    onNavigateToAdmin : () -> Unit = {},
+    onNavigateToLeaderboard : () -> Unit = {}
 ) {
     val profileViewModel : ProfileViewModel = hiltViewModel()
     val user by profileViewModel.user.collectAsState()
@@ -59,12 +61,10 @@ fun ProfileScreen(
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Top action buttons
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Admin button (only show for admin users)
                 if (user?.role == "admin") {
                     IconButton(onClick = { onNavigateToAdmin() }) {
                         Icon(
@@ -74,10 +74,9 @@ fun ProfileScreen(
                         )
                     }
                 } else {
-                    Spacer(modifier = Modifier.width(48.dp)) // Placeholder for alignment
+                    Spacer(modifier = Modifier.width(48.dp))
                 }
 
-                // Logout button
                 IconButton(onClick = {
                     profileViewModel.signOut()
                     onNavigateToAuth()
@@ -86,6 +85,15 @@ fun ProfileScreen(
                         imageVector = Icons.Default.ExitToApp,
                         contentDescription = "Logout",
                         tint = MaterialTheme.colorScheme.error
+                    )
+                }
+                IconButton(onClick = {
+                    onNavigateToLeaderboard()
+                }) {
+                    Icon(
+                        imageVector = Icons.Default.List,
+                        contentDescription = "Leaderboard",
+                        tint = MaterialTheme.colorScheme.primary
                     )
                 }
             }
