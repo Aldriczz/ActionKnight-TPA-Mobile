@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
@@ -173,6 +174,27 @@ class ActivityRepositoryImpl @Inject constructor(
 
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error joining activity group")
+        }
+    }
+
+
+    override suspend fun uploadReport(activityGroup: ActivityGroup): Resource<String> {
+        return try {
+            val userId = auth.currentUser?.uid
+            if (userId == null) {
+                return Resource.Error("Unauthorized user!")
+            }
+
+            val documentId = "${activityGroup.activtyId}_${activityGroup.groupNumber}"
+
+            firestore.collection("activityGroups")
+                .document(documentId)
+                .set(activityGroup)
+                .await()
+
+            Resource.Success("Created activity group report successfully")
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error uploading report")
         }
     }
 

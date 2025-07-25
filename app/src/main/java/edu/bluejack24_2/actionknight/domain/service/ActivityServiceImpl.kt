@@ -4,6 +4,7 @@ import android.net.Uri
 import com.google.firebase.Timestamp
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
@@ -182,6 +183,23 @@ class ActivityServiceImpl @Inject constructor(
 
     override suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String> {
         return repository.ensureUserInDefaultGroup(activityId, userId)
+    }
+
+    override suspend fun uploadActivityReport(
+        activityId: String,
+        pdfUri: Uri,
+        photoUri: Uri,
+        groupNumber: Int
+    ): Resource<String> {
+        val reportUrl:String = cloudinaryService.uploadPdfToCloudinary(pdfUri) ?: ""
+        val photoUrl:String = cloudinaryService.uploadImageToCloudinary(photoUri) ?: ""
+
+        return repository.uploadReport(ActivityGroup(
+            activtyId = activityId,
+            groupNumber = groupNumber,
+            reportUrl = reportUrl,
+            photoUrl = photoUrl
+        ))
     }
 
     override suspend fun getPendingActivities(): Resource<List<Activity>> {
