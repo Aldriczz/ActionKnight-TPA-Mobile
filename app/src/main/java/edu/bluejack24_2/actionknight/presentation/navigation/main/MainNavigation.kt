@@ -58,7 +58,7 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
         }
         composable<ChatPageRoute>{ entry ->
             val route = entry.toRoute<ChatPageRoute>()
-            ChatPageScreen(chatId = route.chatId, onNavigateToChatList = {navController.navigate(ChatListRoute)})
+            ChatPageScreen(chatId = route.chatId, onNavigateToChatList = {navController.popBackStack()})
         }
     }
 }
