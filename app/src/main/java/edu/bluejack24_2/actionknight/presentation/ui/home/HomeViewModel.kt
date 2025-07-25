@@ -2,6 +2,7 @@ package edu.bluejack24_2.actionknight.presentation.ui.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.Timestamp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.util.Date
 import javax.inject.Inject
 
 @HiltViewModel
@@ -27,8 +29,29 @@ class HomeViewModel @Inject constructor(
     private val _userState = MutableStateFlow(UIState())
     val userState: StateFlow<UIState> = _userState.asStateFlow()
 
-    private val _activities = MutableStateFlow<List<Activity>>(emptyList())
-    val activities: StateFlow<List<Activity>> = _activities.asStateFlow()
+    private val _upcomingActivities = MutableStateFlow<List<Activity>>(emptyList())
+    val upcomingActivities: StateFlow<List<Activity>> = _upcomingActivities.asStateFlow()
+
+    private val _ongoingActivities = MutableStateFlow<List<Activity>>(emptyList())
+    val ongoingActivities: StateFlow<List<Activity>> = _ongoingActivities.asStateFlow()
+
+    private val _joinedActivities = MutableStateFlow<List<Activity>>(emptyList())
+    val joinedActivities: StateFlow<List<Activity>> = _joinedActivities.asStateFlow()
+
+    private fun filterActivities(activities: List<Activity>) {
+        val currentTimestamp = Timestamp.now()
+
+        _upcomingActivities.value = activities.filter { activity ->
+            Date().before(activity.startDatetime.toDate())
+        }
+
+        _ongoingActivities.value = activities.filter { activity ->
+            Date().after(activity.startDatetime.toDate()) && Date().before(activity.endDatetime.toDate())
+        }
+        _joinedActivities.value = activities.filter { activity ->
+            activity.joined
+        }
+    }
 
     private val _getActivitiesState = MutableStateFlow(UIState())
     val getActivitiesState: StateFlow<UIState> = _getActivitiesState.asStateFlow()
@@ -51,14 +74,13 @@ class HomeViewModel @Inject constructor(
             }
         }
     }
-
     fun getActivities() {
         viewModelScope.launch {
             _getActivitiesState.value = UIState(isLoading = true)
 
             when (val firestoreResult = activityService.getActivities()) {
                 is Resource.Success -> {
-                    _activities.value = firestoreResult.data ?: emptyList()
+                    filterActivities(firestoreResult.data ?: emptyList())
                     _getActivitiesState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {

@@ -61,12 +61,11 @@ fun GroupsTabContent(
     val totalGroups = if (activity.maxGroup > 0) {
         ceil(activity.maxMember.toFloat() / activity.maxGroup).toInt()
     } else {
-        1 // Default to 1 group if maxGroup is 0
+        1
     }
     val isCreator = activity.creatorId == currentUser.userId
     val isAfterStartDate = Date().after(activity.startDatetime.toDate())
-    
-    // Check if user is already in ANY group for this activity (excluding default group 0)
+
     val userCurrentGroup = activityMembers.find { 
         it.userId == currentUser.userId && it.groupNumber != null && it.groupNumber!! > 0 
     }

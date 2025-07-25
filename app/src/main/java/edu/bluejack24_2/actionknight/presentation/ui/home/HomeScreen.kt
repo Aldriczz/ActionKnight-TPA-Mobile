@@ -2,11 +2,14 @@ package edu.bluejack24_2.actionknight.presentation.ui.home
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -15,6 +18,7 @@ import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
 import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
@@ -27,8 +31,14 @@ fun HomeScreen(
     val user by homeViewModel.user.collectAsState()
 
     val activityViewModel: ActivityViewModel = hiltViewModel()
-    val activityList by homeViewModel.activities.collectAsState()
+    val upcomingActivities by homeViewModel.upcomingActivities.collectAsState()
+    val ongoingActivities by homeViewModel.ongoingActivities.collectAsState()
+    val joinedActivities by homeViewModel.joinedActivities.collectAsState()
     val activityState by homeViewModel.getActivitiesState.collectAsState()
+
+    val pagerState = rememberPagerState (pageCount = { 3 })
+    val coroutineScope = rememberCoroutineScope()
+    val tabTitles = listOf("Upcoming", "Ongoing", "Joined")
 
     LaunchedEffect(Unit) {
         homeViewModel.getCurrentUserInfo()
@@ -63,20 +73,57 @@ fun HomeScreen(
                 Column(
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = "Upcoming Activities",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(bottom = 16.dp)
-                    )
-
-                    ActivityListCard(
-                        activities = activityList,
-                        activityState = activityState,
-                        onNavigateToActivity = onNavigateToActivity,
-                        activityViewModel = activityViewModel,
+                    tabTitles.forEachIndexed { index, title ->
+                        Tab(
+                            selected = pagerState.currentPage == index,
+                            onClick = {
+                                coroutineScope.launch {
+                                    pagerState.animateScrollToPage(index)
+                                }
+                            },
+                            text = {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                            }
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    HorizontalPager(
+                        state = pagerState,
                         modifier = Modifier.fillMaxWidth()
-                    )
+                    ) { page ->
+                        when (page) {
+                            0 -> {
+                                ActivityListCard(
+                                    activities = upcomingActivities,
+                                    activityState = activityState,
+                                    onNavigateToActivity = onNavigateToActivity,
+                                    activityViewModel = activityViewModel,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            1 -> {
+                                ActivityListCard(
+                                    activities = ongoingActivities,
+                                    activityState = activityState,
+                                    onNavigateToActivity = onNavigateToActivity,
+                                    activityViewModel = activityViewModel,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            2 -> {
+                                ActivityListCard(
+                                    activities = joinedActivities,
+                                    activityState = activityState,
+                                    onNavigateToActivity = onNavigateToActivity,
+                                    activityViewModel = activityViewModel,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
