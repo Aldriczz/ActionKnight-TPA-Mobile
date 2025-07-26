@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
@@ -22,7 +23,7 @@ import javax.inject.Inject
 @HiltViewModel
 class ActivityViewModel @Inject constructor(
     private val activityService: ActivityService,
-    public val userService: UserService
+    val userService: UserService
 ) : ViewModel(){
 
     private val _activity = MutableStateFlow<Activity?>(null)
@@ -30,6 +31,9 @@ class ActivityViewModel @Inject constructor(
 
     private val _activityMembers = MutableStateFlow<List<ActivityMemberDTO>>(emptyList())
     val activityMembers: StateFlow<List<ActivityMemberDTO>> = _activityMembers.asStateFlow()
+
+    private val _activityGroups = MutableStateFlow<List<ActivityGroup>>(emptyList())
+    val activityGroups: StateFlow<List<ActivityGroup>> = _activityGroups.asStateFlow()
 
     private val _activityState = MutableStateFlow(UIState())
     val activityState: StateFlow<UIState> = _activityState.asStateFlow()
@@ -139,21 +143,24 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
-    fun getActivity(uid: String){
+
+    fun getActivity(uid: String) {
         viewModelScope.launch {
             _activityState.value = UIState(isLoading = true)
 
-            when (val activityResult = activityService.getActivityById(uid)) {
-                is Resource.Success -> {
-                    _activity.value = activityResult.data
-                    _activityState.value = UIState(isSuccess = true)
+            val (activityResult, activityGroupsResult) = activityService.getActivityById(uid)
+
+            if (activityResult is Resource.Success && activityGroupsResult is Resource.Success) {
+                _activity.value = activityResult.data
+                _activityGroups.value = activityGroupsResult.data ?: emptyList()
+                _activityState.value = UIState(isSuccess = true)
+            } else {
+                val errorMessage = when {
+                    activityResult is Resource.Error -> activityResult.message
+                    activityGroupsResult is Resource.Error -> activityGroupsResult.message
+                    else -> "Unknown error occurred"
                 }
-                is Resource.Error -> {
-                    _activityState.value = UIState(errorMessage = activityResult.message)
-                }
-                is Resource.Loading -> {
-                    _activityState.value = UIState(isLoading = true)
-                }
+                _activityState.value = UIState(errorMessage = errorMessage)
             }
         }
     }

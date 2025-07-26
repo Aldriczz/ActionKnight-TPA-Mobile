@@ -68,7 +68,7 @@ fun GroupsTabContent(
     currentUser: User,
     activityMembers: List<ActivityMemberDTO>,
     groupNumber: Int,
-    activityGroups: List<ActivityGroup> = emptyList(),
+    activityGroups: List<ActivityGroup>,
     isSubmittingReport: Boolean = false,
     onJoinClick: (groupNumber: Int) -> Unit,
     onLeaveClick: (groupNumber: Int) -> Unit,
@@ -203,10 +203,6 @@ private fun GroupCard(
     onChatClick: () -> Unit
 ) {
     var showUploadModal by remember { mutableStateOf(false) }
-
-    fun showModal() {
-        showUploadModal = true
-    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),

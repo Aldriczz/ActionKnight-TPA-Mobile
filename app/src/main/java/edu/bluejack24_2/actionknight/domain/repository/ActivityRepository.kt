@@ -38,6 +38,8 @@ interface ActivityRepository {
     suspend fun getPendingActivities(): Resource<List<Activity>>
     suspend fun approveActivity(activityId: String): Resource<Unit>
     suspend fun rejectActivity(activityId: String): Resource<Unit>
-    
+
     suspend fun getActivitiesByDateRange(startDate: com.google.firebase.Timestamp, endDate: com.google.firebase.Timestamp): Resource<List<Activity>>
+
+    suspend fun getActivityGroups(activityId: String): Resource<List<ActivityGroup>>
 }

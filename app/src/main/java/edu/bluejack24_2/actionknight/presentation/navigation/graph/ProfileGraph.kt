@@ -6,7 +6,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import edu.bluejack24_2.actionknight.presentation.navigation.auth.Login
-import edu.bluejack24_2.actionknight.presentation.navigation.auth.Register
 import edu.bluejack24_2.actionknight.presentation.ui.admin.AdminScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.EditProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileScreen

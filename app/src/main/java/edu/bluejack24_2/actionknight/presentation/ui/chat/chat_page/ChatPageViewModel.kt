@@ -41,11 +41,14 @@ class ChatPageViewModel @Inject constructor(
     fun load(chatId: String) {
         viewModelScope.launch {
             val activityId = chatId.substringBeforeLast("-")
-            
-            when (val activityResult = activityService.getActivityById(activityId)) {
+
+            val (activityResult, _) = activityService.getActivityById(activityId)
+
+            when (activityResult) {
                 is Resource.Success -> _activity.value = activityResult.data
                 else -> _activity.value = null
             }
+
             when (val currentResult = userService.getCurrentUserInfo()) {
                 is Resource.Success -> _currentUser.value = currentResult.data
                 else -> _currentUser.value = null

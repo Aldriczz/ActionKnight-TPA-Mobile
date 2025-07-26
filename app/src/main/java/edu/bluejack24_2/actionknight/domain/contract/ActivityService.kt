@@ -4,6 +4,7 @@ import android.net.Uri
 import com.google.firebase.Timestamp
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
@@ -24,7 +25,7 @@ interface ActivityService {
     ) : Resource<Activity>
 
     suspend fun getActivities(): Resource<List<Activity>>
-    suspend fun getActivityById(activityId: String): Resource<Activity>
+    suspend fun getActivityById(activityId: String): Pair<Resource<Activity>, Resource<List<ActivityGroup>>>
 
     suspend fun joinActivity(activityId: String): Resource<ActivityMembers>
     suspend fun leaveActivity(activityid : String): Resource<String>

@@ -367,4 +367,20 @@ class ActivityRepositoryImpl @Inject constructor(
             .await()
         return !queryResult.isEmpty
     }
+
+    override suspend fun getActivityGroups(activityId: String): Resource<List<ActivityGroup>> {
+        return try {
+            val snapshot = firestore.collection("activityGroups")
+                .get()
+                .await()
+
+            val activityGroups = snapshot.documents.mapNotNull { doc ->
+                doc.toObject(ActivityGroup::class.java)?.copy(activtyId = doc.id)
+            }
+
+            Resource.Success(activityGroups)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to fetch pending activities")
+        }
+    }
 }

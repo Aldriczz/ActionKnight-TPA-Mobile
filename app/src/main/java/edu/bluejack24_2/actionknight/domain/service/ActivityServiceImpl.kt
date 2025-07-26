@@ -92,21 +92,27 @@ class ActivityServiceImpl @Inject constructor(
         }
     }
 
-    override suspend fun getActivityById(activityId: String): Resource<Activity> {
+
+    override suspend fun getActivityById(activityId: String): Pair<Resource<Activity>, Resource<List<ActivityGroup>>> {
         val activityResource = repository.getActivityById(activityId)
+        val activityGroupsResource = repository.getActivityGroups(activityId)
 
-        return when (activityResource) {
+        val processedActivityResource = when (activityResource) {
             is Resource.Success -> {
-                val activity = activityResource.data ?: null
+                val activity = activityResource.data
 
-                val userResource = userRepository.getUserById(activity!!.creatorId)
+                if (activity != null) {
+                    val userResource = userRepository.getUserById(activity.creatorId)
 
-                if (userResource is Resource.Success) {
-                    activity.creator = userResource.data
+                    if (userResource is Resource.Success) {
+                        activity.creator = userResource.data
+                    } else {
+                        activity.creator = null
+                    }
+                    Resource.Success(activity)
                 } else {
-                    activity.creator = null
+                    Resource.Error("Activity not found")
                 }
-                Resource.Success(activity)
             }
             is Resource.Error -> {
                 Resource.Error(activityResource.message ?: "Unknown error")
@@ -115,6 +121,8 @@ class ActivityServiceImpl @Inject constructor(
                 Resource.Loading()
             }
         }
+
+        return Pair(processedActivityResource, activityGroupsResource)
     }
 
     override suspend fun joinActivity(activityId : String): Resource<ActivityMembers> {
@@ -210,7 +218,7 @@ class ActivityServiceImpl @Inject constructor(
         return when (val result = repository.approveActivity(activityId)) {
             is Resource.Success -> {
                 val result = getActivityById(activityId)
-                val creatorUser = result.data?.creator
+                val creatorUser = result.first.data?.creator
                 creatorUser?.activitiesCreated += 1
 
                 userService.updateUser(creatorUser!!)

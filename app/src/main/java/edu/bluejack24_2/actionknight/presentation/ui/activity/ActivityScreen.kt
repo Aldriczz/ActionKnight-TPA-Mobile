@@ -57,6 +57,7 @@ fun ActivityScreen(
 ) {
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val activity by activityViewModel.activity.collectAsState()
+    val activityGroups by activityViewModel.activityGroups.collectAsState()
     val user by activityViewModel.user.collectAsState()
     val activityMembers by activityViewModel.activityMembers.collectAsState()
     val activityState = activityViewModel.activityState.collectAsState().value
@@ -151,11 +152,9 @@ fun ActivityScreen(
         activityViewModel.getActivityMembers(uid)
     }
 
-    // Handle report submission state
     LaunchedEffect(submitReportState.isSuccess) {
         if (submitReportState.isSuccess) {
             snackbarHostState.showSnackbar("Report submitted successfully!")
-            // Refresh data after successful submission
             activityViewModel.getActivity(uid)
             activityViewModel.getActivityMembers(uid)
             if (user != null) {
@@ -323,7 +322,8 @@ fun ActivityScreen(
                                         onSubmitReportClick = { groupNumber, pdfUri, reportUri ->
                                             activityViewModel.submitReportGroup(uid, groupNumber, pdfUri, reportUri)
                                         },
-                                        isSubmittingReport = submitReportState.isLoading
+                                        isSubmittingReport = submitReportState.isLoading,
+                                        activityGroups = activityGroups
                                     )
                                 }
                             }
