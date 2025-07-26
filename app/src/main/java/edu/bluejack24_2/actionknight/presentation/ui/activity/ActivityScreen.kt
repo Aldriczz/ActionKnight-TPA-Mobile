@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -76,6 +76,7 @@ fun ActivityScreen(
             activityMembers.any { member -> member.user!!.userId == currentUser.userId }
         } == true
     }
+    val context = LocalContext.current
 
     val tabTitles = remember(activity, isUserMember) {
         if (activity != null && isUserMember) {
@@ -323,7 +324,13 @@ fun ActivityScreen(
                                             activityViewModel.submitReportGroup(uid, groupNumber, pdfUri, reportUri)
                                         },
                                         isSubmittingReport = submitReportState.isLoading,
-                                        activityGroups = activityGroups
+                                        activityGroups = activityGroups,
+                                        onAcceptReportClick = { groupNumber ->
+                                            activityViewModel.acceptReport(uid, groupNumber)
+                                        },
+                                        onDownloadReportClick = { reportUrl ->
+                                            activityViewModel.viewReport(reportUrl, context)
+                                        }
                                     )
                                 }
                             }

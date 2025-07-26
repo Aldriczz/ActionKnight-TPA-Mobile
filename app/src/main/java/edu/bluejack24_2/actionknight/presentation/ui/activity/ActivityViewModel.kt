@@ -1,7 +1,12 @@
 package edu.bluejack24_2.actionknight.presentation.ui.activity
 
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
+import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +24,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import androidx.core.net.toUri
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.BufferedInputStream
+import java.io.File
+import java.io.FileOutputStream
+import java.net.URL
 
 @HiltViewModel
 class ActivityViewModel @Inject constructor(
@@ -229,6 +242,67 @@ class ActivityViewModel @Inject constructor(
                     _leaveActivityState.value = UIState(isLoading = true)
                 }
             }
+        }
+    }
+
+    fun acceptReport(activityId: String, groupNumber: Int){
+
+    }
+
+    @SuppressLint("UseKtx")
+    fun viewReport(reportUrl: String, context: Context) {
+        try {
+            val fileName = "actionknight_report.pdf"
+            val file = File(context.cacheDir, fileName)
+
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val url = URL(reportUrl)
+                    val connection = url.openConnection()
+                    connection.connect()
+
+                    val inputStream = BufferedInputStream(url.openStream())
+                    val outputStream = FileOutputStream(file)
+
+                    val data = ByteArray(1024)
+                    var count: Int
+
+                    while (inputStream.read(data).also { count = it } != -1) {
+                        outputStream.write(data, 0, count)
+                    }
+
+                    outputStream.flush()
+                    outputStream.close()
+                    inputStream.close()
+
+                    withContext(Dispatchers.Main) {
+                        openPdfFile(file, context)
+                    }
+                } catch (e: Exception) {
+                    Log.e("ActivityViewModel", "Download error: ${e.message}")
+                }
+            }
+        } catch (e: Exception) {
+            Log.e("ActivityViewModel", "Unexpected error: ${e.message}")
+        }
+    }
+
+    fun openPdfFile(file: File, context: Context) {
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.provider",
+            file
+        )
+
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/pdf")
+            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+
+        if (intent.resolveActivity(context.packageManager) != null) {
+            context.startActivity(intent)
+        } else {
+            Toast.makeText(context, "No PDF viewer found", Toast.LENGTH_SHORT).show()
         }
     }
 

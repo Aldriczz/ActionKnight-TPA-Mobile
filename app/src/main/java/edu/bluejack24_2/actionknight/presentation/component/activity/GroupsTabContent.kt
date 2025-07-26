@@ -73,8 +73,8 @@ fun GroupsTabContent(
     onJoinClick: (groupNumber: Int) -> Unit,
     onLeaveClick: (groupNumber: Int) -> Unit,
     onSubmitReportClick: (groupNumber: Int, pdfUri: Uri, imageUri: Uri) -> Unit,
-    onDownloadReportClick: (reportUrl: String) -> Unit = {},
-    onAcceptReportClick: (groupNumber: Int) -> Unit = {},
+    onDownloadReportClick: (reportUrl: String) -> Unit,
+    onAcceptReportClick: (groupNumber: Int) -> Unit,
     onNavigateToChat: (chatId: String) -> Unit = {}
 ) {
     val totalGroups = if (activity.maxGroup > 0) {
