@@ -156,7 +156,7 @@ fun ActivityCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "By creator",
+                    text = "By ${activity.creator!!.username}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.9f),
                     fontSize = 14.sp

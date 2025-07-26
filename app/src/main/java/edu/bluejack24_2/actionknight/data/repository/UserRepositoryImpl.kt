@@ -48,10 +48,10 @@ class UserRepositoryImpl @Inject constructor(
                 .await()
 
             if (document.exists()) {
-                val user = document.toObject(User::class.java)
-                user?.let {
-                    Resource.Success(it)
-                } ?: Resource.Error("Failed to parse user data")
+                        val user = document.toObject(User::class.java)
+                        user?.let {
+                            Resource.Success(it)
+                        } ?: Resource.Error("Failed to parse user data")
             } else {
                 Resource.Error("User not found")
             }
