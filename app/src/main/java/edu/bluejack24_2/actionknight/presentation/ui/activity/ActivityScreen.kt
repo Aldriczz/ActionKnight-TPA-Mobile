@@ -66,7 +66,7 @@ fun ActivityScreen(
     val joinGroupState = activityViewModel.joinGroupState.collectAsState().value
     val leaveGroupState = activityViewModel.leaveGroupState.collectAsState().value
     val leaveActivityState = activityViewModel.leaveActivityState.collectAsState().value
-    val getActivityMembersState = activityViewModel.getActivityMembersState.collectAsState().value
+    val acceptReportState = activityViewModel.acceptReportState.collectAsState().value
     val submitReportState = activityViewModel.submitReportState.collectAsState().value
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -148,6 +148,13 @@ fun ActivityScreen(
 
     LaunchedEffect(leaveActivityState.isSuccess) {
         if (leaveActivityState.isSuccess && user != null) {
+            activityViewModel.getUserGroup(uid, user!!.userId)
+        }
+        activityViewModel.getActivityMembers(uid)
+    }
+
+    LaunchedEffect(acceptReportState.isSuccess) {
+        if (acceptReportState.isSuccess && user != null) {
             activityViewModel.getUserGroup(uid, user!!.userId)
         }
         activityViewModel.getActivityMembers(uid)

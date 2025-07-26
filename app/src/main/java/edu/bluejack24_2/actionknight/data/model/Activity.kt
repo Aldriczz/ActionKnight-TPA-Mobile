@@ -14,7 +14,6 @@ data class Activity(
     var goals: String = "",
     var qualifications: String = "",
     var pointRewards: Int = 0,
-    var score: Int = 0,
     var status: String = "",
     var creatorId : String = "",
     var joined : Boolean = false,

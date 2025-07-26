@@ -56,7 +56,6 @@ class ActivityServiceImpl @Inject constructor(
             goals = goals,
             qualifications = qualifications,
             pointRewards = pointRewards,
-            score = pointRewards,
             status = "pending",
             maxMember = maxMember,
             maxGroup = maxGroup
@@ -268,5 +267,9 @@ class ActivityServiceImpl @Inject constructor(
                 Resource.Loading()
             }
         }
+    }
+
+    override suspend fun acceptReport(activityId: String, groupNumber: Int): Resource<String> {
+        return repository.approveReport(activityId, groupNumber)
     }
 }

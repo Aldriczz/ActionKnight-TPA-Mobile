@@ -69,6 +69,9 @@ class ActivityViewModel @Inject constructor(
     private val _submitReportState = MutableStateFlow(UIState())
     val submitReportState: StateFlow<UIState> = _submitReportState.asStateFlow()
 
+    private val _acceptReportState = MutableStateFlow(UIState())
+    val acceptReportState: StateFlow<UIState> = _acceptReportState.asStateFlow()
+
     private val _user = MutableStateFlow<User?>(null)
     val user: StateFlow<User?> = _user.asStateFlow()
 
@@ -246,7 +249,21 @@ class ActivityViewModel @Inject constructor(
     }
 
     fun acceptReport(activityId: String, groupNumber: Int){
+        viewModelScope.launch {
+            _acceptReportState.value = UIState(isLoading = true)
 
+            when (val groupResult = activityService.acceptReport(activityId, groupNumber)) {
+                is Resource.Success -> {
+                    _acceptReportState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _acceptReportState.value = UIState(errorMessage = groupResult.message)
+                }
+                is Resource.Loading -> {
+                    _acceptReportState.value = UIState(isLoading = true)
+                }
+            }
+        }
     }
 
     @SuppressLint("UseKtx")

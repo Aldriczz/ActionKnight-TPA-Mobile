@@ -37,6 +37,7 @@ interface ActivityService {
     suspend fun ensureUserInDefaultGroup(activityId: String, userId: String): Resource<String>
 
     suspend fun uploadActivityReport(activityId: String, pdfUri:Uri, photoUri: Uri, groupNumber: Int): Resource<String>
+    suspend fun acceptReport(activityId: String, groupNumber: Int): Resource<String>
 
     suspend fun getPendingActivities(): Resource<List<Activity>>
     suspend fun approveActivity(activityId: String): Resource<Unit>

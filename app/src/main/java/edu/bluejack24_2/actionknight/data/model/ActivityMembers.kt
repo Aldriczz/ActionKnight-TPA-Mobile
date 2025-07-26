@@ -5,4 +5,5 @@ data class ActivityMembers(
     val activityId: String = "",
     var userId: String = "",
     val groupNumber: Int = 0,
+    val accepted: Boolean = false,
 )

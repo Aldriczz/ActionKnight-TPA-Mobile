@@ -383,4 +383,56 @@ class ActivityRepositoryImpl @Inject constructor(
             Resource.Error(e.message ?: "Failed to fetch pending activities")
         }
     }
+
+    override suspend fun approveReport(activityId: String, groupNumber: Int): Resource<String> {
+        Log.d("debug","approving report")
+        return try {
+            val activityGroupsSnapshot = firestore.collection("activityGroups")
+                .whereEqualTo("activtyId", activityId)
+                .whereEqualTo("groupNumber", groupNumber)
+                .get().await()
+
+            if (activityGroupsSnapshot.isEmpty) {
+                Log.d("debug","no report")
+                return Resource.Error("No report found")
+            }
+
+            val document = activityGroupsSnapshot.documents.first()
+            document.reference.update("accepted", true).await()
+            Log.d("debug","accepted report")
+
+            val userIds = activityGroupsSnapshot.documents.mapNotNull { it.getString("userId") }
+
+            val activitySnapshot = firestore.collection("activities")
+                .document(activityId)
+                .get().await()
+
+            val pointRewards = activitySnapshot.getLong("pointRewards")?.toInt() ?: 0
+            Log.d("debug", "point reward : $pointRewards")
+
+            userIds.forEach { userId ->
+                TODO("Move this to userService and award points")
+                val userRef = firestore.collection("users").document(userId)
+                val userSnapshot = userRef.get().await()
+
+                val currentScore = userSnapshot.getLong("score") ?: 0
+                val currentPoints = userSnapshot.getLong("points") ?: 0
+
+                val newScore = currentScore + pointRewards
+                val newPoints = currentPoints + pointRewards
+
+                userRef.update(
+                    mapOf(
+                        "score" to newScore,
+                        "points" to newPoints
+                    )
+                ).await()
+            }
+            Log.d("debug","awarded")
+
+            Resource.Success("Accepted report and awarded $pointRewards points to ${userIds.size} users")
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error approving report and awarding points")
+        }
+    }
 }
