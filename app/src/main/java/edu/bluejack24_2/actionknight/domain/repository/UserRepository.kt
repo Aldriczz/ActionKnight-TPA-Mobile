@@ -8,4 +8,5 @@ interface UserRepository {
     suspend fun updateUser(user : User): Resource<Unit>
     suspend fun getUserById(userId: String): Resource<User>
     suspend fun getAllUsersSortedByScore(): Resource<List<User>>
+    suspend fun checkUsernameExists(username: String): Resource<Boolean>
 }

@@ -78,4 +78,18 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun checkUsernameExists(username: String): Resource<Boolean> {
+        return try {
+            val querySnapshot = firestore.collection("users")
+                .whereEqualTo("username", username)
+                .get()
+                .await()
+
+            Resource.Success(!querySnapshot.isEmpty)
+        } catch (e: Exception) {
+            Log.w("Firestore", "Error checking username existence", e)
+            Resource.Error(e.message ?: "Error checking username availability")
+        }
+    }
+
 }

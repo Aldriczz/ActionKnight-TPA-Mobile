@@ -1,9 +1,11 @@
 package edu.bluejack24_2.actionknight.domain.service
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
+import com.google.firebase.auth.GoogleAuthProvider
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
@@ -30,15 +32,76 @@ class UserServiceImpl @Inject constructor(
         }
     }
 
+    override suspend fun signInWithGoogle(idToken: String): Resource<FirebaseUser> {
+        return try {
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val result = auth.signInWithCredential(credential).await()
+            result.user?.let { user ->
+                when (val existingUser = repository.getUserById(user.uid)) {
+                    is Resource.Success -> {
+                        Resource.Success(user)
+                    }
+                    is Resource.Error -> {
+                        val newUser = User(
+                            userId = user.uid,
+                            username = user.displayName ?: "Google User",
+                            email = user.email ?: "",
+                            profilePicture = user.photoUrl?.toString() ?: getDefaultAvatarUrl(),
+                            role = "user"
+                        )
+                        createUser(newUser)
+                        Resource.Success(user)
+                    }
+                    else -> {
+                        Resource.Error("Error checking user profile")
+                    }
+                }
+            } ?: run {
+                Resource.Error("Google authentication failed")
+            }
+        } catch (e: Exception) {
+            Log.e("GoogleAuth", "Google authentication error", e)
+            Resource.Error(e.message ?: "Google authentication error")
+        }
+    }
+
+    override suspend fun registerWithGoogle(idToken: String): Resource<FirebaseUser> {
+        return try {
+            val credential = GoogleAuthProvider.getCredential(idToken, null)
+            val result = auth.signInWithCredential(credential).await()
+            result.user?.let { user ->
+                when (val existingUser = repository.getUserById(user.uid)) {
+                    is Resource.Success -> {
+                        Resource.Error("An account with this Google account already exists. Please sign in instead.")
+                    }
+                    is Resource.Error -> {
+                        val newUser = User(
+                            userId = user.uid,
+                            username = user.displayName ?: "Google User",
+                            email = user.email ?: "",
+                            profilePicture = user.photoUrl?.toString() ?: getDefaultAvatarUrl(),
+                            role = "user"
+                        )
+                        createUser(newUser)
+                        Resource.Success(user)
+                    }
+                    else -> Resource.Error("Error during registration")
+                }
+            } ?: Resource.Error("Google registration failed")
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Google registration error")
+        }
+    }
+
     override suspend fun createUserWithEmailAndPassword(email: String, password: String, profilePictureUri: Uri?, username:String): Resource<FirebaseUser> {
         return try {
             val result = auth.createUserWithEmailAndPassword(email, password).await()
             result.user?.let { user ->
                 val userId = user.uid
                 val profilePictureUrl = if (profilePictureUri != null) {
-                    cloudinaryService.uploadImageToCloudinary(profilePictureUri) ?: ""
+                    cloudinaryService.uploadImageToCloudinary(profilePictureUri) ?: getDefaultAvatarUrl()
                 } else {
-                    ""
+                    getDefaultAvatarUrl()
                 }
 
                 val newUser = User(
@@ -55,6 +118,10 @@ class UserServiceImpl @Inject constructor(
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Unknown registration error")
         }
+    }
+
+    private fun getDefaultAvatarUrl(): String {
+        return "https://ui-avatars.com/api/?name=User&background=00BCD4&color=ffffff&size=128"
     }
 
     override fun getCurrentUser(): FirebaseUser? {
@@ -86,5 +153,9 @@ class UserServiceImpl @Inject constructor(
 
     override suspend fun getAllUsersSortedByScore(): Resource<List<User>> {
         return repository.getAllUsersSortedByScore()
+    }
+
+    override suspend fun checkUsernameExists(username: String): Resource<Boolean> {
+        return repository.checkUsernameExists(username)
     }
 }

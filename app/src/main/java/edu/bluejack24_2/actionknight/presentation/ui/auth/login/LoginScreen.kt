@@ -3,16 +3,21 @@ package edu.bluejack24_2.actionknight.presentation.ui.auth.login
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import edu.bluejack24_2.actionknight.presentation.ui.components.GoogleSignInLauncher
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
@@ -23,9 +28,12 @@ fun LoginScreen(
 ) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var showErrorDialog by remember { mutableStateOf(false) }
+
     val loginViewModel: LoginViewModel = hiltViewModel()
     val state = loginViewModel.loginState.collectAsState().value
     val colorScheme = MaterialTheme.colorScheme
+    val context = LocalContext.current
 
     LaunchedEffect(key1 = true) {
         if (loginViewModel.isUserLoggedIn()) {
@@ -38,6 +46,58 @@ fun LoginScreen(
             loginViewModel.clearState()
             onNavigateToMain()
         }
+        if (state.errorMessage != null) {
+            showErrorDialog = true
+        }
+    }
+
+    if (showErrorDialog && state.errorMessage != null) {
+        AlertDialog(
+            onDismissRequest = { 
+                showErrorDialog = false
+                loginViewModel.clearState()
+            },
+            icon = {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Error",
+                    tint = colorScheme.error,
+                    modifier = Modifier.size(32.dp)
+                )
+            },
+            title = {
+                Text(
+                    text = "Login Error",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = colorScheme.error
+                )
+            },
+            text = {
+                Text(
+                    text = state.errorMessage,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = colorScheme.onSurface
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = { 
+                        showErrorDialog = false
+                        loginViewModel.clearState()
+                    }
+                ) {
+                    Text(
+                        text = "OK",
+                        color = colorScheme.primary,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            containerColor = colorScheme.surface,
+            shape = RoundedCornerShape(16.dp)
+        )
     }
 
     Box(
@@ -63,19 +123,24 @@ fun LoginScreen(
                 value = email,
                 onValueChange = { email = it },
                 label = { Text("Email") },
+                placeholder = { Text("Enter your email") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 singleLine = true,
                 enabled = !state.isLoading,
+                isError = state.errorMessage?.contains("Email") == true || state.errorMessage?.contains("email") == true,
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = colorScheme.primary,
                     unfocusedIndicatorColor = colorScheme.outline,
+                    errorIndicatorColor = colorScheme.error,
                     focusedContainerColor = colorScheme.surfaceVariant,
                     unfocusedContainerColor = colorScheme.surfaceVariant,
+                    errorContainerColor = colorScheme.errorContainer,
                     cursorColor = colorScheme.primary,
                     focusedLabelColor = colorScheme.primary,
-                    unfocusedLabelColor = colorScheme.onSurfaceVariant
+                    unfocusedLabelColor = colorScheme.onSurfaceVariant,
+                    errorLabelColor = colorScheme.error
                 )
             )
 
@@ -85,20 +150,25 @@ fun LoginScreen(
                 value = password,
                 onValueChange = { password = it },
                 label = { Text("Password") },
+                placeholder = { Text("Enter your password") },
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 singleLine = true,
                 enabled = !state.isLoading,
+                isError = state.errorMessage?.contains("Password") == true || state.errorMessage?.contains("password") == true,
                 visualTransformation = PasswordVisualTransformation(),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = colorScheme.primary,
                     unfocusedIndicatorColor = colorScheme.outline,
+                    errorIndicatorColor = colorScheme.error,
                     focusedContainerColor = colorScheme.surfaceVariant,
                     unfocusedContainerColor = colorScheme.surfaceVariant,
+                    errorContainerColor = colorScheme.errorContainer,
                     cursorColor = colorScheme.primary,
                     focusedLabelColor = colorScheme.primary,
-                    unfocusedLabelColor = colorScheme.onSurfaceVariant
+                    unfocusedLabelColor = colorScheme.onSurfaceVariant,
+                    errorLabelColor = colorScheme.error
                 )
             )
 
@@ -106,20 +176,75 @@ fun LoginScreen(
 
             Button(
                 onClick = { loginViewModel.login(email, password) },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
                 enabled = !state.isLoading && email.isNotBlank() && password.isNotBlank(),
-                shape = RoundedCornerShape(16.dp)
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colorScheme.primary,
+                    disabledContainerColor = colorScheme.primary.copy(alpha = 0.6f)
+                )
             ) {
                 if (state.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = colorScheme.onPrimary,
-                        strokeWidth = 2.dp
-                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                        Text(
+                            text = "Logging in...",
+                            color = colorScheme.onPrimary,
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                    }
                 } else {
-                    Text("Login")
+                    Text(
+                        text = "Login",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
+
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = colorScheme.outline.copy(alpha = 0.5f)
+                )
+                Text(
+                    text = "OR",
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.onSurfaceVariant
+                )
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = colorScheme.outline.copy(alpha = 0.5f)
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            GoogleSignInLauncher(
+                buttonText = "Continue with Google",
+                isLoading = state.isLoading,
+                onSuccess = { idToken ->
+                    loginViewModel.loginWithGoogle(idToken)
+                },
+                onError = { errorMessage ->
+                    loginViewModel.showError(errorMessage)
+                }
+            )
 
             Spacer(Modifier.height(12.dp))
 
@@ -128,18 +253,51 @@ fun LoginScreen(
                     loginViewModel.clearState()
                     onNavigateToRegister()
                 },
-                enabled = !state.isLoading
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Don't have an account? Register")
+                Text(
+                    text = "Don't have an account? Register",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colorScheme.primary
+                )
             }
 
-            state.errorMessage?.let { error ->
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = error,
-                    color = colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall
-                )
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = colorScheme.primaryContainer.copy(alpha = 0.3f)
+                ),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = "Password Requirements:",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = colorScheme.primary
+                    )
+                    Text(
+                        text = "• Email must contain @ and .com",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "• Password must be longer than 8 characters",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "• Password must contain both letters and numbers",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
     }

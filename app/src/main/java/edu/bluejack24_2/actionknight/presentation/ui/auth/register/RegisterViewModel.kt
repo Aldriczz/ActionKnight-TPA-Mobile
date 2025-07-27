@@ -25,9 +25,23 @@ class RegisterViewModel @Inject constructor(
 
     fun register(email: String, password: String, username: String, profilePictureUri: Uri?) {
         viewModelScope.launch {
+            val validationError = validateRegisterInput(email, password, username)
+            if (validationError != null) {
+                _registerState.value = UIState(errorMessage = validationError)
+                return@launch
+            }
+
+            val usernameError = checkUsernameUniqueness(username)
+            if (usernameError != null) {
+                _registerState.value = UIState(errorMessage = usernameError)
+                return@launch
+            }
+
             _registerState.value = UIState(isLoading = true)
 
-            when (val authResult = userService.createUserWithEmailAndPassword(email, password, profilePictureUri, username)) {
+            val finalProfilePictureUri = profilePictureUri ?: getDefaultAvatarUri()
+
+            when (val authResult = userService.createUserWithEmailAndPassword(email, password, finalProfilePictureUri, username)) {
                 is Resource.Success -> {
                     _registerState.value = UIState(isSuccess = true)
                 }
@@ -41,8 +55,95 @@ class RegisterViewModel @Inject constructor(
         }
     }
 
+    fun registerWithGoogle(idToken: String) {
+        viewModelScope.launch {
+            _registerState.value = UIState(isLoading = true)
+
+            when (val result = userService.registerWithGoogle(idToken)) {
+                is Resource.Success -> {
+                    _registerState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _registerState.value = UIState(errorMessage = result.message)
+                }
+                is Resource.Loading -> {
+                    _registerState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    private fun validateRegisterInput(email: String, password: String, username: String): String? {
+        if (username.isEmpty()) {
+            return "Username cannot be empty"
+        }
+        
+        if (username.length < 3) {
+            return "Username must be at least 3 characters long"
+        }
+        
+        if (email.isEmpty()) {
+            return "Email cannot be empty"
+        }
+        
+        if (!email.contains("@")) {
+            return "Email must contain @ symbol"
+        }
+        
+        if (!email.contains(".com")) {
+            return "Email must contain .com domain"
+        }
+        
+        if (password.isEmpty()) {
+            return "Password cannot be empty"
+        }
+        
+        if (password.length <= 8) {
+            return "Password must be longer than 8 characters"
+        }
+        
+        val hasLetter = password.any { it.isLetter() }
+        val hasDigit = password.any { it.isDigit() }
+        
+        if (!hasLetter || !hasDigit) {
+            return "Password must contain both letters and numbers"
+        }
+        
+        return null
+    }
+
+    private suspend fun checkUsernameUniqueness(username: String): String? {
+        return try {
+            when (val result = userService.checkUsernameExists(username)) {
+                is Resource.Success -> {
+                    if (result.data == true) {
+                        "Username '$username' is already taken. Please choose a different username."
+                    } else {
+                        null
+                    }
+                }
+                is Resource.Error -> {
+                    "Unable to verify username availability. Please try again."
+                }
+                else -> {
+                    "Checking username availability..."
+                }
+            }
+        } catch (e: Exception) {
+            "Unable to verify username availability. Please try again."
+        }
+    }
+
+    private fun getDefaultAvatarUri(): Uri? {
+        return null
+    }
+
     fun clearState() {
         _registerState.value = UIState()
+    }
+
+    fun showError(message: String) {
+        _registerState.value = UIState(errorMessage = message)
     }
 
     fun isUserLoggedIn(): Boolean {
