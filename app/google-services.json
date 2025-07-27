@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "465134901327",
+    "firebase_url": "https://actionknight-364ff-default-rtdb.asia-southeast1.firebasedatabase.app",
     "project_id": "actionknight-364ff",
     "storage_bucket": "actionknight-364ff.firebasestorage.app"
   },
@@ -12,7 +13,20 @@
           "package_name": "edu.bluejack24_2.actionknight"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "465134901327-csthc1dthqenmnh8kd15tdqhvs4acrpc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "edu.bluejack24_2.actionknight",
+            "certificate_hash": "57f38c9abc0a2b578f7d85468182fa010f336945"
+          }
+        },
+        {
+          "client_id": "465134901327-ntnqrqb1o5lk3tmo90k3htpaigeasgk1.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyCW0i6vsUflhFUFDRPF-VB2ka_filVPZ3k"
@@ -20,7 +34,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "465134901327-ntnqrqb1o5lk3tmo90k3htpaigeasgk1.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

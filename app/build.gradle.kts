@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "edu.bluejack24_2.actionknight"
-        minSdk = 35
+        minSdk = 34
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
@@ -70,6 +70,9 @@ dependencies {
     implementation("com.google.firebase:firebase-auth-ktx:22.3.0")
     implementation("com.google.firebase:firebase-firestore-ktx:24.10.3")
     implementation ("com.google.firebase:firebase-database:20.3.0")
+
+    //oauth
+    implementation("com.google.android.gms:play-services-auth:20.7.0")
 
     implementation ("com.cloudinary:cloudinary-android:3.0.2")
 
