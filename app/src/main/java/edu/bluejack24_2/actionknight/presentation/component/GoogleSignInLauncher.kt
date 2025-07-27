@@ -29,7 +29,7 @@ fun GoogleSignInLauncher(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    
+
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -54,8 +54,10 @@ fun GoogleSignInLauncher(
 
     OutlinedButton(
         onClick = {
-            val signInIntent = googleSignInClient.signInIntent
-            googleSignInLauncher.launch(signInIntent)
+            googleSignInClient.signOut().addOnCompleteListener {
+                val signInIntent = googleSignInClient.signInIntent
+                googleSignInLauncher.launch(signInIntent)
+            }
         },
         modifier = modifier
             .fillMaxWidth()
@@ -97,7 +99,7 @@ private fun handleGoogleSignInResult(
     onError: (String) -> Unit
 ) {
     val screenName = context.javaClass.simpleName.substringBefore("Activity")
-    
+
     if (result.resultCode == Activity.RESULT_OK) {
         val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
         try {
