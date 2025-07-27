@@ -17,7 +17,9 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import edu.bluejack24_2.actionknight.presentation.component.ActivityListCard
 import edu.bluejack24_2.actionknight.presentation.component.HomeHeaderSection
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
+import edu.bluejack24_2.actionknight.presentation.ui.components.NotificationPermissionCard
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 
 @Composable
@@ -29,6 +31,7 @@ fun HomeScreen(
 ) {
     val homeViewModel: HomeViewModel = hiltViewModel()
     val user by homeViewModel.user.collectAsState()
+    val context = LocalContext.current
 
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val upcomingActivities by homeViewModel.upcomingActivities.collectAsState()
@@ -63,6 +66,13 @@ fun HomeScreen(
                     onProfileClick,
                     onNotificationClick,
                     onChatClick
+                )
+            }
+            
+            item {
+                NotificationPermissionCard(
+                    onPermissionGranted = {},
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
             item {

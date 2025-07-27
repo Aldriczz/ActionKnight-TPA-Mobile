@@ -13,18 +13,17 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
-import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
+import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import androidx.core.net.toUri
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -188,11 +187,9 @@ class ActivityViewModel @Inject constructor(
             when (val reportResult = activityService.uploadActivityReport(activityId, pdfUri, photoUri, groupNumber)) {
                 is Resource.Success -> {
                     _submitReportState.value = UIState(isSuccess = true)
-                    Log.d("ActivityViewModel", "Report submitted successfully: ${reportResult.data}")
                 }
                 is Resource.Error -> {
                     _submitReportState.value = UIState(errorMessage = reportResult.message)
-                    Log.e("ActivityViewModel", "Failed to submit report: ${reportResult.message}")
                 }
                 is Resource.Loading -> {
                     _submitReportState.value = UIState(isLoading = true)
@@ -201,7 +198,7 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
-    fun joinActivity(activityId : String){
+    fun joinActivity(activityId : String, context: Context){
         viewModelScope.launch {
             _joinActivityState.value = UIState(isLoading = true)
 
@@ -209,11 +206,11 @@ class ActivityViewModel @Inject constructor(
                 is Resource.Success -> {
                     _joinActivityState.value = UIState(isSuccess = true)
                     _activity.value?.let { oldActivity ->
-                        _activity.value = oldActivity.copy(joined = true)
+                        val updatedActivity = oldActivity.copy(joined = true)
+                        _activity.value = updatedActivity
+
+                        ActivityNotificationScheduler.scheduleActivityReminder(context, updatedActivity)
                     }
-                    val user = userService.getCurrentUserInfo().data
-//                    _activityMembers.value = _activityMembers.value + user!!
-                    //Update LaunchEffect to refetch data if joinActivityState success
                 }
                 is Resource.Error -> {
                     _joinActivityState.value = UIState(errorMessage = activityResult.message)
@@ -225,7 +222,7 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
-    fun leaveActivity(activityId : String){
+    fun leaveActivity(activityId : String, context: Context){
         viewModelScope.launch {
             _leaveActivityState.value = UIState(isLoading = true)
 
@@ -234,6 +231,8 @@ class ActivityViewModel @Inject constructor(
                     _leaveActivityState.value = UIState(isSuccess = true)
                     _activity.value?.let { oldActivity ->
                         _activity.value = oldActivity.copy(joined = false)
+                        
+                        ActivityNotificationScheduler.cancelActivityReminder(context, activityId)
                     }
                     val user = userService.getCurrentUser()
                     _activityMembers.value = _activityMembers.value.filter { it.userId != user!!.uid }

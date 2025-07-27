@@ -339,7 +339,8 @@ fun CreateActivityScreen(
                         startDateTime = Timestamp(selectedStartDateTime!!.time),
                         endDateTime = Timestamp(selectedEndDateTime!!.time),
                         maxMember = maxMember,
-                        maxGroup = maxGroup
+                        maxGroup = maxGroup,
+                        context = context
                     )
                 },
                 modifier = Modifier.fillMaxWidth(),

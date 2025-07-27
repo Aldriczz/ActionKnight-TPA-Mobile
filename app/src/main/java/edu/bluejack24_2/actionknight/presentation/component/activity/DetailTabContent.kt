@@ -18,6 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -64,12 +65,14 @@ fun DetailTabContent(
             val isJoined = activity.joined
 
             if(isBeforeStartDate){
+                val context = LocalContext.current
+                
                 Button(
                     onClick = {
                         if (!isJoined) {
-                            activityViewModel.joinActivity(activity.activtyId)
+                            activityViewModel.joinActivity(activity.activtyId, context)
                         } else {
-                            activityViewModel.leaveActivity(activity.activtyId)
+                            activityViewModel.leaveActivity(activity.activtyId, context)
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
