@@ -126,13 +126,12 @@ fun GroupsTabContent(
                     isMember = isUserMemberOfThisGroup,
                     canJoin = canJoinThisGroup,
                     maxGroup = activity.maxGroup,
+                    onJoinClick = { onJoinClick(number) },
+                    onLeaveClick = { onLeaveClick(number) },
                     isAfterStartDate = isAfterStartDate,
                     isAfterEndDate = isAfterEndDate,
                     hasReport = hasReport,
-                    reportUrl = activityGroup?.reportUrl ?: "",
                     isSubmittingReport = isSubmittingReport,
-                    onJoinClick = { onJoinClick(number) },
-                    onLeaveClick = { onLeaveClick(number) },
                     onSubmitReportClick = onSubmitReportClick,
                     onDownloadReportClick = {
                         onDownloadReportClick(
@@ -163,7 +162,6 @@ fun GroupsTabContent(
                 isAfterStartDate = isAfterStartDate,
                 isAfterEndDate = isAfterEndDate,
                 hasReport = hasReport,
-                reportUrl = activityGroup?.reportUrl ?: "",
                 isSubmittingReport = isSubmittingReport,
                 onJoinClick = { onJoinClick(groupNumber) },
                 onLeaveClick = { onLeaveClick(groupNumber) },
@@ -187,13 +185,12 @@ private fun GroupCard(
     groupNumber: Int,
     maxGroup: Int,
     isMember: Boolean,
+    isAfterStartDate: Boolean,
     canJoin: Boolean,
     members: List<ActivityMemberDTO>,
     isCreator: Boolean,
-    isAfterStartDate: Boolean,
     isAfterEndDate: Boolean,
     hasReport: Boolean,
-    reportUrl: String,
     isSubmittingReport: Boolean,
     onJoinClick: () -> Unit,
     onLeaveClick: () -> Unit,
@@ -428,7 +425,7 @@ private fun GroupCard(
 }
 
 @Composable
-private fun UploadReportModal(
+public fun UploadReportModal(
     onDismiss: () -> Unit,
     onSubmit: (pdfUri: Uri, imageUri: Uri) -> Unit,
     isSubmitting: Boolean = false

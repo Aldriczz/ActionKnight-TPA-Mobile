@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.component.activity
 
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,12 +20,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,15 +42,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
+import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.User
+import java.util.Date
 
 @Composable
 fun MembersTabContent(
-    activityId: String,
+    activity: Activity,
+    currentUser: User,
     activityMembers: List<ActivityMemberDTO>,
     creatorId: String,
+    activityGroup: ActivityGroup?,
     shouldShowAction: Boolean,
+    onSubmitReportClick: (groupNumber: Int, pdfUri: Uri, imageUri: Uri) -> Unit,
+    onDownloadReportClick: (reportUrl: String) -> Unit,
+    onAcceptReportClick: (groupNumber: Int) -> Unit,
+    isSubmittingReport: Boolean,
 ) {
+
+    val isCreator = activity.creatorId == currentUser.userId
+    val isAfterStartDate = Date().after(activity.startDatetime.toDate())
+    var showUploadModal by remember { mutableStateOf(false) }
+    val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -55,6 +78,102 @@ fun MembersTabContent(
 
         item {
             MembersHeader(memberCount = activityMembers.size)
+        }
+
+        if (shouldShowAction && activity.joined) {
+            if(isCreator){
+                item {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                onDownloadReportClick(
+                                    activityGroup?.reportUrl ?: ""
+                                )
+                            },
+                            enabled = hasReport,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer.copy(
+                                    alpha = 0.3f
+                                ),
+                                disabledContentColor = MaterialTheme.colorScheme.onSecondaryContainer.copy(
+                                    alpha = 0.3f
+                                )
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Download",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 12.sp
+                            )
+                        }
+
+                        Button(
+                            onClick = { onAcceptReportClick(0) },
+                            enabled = hasReport,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                disabledContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
+                                    alpha = 0.3f
+                                ),
+                                disabledContentColor = MaterialTheme.colorScheme.onTertiaryContainer.copy(
+                                    alpha = 0.3f
+                                )
+                            ),
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = "Accept",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            } else if(isAfterStartDate) {
+                item {
+                    Button(
+                        onClick = { showUploadModal = true },
+                        enabled = !isSubmittingReport,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (isSubmittingReport) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Submitting...",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp
+                            )
+                        } else {
+                            Text(
+                                text = "Submit Report",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         if (activityMembers.isEmpty()) {
@@ -75,10 +194,23 @@ fun MembersTabContent(
             Spacer(Modifier.height(16.dp))
         }
     }
+
+    if (showUploadModal) {
+        UploadReportModal(
+            onDismiss = { showUploadModal = false },
+            onSubmit = { pdfUri, imageUri ->
+                onSubmitReportClick(0, pdfUri, imageUri)
+                showUploadModal = false
+            },
+            isSubmitting = isSubmittingReport
+        )
+    }
 }
 
 @Composable
-private fun MembersHeader(memberCount: Int) {
+private fun MembersHeader(
+    memberCount: Int
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),

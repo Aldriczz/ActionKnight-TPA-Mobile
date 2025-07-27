@@ -307,10 +307,22 @@ fun ActivityScreen(
                                 activityViewModel = activityViewModel,
                             )
                             1 -> MembersTabContent(
-                                activityId = uid,
+                                activity = activity!!,
+                                currentUser = user!!,
                                 activityMembers = activityMembers,
                                 creatorId = activity!!.creatorId,
-                                shouldShowAction = tabTitles.size <= 2
+                                shouldShowAction = tabTitles.size <= 2,
+                                onAcceptReportClick = { groupNumber ->
+                                    activityViewModel.acceptReport(uid, groupNumber)
+                                },
+                                onDownloadReportClick = { reportUrl ->
+                                    activityViewModel.viewReport(reportUrl, context)
+                                },
+                                isSubmittingReport = submitReportState.isLoading,
+                                onSubmitReportClick = { groupNumber, pdfUri, reportUri ->
+                                    activityViewModel.submitReportGroup(uid, groupNumber, pdfUri, reportUri)
+                                },
+                                activityGroup = activityGroups.find { it.groupNumber == 0 },
                             )
                             2 -> {
                                 if (tabTitles.size > 2) {
