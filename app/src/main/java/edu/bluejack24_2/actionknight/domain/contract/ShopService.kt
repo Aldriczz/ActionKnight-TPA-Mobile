@@ -1,5 +1,12 @@
 package edu.bluejack24_2.actionknight.domain.contract
 
+import android.net.Uri
+import edu.bluejack24_2.actionknight.data.model.AvatarItem
+import edu.bluejack24_2.actionknight.data.model.BannerItem
+import edu.bluejack24_2.actionknight.data.model.Resource
+
 interface ShopService
 {
+    suspend fun createAvatarBorder(pictureUri : Uri, price : Int, name: String): Resource<Unit>
+    suspend fun createBanner(pictureUri : Uri, price: Int, name: String): Resource<Unit>
 }

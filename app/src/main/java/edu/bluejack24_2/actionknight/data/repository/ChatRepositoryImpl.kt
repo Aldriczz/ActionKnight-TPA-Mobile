@@ -18,7 +18,6 @@ import javax.inject.Inject
 
 class ChatRepositoryImpl @Inject constructor(
     private val database: FirebaseDatabase,
-    private val auth: FirebaseAuth,
     private val firestore: FirebaseFirestore
 ) : ChatRepository {
     override suspend fun getChatList(userId: String): Resource<List<ChatSummary>> {

@@ -1,8 +1,49 @@
 package edu.bluejack24_2.actionknight.domain.service
 
+import android.net.Uri
+import edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.AvatarItem
+import edu.bluejack24_2.actionknight.data.model.BannerItem
+import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
 import edu.bluejack24_2.actionknight.domain.contract.ShopService
+import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
+import edu.bluejack24_2.actionknight.domain.repository.ShopRepository
+import java.util.UUID
 import javax.inject.Inject
 
-class ShopServiceImpl @Inject constructor(): ShopService {
+class ShopServiceImpl @Inject constructor(
+    private val cloudinaryService: CloudinaryService,
+    private val repository: ShopRepository,
+): ShopService {
+    override suspend fun createAvatarBorder(
+        pictureUri: Uri,
+        price: Int,
+        name: String
+    ): Resource<Unit> {
+        val pictureUrl = cloudinaryService.uploadImageToCloudinary(pictureUri) ?: ""
+        val newAvatar = AvatarItem(
+            avatarId = UUID.randomUUID().toString(),
+            name = name,
+            price = price,
+            pictureUrl = pictureUrl,
+        )
+        return repository.createAvatarBorder(newAvatar)
+    }
+
+    override suspend fun createBanner(
+        pictureUri: Uri,
+        price: Int,
+        name: String
+    ): Resource<Unit> {
+        val pictureUrl = cloudinaryService.uploadImageToCloudinary(pictureUri) ?: ""
+        val newBanner = BannerItem(
+            bannerId = UUID.randomUUID().toString(),
+            name = name,
+            price = price,
+            pictureUrl = pictureUrl,
+        )
+        return repository.createBanner(newBanner)
+    }
 
 }
