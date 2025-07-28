@@ -12,4 +12,6 @@ data class User(
     val role : String = "",
     var activitiesCompleted : Int = 0,
     var activitiesCreated : Int = 0,
+    val bannerId: String = "",
+    val avatarId: String = "",
 )

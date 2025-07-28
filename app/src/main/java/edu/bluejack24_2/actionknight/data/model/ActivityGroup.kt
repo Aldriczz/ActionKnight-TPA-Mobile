@@ -5,4 +5,5 @@ data class ActivityGroup(
     val groupNumber: Int = 0,
     val reportUrl: String = "",
     val photoUrl: String = "",
+    val accepted: Boolean = false,
 )

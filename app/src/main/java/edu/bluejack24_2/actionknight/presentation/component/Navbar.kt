@@ -73,7 +73,6 @@ fun BottomNavigationBar(
         )
     )
 
-    // Main container with proper system bar handling
     Column {
         Surface(
             modifier = Modifier

@@ -47,8 +47,8 @@ class MainActivity : FragmentActivity() {
                             BottomNavigationBar(navController = navController)
                         }
                     },
-                    // Handle system bar insets properly
-                    contentWindowInsets = WindowInsets(0), // Remove default content insets
+
+                    contentWindowInsets = WindowInsets(0),
                 ) { innerPadding ->
                     AppNavigation(
                         navController = navController,

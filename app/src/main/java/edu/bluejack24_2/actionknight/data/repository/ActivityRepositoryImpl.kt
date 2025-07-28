@@ -446,6 +446,7 @@ class ActivityRepositoryImpl @Inject constructor(
                         if (user != null) {
                             user.score += pointRewards
                             user.points += pointRewards
+                            user.activitiesCompleted += 1
 
                             when(userRepository.updateUser(user)) {
                                 is Resource.Success -> {
