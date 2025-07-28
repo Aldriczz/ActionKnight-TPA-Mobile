@@ -112,6 +112,7 @@ fun GroupsTabContent(
                 val number = index + 1
                 val activityGroup = activityGroups.find { it.groupNumber == number }
                 val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+                val isAccepted = activityGroup?.accepted == true
                 val groupMembers = activityMembers.filter { it.groupNumber == number }
 
                 val isUserMemberOfThisGroup = groupMembers.any { it.userId == currentUser.userId }
@@ -131,6 +132,7 @@ fun GroupsTabContent(
                     isAfterStartDate = isAfterStartDate,
                     isAfterEndDate = isAfterEndDate,
                     hasReport = hasReport,
+                    isAccepted = isAccepted,
                     isSubmittingReport = isSubmittingReport,
                     onSubmitReportClick = onSubmitReportClick,
                     onDownloadReportClick = {
@@ -149,6 +151,7 @@ fun GroupsTabContent(
         } else {
             val activityGroup = activityGroups.find { it.groupNumber == groupNumber }
             val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+            val isAccepted = activityGroup?.accepted == true
             val groupMembers = activityMembers.filter { it.groupNumber == groupNumber }
 
             GroupCard(
@@ -162,6 +165,7 @@ fun GroupsTabContent(
                 isAfterStartDate = isAfterStartDate,
                 isAfterEndDate = isAfterEndDate,
                 hasReport = hasReport,
+                isAccepted = isAccepted,
                 isSubmittingReport = isSubmittingReport,
                 onJoinClick = { onJoinClick(groupNumber) },
                 onLeaveClick = { onLeaveClick(groupNumber) },
@@ -191,6 +195,7 @@ private fun GroupCard(
     isCreator: Boolean,
     isAfterEndDate: Boolean,
     hasReport: Boolean,
+    isAccepted: Boolean,
     isSubmittingReport: Boolean,
     onJoinClick: () -> Unit,
     onLeaveClick: () -> Unit,
@@ -316,10 +321,16 @@ private fun GroupCard(
 
                     Button(
                         onClick = onAcceptReportClick,
-                        enabled = hasReport,
+                        enabled = hasReport && !isAccepted,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            containerColor = if (isAccepted)
+                                MaterialTheme.colorScheme.tertiary
+                            else
+                                MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = if (isAccepted)
+                                MaterialTheme.colorScheme.onTertiary
+                            else
+                                MaterialTheme.colorScheme.onTertiaryContainer,
                             disabledContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
                                 alpha = 0.3f
                             ),
@@ -331,7 +342,7 @@ private fun GroupCard(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text(
-                            text = "Accept",
+                            text = if (isAccepted) "Accepted" else "Accept",
                             fontWeight = FontWeight.Medium,
                             fontSize = 12.sp
                         )
@@ -340,28 +351,30 @@ private fun GroupCard(
             } else {
                 if (isMember) {
                     Button(
-                        onClick = if (isAfterStartDate) {
+                        onClick = if (isAfterStartDate && !isAccepted) {
                             { showUploadModal = true }
                         } else {
                             onLeaveClick
                         },
-                        enabled = !isSubmittingReport,
+                        enabled = !isSubmittingReport && (!isAfterStartDate || !isAccepted),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isAfterStartDate)
-                                MaterialTheme.colorScheme.tertiaryContainer
-                            else
-                                MaterialTheme.colorScheme.errorContainer,
-                            contentColor = if (isAfterStartDate)
-                                MaterialTheme.colorScheme.onTertiaryContainer
-                            else
-                                MaterialTheme.colorScheme.onErrorContainer,
-                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                            containerColor = when {
+                                isAccepted -> MaterialTheme.colorScheme.tertiary
+                                isAfterStartDate -> MaterialTheme.colorScheme.tertiaryContainer
+                                else -> MaterialTheme.colorScheme.errorContainer
+                            },
+                            contentColor = when {
+                                isAccepted -> MaterialTheme.colorScheme.onTertiary
+                                isAfterStartDate -> MaterialTheme.colorScheme.onTertiaryContainer
+                                else -> MaterialTheme.colorScheme.onErrorContainer
+                            },
+                            disabledContainerColor = MaterialTheme.colorScheme.tertiary,
+                            disabledContentColor = MaterialTheme.colorScheme.onTertiary
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (isSubmittingReport && isAfterStartDate) {
+                        if (isSubmittingReport && isAfterStartDate && !isAccepted) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
                                 strokeWidth = 2.dp,
@@ -375,7 +388,11 @@ private fun GroupCard(
                             )
                         } else {
                             Text(
-                                text = if (isAfterStartDate) "Submit Report" else "Leave Group",
+                                text = when {
+                                    isAccepted -> "Report Accepted"
+                                    isAfterStartDate -> "Submit Report"
+                                    else -> "Leave Group"
+                                },
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 14.sp
                             )

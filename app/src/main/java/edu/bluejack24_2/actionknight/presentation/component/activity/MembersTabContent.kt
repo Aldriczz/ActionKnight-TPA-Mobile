@@ -65,6 +65,7 @@ fun MembersTabContent(
     val isAfterStartDate = Date().after(activity.startDatetime.toDate())
     var showUploadModal by remember { mutableStateOf(false) }
     val hasReport = !activityGroup?.reportUrl.isNullOrEmpty()
+    val isAccepted = activityGroup?.accepted == true
 
     LazyColumn(
         modifier = Modifier
@@ -116,10 +117,16 @@ fun MembersTabContent(
 
                         Button(
                             onClick = { onAcceptReportClick(0) },
-                            enabled = hasReport,
+                            enabled = hasReport && !isAccepted,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                containerColor = if (isAccepted)
+                                    MaterialTheme.colorScheme.tertiary
+                                else
+                                    MaterialTheme.colorScheme.tertiaryContainer,
+                                contentColor = if (isAccepted)
+                                    MaterialTheme.colorScheme.onTertiary
+                                else
+                                    MaterialTheme.colorScheme.onTertiaryContainer,
                                 disabledContainerColor = MaterialTheme.colorScheme.tertiaryContainer.copy(
                                     alpha = 0.3f
                                 ),
@@ -131,7 +138,7 @@ fun MembersTabContent(
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
-                                text = "Accept",
+                                text = if (isAccepted) "Accepted" else "Accept",
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 12.sp
                             )
@@ -142,17 +149,23 @@ fun MembersTabContent(
                 item {
                     Button(
                         onClick = { showUploadModal = true },
-                        enabled = !isSubmittingReport,
+                        enabled = !isSubmittingReport && !isAccepted,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            containerColor = when {
+                                isAccepted -> MaterialTheme.colorScheme.tertiary
+                                else -> MaterialTheme.colorScheme.tertiaryContainer
+                            },
+                            contentColor = when {
+                                isAccepted -> MaterialTheme.colorScheme.onTertiary
+                                else -> MaterialTheme.colorScheme.onTertiaryContainer
+                            },
                             disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
                             disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
                         ),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (isSubmittingReport) {
+                        if (isSubmittingReport && !isAccepted) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(16.dp),
                                 strokeWidth = 2.dp,
@@ -166,7 +179,10 @@ fun MembersTabContent(
                             )
                         } else {
                             Text(
-                                text = "Submit Report",
+                                text = when {
+                                    isAccepted -> "Report Accepted"
+                                    else -> "Submit Report"
+                                },
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 14.sp
                             )
