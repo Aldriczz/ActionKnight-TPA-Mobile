@@ -47,10 +47,10 @@ fun ProfileScreen(
     var username by remember { mutableStateOf("Loading...") }
     var photoProfileUrl by remember { mutableStateOf("") }
     var age by remember { mutableStateOf<Int?>(null) }
-    val bannerUrl =
-        "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=800&h=200&fit=crop"
     var score by remember { mutableStateOf(0) }
     var points by remember { mutableStateOf(0) }
+    var bannerUrl by remember { mutableStateOf("") }
+    var avatarUrl by remember { mutableStateOf("") }
 
     LaunchedEffect(userId) {
         if (isOwnProfile) {
@@ -72,6 +72,8 @@ fun ProfileScreen(
         age = user?.age
         score = user?.score ?: 0
         points = user?.points ?: 0
+        bannerUrl = user?.bannerUrl ?: ""
+        avatarUrl = user?.avatarUrl ?: ""
     }
 
     if (state.errorMessage != null) {
@@ -256,8 +258,20 @@ fun ProfileScreen(
                             .clip(CircleShape),
                         contentScale = ContentScale.Crop
                     )
+
+                    user?.avatarUrl?.let { avatarUrl ->
+                        Image(
+                            painter = rememberAsyncImagePainter(avatarUrl),
+                            contentDescription = "Avatar Frame",
+                            modifier = Modifier
+                                .size(108.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    }
                 }
             }
+
 
             Text(
                 text = username,

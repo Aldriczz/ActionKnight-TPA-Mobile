@@ -47,8 +47,11 @@ fun EditProfileScreen(
     var username by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("") }
     var selectedProfilePictureUri by remember { mutableStateOf<Uri?>(null) }
-    var selectedBannerId by remember { mutableStateOf("") }
-    var selectedAvatarId by remember { mutableStateOf("") }
+    var selectedBannerUrl by remember { mutableStateOf("") }
+    var selectedAvatarUrl by remember { mutableStateOf("") }
+
+    var selectedBannerId by remember { mutableStateOf("14aba60e-373b-4c0a-bc2b-6bd43eaf4f21") }
+    var selectedAvatarId by remember { mutableStateOf("be422815-80ae-47a3-b421-7a401d24455a") }
     
     // Validation error states
     var usernameError by remember { mutableStateOf<String?>(null) }
@@ -101,8 +104,8 @@ fun EditProfileScreen(
         user?.let {
             username = it.username
             age = it.age?.toString() ?: ""
-            selectedAvatarId = it.avatarId
-            selectedBannerId = it.bannerId
+            selectedAvatarUrl = it.avatarUrl
+            selectedBannerUrl = it.bannerUrl
         }
     }
 
@@ -144,15 +147,13 @@ fun EditProfileScreen(
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
                 // Selected banner or default background
-                val selectedBanner = ownedBanners.find { it.bannerId == selectedBannerId }
-                if (selectedBanner != null) {
                     AsyncImage(
-                        model = selectedBanner.pictureUrl,
+                        model = selectedBannerUrl,
                         contentDescription = "Banner",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
-                }
+
 
                 // Back button
                 IconButton(
