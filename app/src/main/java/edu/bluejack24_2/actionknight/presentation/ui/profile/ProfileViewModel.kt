@@ -82,6 +82,7 @@ class ProfileViewModel @Inject constructor(
 
     fun saveProfileChanges(
         username: String,
+        age: Int,
         profilePictureUri: Uri?,
         selectedBannerId: String,
         selectedAvatarId: String
@@ -98,6 +99,7 @@ class ProfileViewModel @Inject constructor(
 
                 val updatedUser = oldUser.copy(
                     username = username,
+                    age = age,
                     profilePicture = newProfilePictureUrl,
                     bannerId = selectedBannerId,
                     avatarId = selectedAvatarId
@@ -128,6 +130,5 @@ class ProfileViewModel @Inject constructor(
 
     fun loadOwnedItems() {
         // TODO: Replace with Firestore query logic
-        // Expected to fill _ownedAvatars and _ownedBanners with full document objects
     }
 }

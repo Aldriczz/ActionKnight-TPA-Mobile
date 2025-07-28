@@ -4,8 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -40,9 +42,11 @@ fun ProfileScreen(
 
     val isOwnProfile = userId == null
     val isOtherProfile = userId != null
+    val colorScheme = MaterialTheme.colorScheme
 
     var username by remember { mutableStateOf("Loading...") }
     var photoProfileUrl by remember { mutableStateOf("") }
+    var age by remember { mutableStateOf<Int?>(null) }
     val bannerUrl =
         "https://images.unsplash.com/photo-1579546929518-9e396f3cc809?w=800&h=200&fit=crop"
     var score by remember { mutableStateOf(0) }
@@ -65,6 +69,7 @@ fun ProfileScreen(
     LaunchedEffect(state.isSuccess) {
         username = user?.username ?: "Unknown User"
         photoProfileUrl = user?.profilePicture ?: ""
+        age = user?.age
         score = user?.score ?: 0
         points = user?.points ?: 0
     }
@@ -87,7 +92,7 @@ fun ProfileScreen(
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
                         text = "Error loading profile",
@@ -119,7 +124,7 @@ fun ProfileScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
     ) {
         Box(
             modifier = Modifier
@@ -262,14 +267,25 @@ fun ProfileScreen(
                 )
             )
 
+            age?.let {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Age: $it",
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+            }
+
             if (isOwnProfile) {
                 Spacer(modifier = Modifier.height(12.dp))
                 Button(
                     onClick = { onNavigateToEditProfile() },
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.secondary
-                    ),
-                    shape = RoundedCornerShape(20.dp)
+                        containerColor = colorScheme.primary,
+                        disabledContainerColor = colorScheme.primary.copy(alpha = 0.6f)
+                    )
                 ) {
                     Icon(
                         imageVector = Icons.Default.Edit,
