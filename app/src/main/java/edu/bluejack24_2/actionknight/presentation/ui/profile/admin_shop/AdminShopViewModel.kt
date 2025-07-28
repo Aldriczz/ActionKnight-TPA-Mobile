@@ -32,51 +32,51 @@ class AdminShopViewModel @Inject constructor(
     val uiState: StateFlow<AdminShopUiState> = _uiState.asStateFlow()
 
     fun loadAvatarBorders() {
-//        viewModelScope.launch {
-//            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-//
-//            when (val result = shopService.getAvatarBorders()) {
-//                is Resource.Success -> {
-//                    _uiState.value = _uiState.value.copy(
-//                        isLoading = false,
-//                        avatarBorders = result.data ?: emptyList()
-//                    )
-//                }
-//                is Resource.Error -> {
-//                    _uiState.value = _uiState.value.copy(
-//                        isLoading = false,
-//                        error = result.message ?: "Failed to load avatar borders"
-//                    )
-//                }
-//                is Resource.Loading -> {
-//                    _uiState.value = _uiState.value.copy(isLoading = true)
-//                }
-//            }
-//        }
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+
+            when (val result = shopService.getAvatarBorders()) {
+                is Resource.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        avatarBorders = result.data ?: emptyList()
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = result.message ?: "Failed to load avatar borders"
+                    )
+                }
+                is Resource.Loading -> {
+                    _uiState.value = _uiState.value.copy(isLoading = true)
+                }
+            }
+        }
     }
 
     fun loadBanners() {
-//        viewModelScope.launch {
-//            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-//
-//            when (val result = shopService.getBanners()) {
-//                is Resource.Success -> {
-//                    _uiState.value = _uiState.value.copy(
-//                        isLoading = false,
-//                        banners = result.data ?: emptyList()
-//                    )
-//                }
-//                is Resource.Error -> {
-//                    _uiState.value = _uiState.value.copy(
-//                        isLoading = false,
-//                        error = result.message ?: "Failed to load banners"
-//                    )
-//                }
-//                is Resource.Loading -> {
-//                    _uiState.value = _uiState.value.copy(isLoading = true)
-//                }
-//            }
-//        }
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
+
+            when (val result = shopService.getBanners()) {
+                is Resource.Success -> {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        banners = result.data ?: emptyList()
+                    )
+                }
+                is Resource.Error -> {
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = result.message ?: "Failed to load banners"
+                    )
+                }
+                is Resource.Loading -> {
+                    _uiState.value = _uiState.value.copy(isLoading = true)
+                }
+            }
+        }
     }
 
     fun createAvatarBorder(pictureUri: Uri, price: Int, name: String) {

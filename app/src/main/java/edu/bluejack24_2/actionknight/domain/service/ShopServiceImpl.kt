@@ -44,4 +44,12 @@ class ShopServiceImpl @Inject constructor(
         return repository.createBanner(newBanner)
     }
 
+    override suspend fun getAvatarBorders(): Resource<List<AvatarItem>> {
+        return repository.getAvatarBorders()
+    }
+
+    override suspend fun getBanners(): Resource<List<BannerItem>> {
+        return repository.getBanners()
+    }
+
 }

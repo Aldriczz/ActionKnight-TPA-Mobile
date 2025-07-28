@@ -9,4 +9,6 @@ interface ShopService
 {
     suspend fun createAvatarBorder(pictureUri : Uri, price : Int, name: String): Resource<Unit>
     suspend fun createBanner(pictureUri : Uri, price: Int, name: String): Resource<Unit>
+    suspend fun getAvatarBorders(): Resource<List<AvatarItem>>
+    suspend fun getBanners(): Resource<List<BannerItem>>
 }
