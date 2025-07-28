@@ -63,13 +63,129 @@ fun CreateActivityScreen(
     var endTimeError by remember { mutableStateOf<String?>(null) }
     var maxMember by remember { mutableStateOf(10) }
     var maxGroup by remember { mutableStateOf(5) }
+    
+    var nameError by remember { mutableStateOf<String?>(null) }
+    var descriptionError by remember { mutableStateOf<String?>(null) }
+    var briefDescriptionError by remember { mutableStateOf<String?>(null) }
+    var imageError by remember { mutableStateOf<String?>(null) }
+    var dateError by remember { mutableStateOf<String?>(null) }
+    var locationError by remember { mutableStateOf<String?>(null) }
+    var pointsError by remember { mutableStateOf<String?>(null) }
+    var maxMemberError by remember { mutableStateOf<String?>(null) }
+    var maxGroupError by remember { mutableStateOf<String?>(null) }
+    var qualificationsError by remember { mutableStateOf<String?>(null) }
+    var goalsError by remember { mutableStateOf<String?>(null) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri -> activityPictureUri = uri }
+    ) { uri -> 
+        activityPictureUri = uri
+        imageError = null // Clear error when image is selected
+    }
 
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
     val timeFormatter = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
+
+    // Validation function
+    fun validateForm(): Boolean {
+        var isValid = true
+        
+        // Reset all errors
+        nameError = null
+        descriptionError = null
+        briefDescriptionError = null
+        imageError = null
+        dateError = null
+        locationError = null
+        pointsError = null
+        maxMemberError = null
+        maxGroupError = null
+        qualificationsError = null
+        goalsError = null
+        
+        // Validate activity name
+        if (name.isBlank()) {
+            nameError = "Activity name is required"
+            isValid = false
+        }
+        
+        // Validate description
+        if (description.isBlank()) {
+            descriptionError = "Description is required"
+            isValid = false
+        }
+        
+        // Validate brief description
+        if (briefDescription.isBlank()) {
+            briefDescriptionError = "Brief description is required"
+            isValid = false
+        }
+        
+        // Validate image
+        if (activityPictureUri == null) {
+            imageError = "Activity image is required"
+            isValid = false
+        }
+        
+        // Validate start date
+        if (selectedStartDateTime == null) {
+            dateError = "Start date and time is required"
+            isValid = false
+        } else {
+            val currentTime = Calendar.getInstance()
+            if (selectedStartDateTime!!.timeInMillis <= currentTime.timeInMillis) {
+                dateError = "Start date must be in the future"
+                isValid = false
+            }
+        }
+        
+        // Validate end date
+        if (selectedEndDateTime == null && selectedStartDateTime != null) {
+            endTimeError = "End time is required"
+            isValid = false
+        }
+        
+        // Validate location
+        if (locationAddress.isBlank() || selectedLocation == null) {
+            locationError = "Location is required"
+            isValid = false
+        }
+        
+        // Validate points
+        if (points <= 0) {
+            pointsError = "Point reward must be greater than 0"
+            isValid = false
+        }
+        
+        // Validate max members
+        if (maxMember <= 0) {
+            maxMemberError = "Max members must be greater than 0"
+            isValid = false
+        }
+        
+        // Validate max group members
+        if (maxGroup <= 0) {
+            maxGroupError = "Max group members must be greater than 0"
+            isValid = false
+        } else if (maxGroup >= maxMember) {
+            maxGroupError = "Max group members must be less than max activity members"
+            isValid = false
+        }
+        
+        // Validate qualifications
+        if (qualifications.isEmpty()) {
+            qualificationsError = "At least one qualification is required"
+            isValid = false
+        }
+        
+        // Validate goals
+        if (goals.isBlank()) {
+            goalsError = "Goals are required"
+            isValid = false
+        }
+        
+        return isValid
+    }
 
     LaunchedEffect(state) {
         if (state.isSuccess) {
@@ -101,7 +217,11 @@ fun CreateActivityScreen(
                     .padding(vertical = 16.dp)
                     .size(160.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, MaterialTheme.colorScheme.outline)
+                    .border(
+                        1.dp, 
+                        if (imageError != null) MaterialTheme.colorScheme.error 
+                        else MaterialTheme.colorScheme.outline
+                    )
                     .clickable {
                         photoPickerLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     },
@@ -118,12 +238,50 @@ fun CreateActivityScreen(
                 }
             }
 
+            imageError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+
             TextField(
                 value = name,
-                onValueChange = { name = it },
+                onValueChange = { 
+                    name = it
+                    nameError = null // Clear error when user types
+                },
                 label = { Text("Activities Name") },
-                modifier = Modifier.fillMaxWidth()
+                placeholder = { Text("Enter activity name") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                singleLine = true,
+                isError = nameError != null,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                    errorIndicatorColor = MaterialTheme.colorScheme.error,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLabelColor = MaterialTheme.colorScheme.error
+                )
             )
+
+            nameError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
 
             Spacer(Modifier.height(12.dp))
 
@@ -134,6 +292,7 @@ fun CreateActivityScreen(
                 readOnly = true,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(56.dp)
                     .clickable {
                         val calendar = Calendar.getInstance()
                         DatePickerDialog(
@@ -144,6 +303,7 @@ fun CreateActivityScreen(
                                     { _, h, min ->
                                         calendar.set(y, m, d, h, min)
                                         selectedStartDateTime = calendar
+                                        dateError = null // Clear error when date is selected
                                     },
                                     calendar.get(Calendar.HOUR_OF_DAY),
                                     calendar.get(Calendar.MINUTE),
@@ -156,8 +316,28 @@ fun CreateActivityScreen(
                         ).show()
                     },
                 label = { Text("Select Start Date and Time") },
-                enabled = false
+                placeholder = { Text("Tap to select date and time") },
+                enabled = false,
+                isError = dateError != null,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    errorBorderColor = MaterialTheme.colorScheme.error,
+                    disabledBorderColor = if (dateError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledLabelColor = if (dateError != null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface
+                )
             )
+
+            dateError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
 
             Spacer(Modifier.height(12.dp))
 
@@ -168,6 +348,7 @@ fun CreateActivityScreen(
                 readOnly = true,
                 modifier = Modifier
                     .fillMaxWidth()
+                    .height(56.dp)
                     .clickable {
                         selectedStartDateTime?.let { startDateTime ->
                             TimePickerDialog(
@@ -198,7 +379,16 @@ fun CreateActivityScreen(
                         }
                     },
                 label = { Text("Select End Time") },
-                enabled = false
+                placeholder = { Text("Tap to select end time") },
+                enabled = false,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledBorderColor = MaterialTheme.colorScheme.outline,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    disabledTextColor = MaterialTheme.colorScheme.onSurface
+                )
             )
 
             Spacer(Modifier.height(8.dp))
@@ -245,31 +435,193 @@ fun CreateActivityScreen(
 
             Spacer(Modifier.height(8.dp))
 
-            TextField(value = locationAddress, onValueChange = { locationAddress = it }, label = { Text("Location") }, modifier = Modifier.fillMaxWidth())
+            TextField(
+                value = locationAddress, 
+                onValueChange = { 
+                    locationAddress = it
+                    locationError = null // Clear error when user types
+                }, 
+                label = { Text("Location") }, 
+                placeholder = { Text("Enter location address") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                singleLine = true,
+                isError = locationError != null,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                    errorIndicatorColor = MaterialTheme.colorScheme.error,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLabelColor = MaterialTheme.colorScheme.error
+                )
+            )
+
+            locationError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
 
             Spacer(Modifier.height(12.dp))
 
-            TextField(value = briefDescription, onValueChange = { briefDescription = it }, label = { Text("Brief Description") }, modifier = Modifier.fillMaxWidth())
+            TextField(
+                value = briefDescription, 
+                onValueChange = { 
+                    briefDescription = it
+                    briefDescriptionError = null // Clear error when user types
+                }, 
+                label = { Text("Brief Description") }, 
+                placeholder = { Text("Enter a short description") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp),
+                singleLine = true,
+                isError = briefDescriptionError != null,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                    errorIndicatorColor = MaterialTheme.colorScheme.error,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLabelColor = MaterialTheme.colorScheme.error
+                )
+            )
+
+            briefDescriptionError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             Spacer(Modifier.height(12.dp))
 
-            TextField(value = description, onValueChange = { description = it }, label = { Text("Description") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+            TextField(
+                value = description, 
+                onValueChange = { 
+                    description = it
+                    descriptionError = null // Clear error when user types
+                }, 
+                label = { Text("Description") }, 
+                placeholder = { Text("Enter detailed description") },
+                modifier = Modifier.fillMaxWidth(), 
+                minLines = 3,
+                isError = descriptionError != null,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                    errorIndicatorColor = MaterialTheme.colorScheme.error,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLabelColor = MaterialTheme.colorScheme.error
+                )
+            )
+
+            descriptionError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             Spacer(Modifier.height(12.dp))
 
-            TextField(value = goals, onValueChange = { goals = it }, label = { Text("Goals") }, modifier = Modifier.fillMaxWidth(), minLines = 3)
+            TextField(
+                value = goals, 
+                onValueChange = { 
+                    goals = it
+                    goalsError = null // Clear error when user types
+                }, 
+                label = { Text("Goals") }, 
+                placeholder = { Text("Enter activity goals") },
+                modifier = Modifier.fillMaxWidth(), 
+                minLines = 3,
+                isError = goalsError != null,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                    errorIndicatorColor = MaterialTheme.colorScheme.error,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLabelColor = MaterialTheme.colorScheme.error
+                )
+            )
+
+            goalsError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             Spacer(Modifier.height(12.dp))
 
             Text("Points: ${points.toInt()}")
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Slider(value = points, onValueChange = { points = it }, valueRange = 0f..100f, modifier = Modifier.weight(1f))
+                Slider(
+                    value = points, 
+                    onValueChange = { 
+                        points = it
+                        pointsError = null // Clear error when user changes value
+                    }, 
+                    valueRange = 0f..100f, 
+                    modifier = Modifier.weight(1f)
+                )
                 Spacer(modifier = Modifier.width(12.dp))
                 OutlinedTextField(
                     value = points.toInt().toString(),
                     onValueChange = {
                         val value = it.toIntOrNull()
-                        if (value != null && value in 0..100) points = value.toFloat()
+                        if (value != null && value in 0..100) {
+                            points = value.toFloat()
+                            pointsError = null
+                        }
                     },
-                    modifier = Modifier.width(64.dp),
-                    singleLine = true
+                    modifier = Modifier.width(80.dp),
+                    singleLine = true,
+                    isError = pointsError != null,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        errorBorderColor = MaterialTheme.colorScheme.error,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        errorLabelColor = MaterialTheme.colorScheme.error,
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    )
+                )
+            }
+
+            pointsError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
                 )
             }
 
@@ -279,72 +631,163 @@ fun CreateActivityScreen(
                 value = maxMember.toString(), 
                 onValueChange = { 
                     it.toIntOrNull()?.let { v -> 
-                        if (v > 0) maxMember = v 
+                        if (v > 0) {
+                            maxMember = v
+                            maxMemberError = null
+                            // Also clear maxGroup error if it becomes valid
+                            if (maxGroup < maxMember) {
+                                maxGroupError = null
+                            }
+                        }
                     }
                 }, 
                 label = { Text("Max Members") }, 
-                modifier = Modifier.fillMaxWidth(), 
+                placeholder = { Text("Enter number of members (e.g., 10)") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp), 
                 singleLine = true,
-                placeholder = { Text("Enter number of members (e.g., 10)") }
+                isError = maxMemberError != null,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                    errorIndicatorColor = MaterialTheme.colorScheme.error,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLabelColor = MaterialTheme.colorScheme.error
+                )
             )
+
+            maxMemberError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             Spacer(Modifier.height(12.dp))
 
             TextField(
                 value = maxGroup.toString(), 
                 onValueChange = { 
                     it.toIntOrNull()?.let { v -> 
-                        if (v > 0) maxGroup = v 
+                        if (v > 0) {
+                            maxGroup = v
+                            maxGroupError = null
+                        }
                     }
                 }, 
                 label = { Text("Max Members per Group") }, 
-                modifier = Modifier.fillMaxWidth(), 
+                placeholder = { Text("Enter members per group (e.g., 5)") },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp), 
                 singleLine = true,
-                placeholder = { Text("Enter members per group (e.g., 5)") }
+                isError = maxGroupError != null,
+                colors = TextFieldDefaults.colors(
+                    focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                    unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                    errorIndicatorColor = MaterialTheme.colorScheme.error,
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    cursorColor = MaterialTheme.colorScheme.primary,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    errorLabelColor = MaterialTheme.colorScheme.error
+                )
             )
+
+            maxGroupError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
             Spacer(Modifier.height(12.dp))
 
             Text("Qualifications", style = MaterialTheme.typography.labelLarge)
             Row {
-                OutlinedTextField(value = qualificationInput, onValueChange = { qualificationInput = it }, modifier = Modifier.weight(1f), placeholder = { Text("Type here") })
+                OutlinedTextField(
+                    value = qualificationInput, 
+                    onValueChange = { qualificationInput = it }, 
+                    modifier = Modifier.weight(1f), 
+                    placeholder = { Text("Type qualification here") },
+                    isError = qualificationsError != null && qualifications.isEmpty(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        errorBorderColor = MaterialTheme.colorScheme.error,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        errorLabelColor = MaterialTheme.colorScheme.error,
+                        cursorColor = MaterialTheme.colorScheme.primary
+                    )
+                )
                 IconButton(onClick = {
                     if (qualificationInput.isNotBlank()) {
                         qualifications = qualifications + qualificationInput
                         qualificationInput = ""
+                        qualificationsError = null // Clear error when qualification is added
                     }
                 }) {
                     Icon(Icons.Default.Add, contentDescription = "Add Qualification")
                 }
             }
             qualifications.forEach {
-                OutlinedTextField(value = it, onValueChange = {}, enabled = false, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                OutlinedTextField(
+                    value = it, 
+                    onValueChange = {}, 
+                    enabled = false, 
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        disabledBorderColor = MaterialTheme.colorScheme.outline,
+                        disabledTextColor = MaterialTheme.colorScheme.onSurface,
+                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                )
+            }
+
+            qualificationsError?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
             }
 
             Spacer(Modifier.height(24.dp))
 
-            val isFormValid = name.isNotBlank() && description.isNotBlank() && goals.isNotBlank() &&
-                    activityPictureUri != null && selectedStartDateTime != null && selectedEndDateTime != null && selectedLocation != null && 
-                    endTimeError == null && maxMember > 0 && maxGroup > 0
-
             Button(
                 onClick = {
-                    createActivityViewModel.createActivity(
-                        name = name,
-                        location = locationAddress,
-                        description = description,
-                        pictureUri = activityPictureUri!!,
-                        goals = goals,
-                        pointRewards = points.toInt(),
-                        qualifications = qualifications.joinToString(", "),
-                        briefDescription = briefDescription,
-                        startDateTime = Timestamp(selectedStartDateTime!!.time),
-                        endDateTime = Timestamp(selectedEndDateTime!!.time),
-                        maxMember = maxMember,
-                        maxGroup = maxGroup,
-                        context = context
-                    )
+                    if (validateForm()) {
+                        createActivityViewModel.createActivity(
+                            name = name,
+                            location = locationAddress,
+                            description = description,
+                            pictureUri = activityPictureUri!!,
+                            goals = goals,
+                            pointRewards = points.toInt(),
+                            qualifications = qualifications.joinToString(", "),
+                            briefDescription = briefDescription,
+                            startDateTime = Timestamp(selectedStartDateTime!!.time),
+                            endDateTime = Timestamp(selectedEndDateTime!!.time),
+                            maxMember = maxMember,
+                            maxGroup = maxGroup,
+                            context = context
+                        )
+                    }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                enabled = isFormValid && !state.isLoading,
+                enabled = !state.isLoading,
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                 shape = RoundedCornerShape(12.dp)
             ) {

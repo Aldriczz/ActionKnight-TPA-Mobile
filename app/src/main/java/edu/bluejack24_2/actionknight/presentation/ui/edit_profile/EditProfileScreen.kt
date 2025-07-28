@@ -45,16 +45,52 @@ fun EditProfileScreen(
     val ownedBanners by viewModel.ownedBanners.collectAsState()
 
     var username by remember { mutableStateOf("") }
+    var age by remember { mutableStateOf("") }
     var selectedProfilePictureUri by remember { mutableStateOf<Uri?>(null) }
     var selectedBannerId by remember { mutableStateOf("") }
     var selectedAvatarId by remember { mutableStateOf("") }
+    
+    // Validation error states
+    var usernameError by remember { mutableStateOf<String?>(null) }
+    var ageError by remember { mutableStateOf<String?>(null) }
 
     val bannerModalOpen = remember { mutableStateOf(false) }
     val avatarModalOpen = remember { mutableStateOf(false) }
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri -> selectedProfilePictureUri = uri }
+    ) { uri -> 
+        selectedProfilePictureUri = uri
+    }
+
+    // Validation function
+    fun validateForm(): Boolean {
+        var isValid = true
+        
+        // Reset errors
+        usernameError = null
+        ageError = null
+        
+        // Validate username
+        if (username.isBlank()) {
+            usernameError = "Username is required"
+            isValid = false
+        } else if (username.length < 3) {
+            usernameError = "Username must be at least 3 characters"
+            isValid = false
+        }
+        
+        // Validate age
+        if (age.isNotBlank()) {
+            val ageInt = age.toIntOrNull()
+            if (ageInt == null || ageInt < 13 || ageInt > 120) {
+                ageError = "Age must be between 13 and 120"
+                isValid = false
+            }
+        }
+        
+        return isValid
+    }
 
     LaunchedEffect(Unit) {
         viewModel.getCurrentUserInfo()
@@ -64,6 +100,7 @@ fun EditProfileScreen(
     LaunchedEffect(user) {
         user?.let {
             username = it.username
+            age = it.age?.toString() ?: ""
             selectedAvatarId = it.avatarId
             selectedBannerId = it.bannerId
         }
@@ -99,28 +136,34 @@ fun EditProfileScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState())
         ) {
+            // Header with banner
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
+                // Selected banner or default background
                 val selectedBanner = ownedBanners.find { it.bannerId == selectedBannerId }
-                selectedBanner?.let {
+                if (selectedBanner != null) {
                     AsyncImage(
-                        model = it.pictureUrl,
+                        model = selectedBanner.pictureUrl,
                         contentDescription = "Banner",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
                 }
 
+                // Back button
                 IconButton(
                     onClick = onNavigateToProfile,
                     modifier = Modifier
-                        .padding(12.dp)
+                        .padding(16.dp)
                         .align(Alignment.TopStart)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), 
+                            CircleShape
+                        )
                 ) {
                     Icon(
                         Icons.Default.ArrowBack,
@@ -129,12 +172,16 @@ fun EditProfileScreen(
                     )
                 }
 
+                // Change banner button
                 IconButton(
                     onClick = { bannerModalOpen.value = true },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
-                        .padding(12.dp)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
+                        .padding(16.dp)
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), 
+                            CircleShape
+                        )
                 ) {
                     Icon(
                         Icons.Default.Edit,
@@ -143,6 +190,7 @@ fun EditProfileScreen(
                     )
                 }
 
+                // Profile picture with selected avatar border
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
@@ -157,35 +205,19 @@ fun EditProfileScreen(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    if (selectedProfilePictureUri != null) {
-                        AsyncImage(
-                            model = selectedProfilePictureUri,
-                            contentDescription = "Selected Profile Picture",
-                            modifier = Modifier
-                                .size(90.dp)
-                                .clip(CircleShape)
-                                .border(6.dp, MaterialTheme.colorScheme.surface, CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    } else {
-                        AsyncImage(
-                            model = user?.profilePicture,
-                            contentDescription = "Current Profile Picture",
-                            modifier = Modifier
-                                .size(90.dp)
-                                .clip(CircleShape)
-                                .border(6.dp, MaterialTheme.colorScheme.surface, CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
+
                 }
 
+                // Change avatar button
                 IconButton(
                     onClick = { avatarModalOpen.value = true },
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(end = 20.dp, bottom = 16.dp)
-                        .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), CircleShape)
+                        .background(
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), 
+                            CircleShape
+                        )
                 ) {
                     Icon(
                         Icons.Default.Edit,
@@ -195,278 +227,215 @@ fun EditProfileScreen(
                 }
             }
 
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = "Edit Profile",
-                style = MaterialTheme.typography.titleLarge,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth(),
-                color = MaterialTheme.colorScheme.onBackground
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            OutlinedTextField(
-                value = username,
-                onValueChange = { username = it },
-                label = { Text("Username") },
+            // Content section with proper Material 3 styling
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 32.dp),
-                shape = RoundedCornerShape(12.dp)
-            )
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            Button(
-                onClick = onNavigateToShop,
-                modifier = Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .padding(horizontal = 32.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.secondary
-                )
+                    .padding(horizontal = 24.dp, vertical = 16.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("Open Shop")
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Button(
-                onClick = {
-                    viewModel.saveProfileChanges(
-                        username = username,
-                        profilePictureUri = selectedProfilePictureUri,
-                        selectedBannerId = selectedBannerId,
-                        selectedAvatarId = selectedAvatarId
-                    )
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 32.dp),
-                shape = RoundedCornerShape(16.dp),
-                enabled = !editState.isLoading && username.isNotBlank()
-            ) {
-                if (editState.isLoading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(20.dp),
-                        color = MaterialTheme.colorScheme.onPrimary
-                    )
-                } else {
-                    Text("Save Changes")
-                }
-            }
-
-            if (editState.errorMessage != null) {
-                Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = editState.errorMessage.toString(),
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 32.dp),
-                    textAlign = TextAlign.Center
+                    text = "Edit Profile",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Current user info display
+                user?.let { currentUser ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                        ),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(16.dp)
+                        ) {
+                            Text(
+                                text = "Current Profile Info",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "Username: ${currentUser.username}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = "Age: ${currentUser.age ?: "Not set"}",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                // Username field with validation
+                TextField(
+                    value = username,
+                    onValueChange = { 
+                        username = it
+                        usernameError = null // Clear error when user types
+                    },
+                    label = { Text("Username") },
+                    placeholder = { Text("Enter your username") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    singleLine = true,
+                    isError = usernameError != null,
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                        unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                        errorIndicatorColor = MaterialTheme.colorScheme.error,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                        cursorColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        errorLabelColor = MaterialTheme.colorScheme.error
+                    )
+                )
+
+                usernameError?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Age field with validation
+                TextField(
+                    value = age,
+                    onValueChange = { 
+                        if (it.all { char -> char.isDigit() } || it.isEmpty()) {
+                            age = it
+                            ageError = null // Clear error when user types
+                        }
+                    },
+                    label = { Text("Age (Optional)") },
+                    placeholder = { Text("Enter your age") },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    singleLine = true,
+                    isError = ageError != null,
+                    colors = TextFieldDefaults.colors(
+                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
+                        unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
+                        errorIndicatorColor = MaterialTheme.colorScheme.error,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                        errorContainerColor = MaterialTheme.colorScheme.errorContainer,
+                        cursorColor = MaterialTheme.colorScheme.primary,
+                        focusedLabelColor = MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        errorLabelColor = MaterialTheme.colorScheme.error
+                    )
+                )
+
+                ageError?.let {
+                    Text(
+                        text = it,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(32.dp))
+
+                // Shop button
+                OutlinedButton(
+                    onClick = onNavigateToShop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = Color.Transparent,
+                        contentColor = MaterialTheme.colorScheme.primary
+                    ),
+                    border = ButtonDefaults.outlinedButtonBorder.copy(
+                        width = 1.dp,
+                    )
+                ) {
+                    Text(
+                        text = "Open Shop",
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Button(
+                    onClick = {
+                        if (validateForm()) {
+                            viewModel.saveProfileChanges(
+                                username = username,
+                                age = age.toInt(),
+                                profilePictureUri = selectedProfilePictureUri,
+                                selectedBannerId = selectedBannerId,
+                                selectedAvatarId = selectedAvatarId
+                            )
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    enabled = !editState.isLoading,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+                    )
+                ) {
+                    if (editState.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    } else {
+                        Text(
+                            text = "Save Changes",
+                            color = MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+
+                if (editState.errorMessage != null) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        text = editState.errorMessage.toString(),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(40.dp))
             }
-
-            Spacer(modifier = Modifier.height(40.dp))
+            
+            Spacer(modifier = Modifier.height(100.dp))
         }
 
-        if (bannerModalOpen.value) {
-            OwnedBannerModal(
-                title = "Choose a Banner",
-                items = ownedBanners,
-                selectedBannerId = selectedBannerId,
-                onSelect = {
-                    selectedBannerId = it.bannerId
-                    bannerModalOpen.value = false
-                },
-                onDismiss = { bannerModalOpen.value = false }
-            )
-        }
-
-        if (avatarModalOpen.value) {
-            OwnedAvatarModal(
-                title = "Choose an Avatar",
-                items = ownedAvatars,
-                selectedAvatarId = selectedAvatarId,
-                onSelect = {
-                    selectedAvatarId = it.avatarId
-                    avatarModalOpen.value = false
-                },
-                onDismiss = { avatarModalOpen.value = false }
-            )
-        }
     }
-}
-
-@Composable
-fun OwnedBannerModal(
-    title: String,
-    items: List<BannerItem>,
-    selectedBannerId: String,
-    onSelect: (BannerItem) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium
-            )
-        },
-        text = {
-            if (items.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .height(200.dp)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "No banners available. Visit the shop to purchase banners!",
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .height(300.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    items.forEach { item ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onSelect(item) }
-                                .padding(8.dp)
-                                .background(
-                                    if (item.bannerId == selectedBannerId)
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                                    else Color.Transparent,
-                                    RoundedCornerShape(8.dp)
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AsyncImage(
-                                model = item.pictureUrl,
-                                contentDescription = "Banner preview",
-                                modifier = Modifier
-                                    .size(60.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column {
-                                Text(
-                                    text = "Banner",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                if (item.bannerId == selectedBannerId) {
-                                    Text(
-                                        text = "Currently selected",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
-        }
-    )
-}
-
-@Composable
-fun OwnedAvatarModal(
-    title: String,
-    items: List<AvatarItem>,
-    selectedAvatarId: String,
-    onSelect: (AvatarItem) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium
-            )
-        },
-        text = {
-            if (items.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .height(200.dp)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "No avatars available. Visit the shop to purchase avatars!",
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Center
-                    )
-                }
-            } else {
-                Column(
-                    modifier = Modifier
-                        .height(300.dp)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    items.forEach { item ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { onSelect(item) }
-                                .padding(8.dp)
-                                .background(
-                                    if (item.avatarId == selectedAvatarId)
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.3f)
-                                    else Color.Transparent,
-                                    RoundedCornerShape(8.dp)
-                                ),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            AsyncImage(
-                                model = item.pictureUrl,
-                                contentDescription = "Avatar preview",
-                                modifier = Modifier
-                                    .size(60.dp)
-                                    .clip(RoundedCornerShape(8.dp)),
-                                contentScale = ContentScale.Crop
-                            )
-                            Spacer(modifier = Modifier.width(16.dp))
-                            Column {
-                                Text(
-                                    text = "Avatar",
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                if (item.avatarId == selectedAvatarId) {
-                                    Text(
-                                        text = "Currently selected",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) {
-                Text("Close")
-            }
-        }
-    )
 }
