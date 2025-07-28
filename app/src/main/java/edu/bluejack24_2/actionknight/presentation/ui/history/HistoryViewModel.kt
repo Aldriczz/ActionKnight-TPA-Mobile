@@ -3,6 +3,7 @@ package edu.bluejack24_2.actionknight.presentation.ui.history
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
@@ -21,8 +22,8 @@ class HistoryViewModel @Inject constructor(
     private val userService: UserService
 ) : ViewModel() {
 
-    private val _user = MutableStateFlow<User?>(null)
-    val user: StateFlow<User?> = _user.asStateFlow()
+    private val _user = MutableStateFlow<UserDTO?>(null)
+    val user: StateFlow<UserDTO?> = _user.asStateFlow()
 
     private val _userState = MutableStateFlow(UIState())
     val userState: StateFlow<UIState> = _userState.asStateFlow()

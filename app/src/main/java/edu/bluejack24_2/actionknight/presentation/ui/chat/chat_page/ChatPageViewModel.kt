@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.domain.contract.ChatService
 import edu.bluejack24_2.actionknight.data.model.ChatMessage
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -32,11 +33,11 @@ class ChatPageViewModel @Inject constructor(
     private val _activity = MutableStateFlow<Activity?>(null)
     val activity: StateFlow<Activity?> = _activity.asStateFlow()
 
-    private val _currentUser = MutableStateFlow<User?>(null)
-    val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
+    private val _currentUser = MutableStateFlow<UserDTO?>(null)
+    val currentUser: StateFlow<UserDTO?> = _currentUser.asStateFlow()
 
-    private val _messageUsers = MutableStateFlow<Map<String, User>>(emptyMap())
-    val messageUsers: StateFlow<Map<String, User>> = _messageUsers.asStateFlow()
+    private val _messageUsers = MutableStateFlow<Map<String, UserDTO>>(emptyMap())
+    val messageUsers: StateFlow<Map<String, UserDTO>> = _messageUsers.asStateFlow()
 
     fun load(chatId: String) {
         viewModelScope.launch {
@@ -76,7 +77,7 @@ class ChatPageViewModel @Inject constructor(
                             }
                         }
                         else -> {
-                            usersMap[senderId] = User(
+                            usersMap[senderId] = UserDTO(
                                 userId = senderId,
                                 username = "User $senderId",
                                 profilePicture = ""

@@ -4,11 +4,13 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.AvatarItem
 import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
+import edu.bluejack24_2.actionknight.domain.contract.ShopService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,11 +22,12 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val userService: UserService,
-    private val cloudinaryService: CloudinaryService
+    private val cloudinaryService: CloudinaryService,
+    private val shopService: ShopService
 ) : ViewModel() {
 
-    private val _user = MutableStateFlow<User?>(null)
-    val user: StateFlow<User?> = _user.asStateFlow()
+    private val _user = MutableStateFlow<UserDTO?>(null)
+    val user: StateFlow<UserDTO?> = _user.asStateFlow()
 
     private val _profileState = MutableStateFlow(UIState())
     val profileState: StateFlow<UIState> = _profileState.asStateFlow()
@@ -97,32 +100,65 @@ class ProfileViewModel @Inject constructor(
                     cloudinaryService.uploadImageToCloudinary(it)
                 } ?: oldUser.profilePicture
 
-                val updatedUser = oldUser.copy(
+                val updatedUser = User(
+                    userId = oldUser.userId,
                     username = username,
-                    age = age,
+                    name = oldUser.name,
+                    email = oldUser.email,
                     profilePicture = newProfilePictureUrl,
+                    score = oldUser.score,
+                    points = oldUser.points,
+                    age = age,
+                    role = oldUser.role,
+                    activitiesCompleted = oldUser.activitiesCompleted,
+                    activitiesCreated = oldUser.activitiesCreated,
                     bannerId = selectedBannerId,
                     avatarId = selectedAvatarId
                 )
 
+
                 when (val result = userService.updateUser(updatedUser)) {
                     is Resource.Success -> {
-                        _user.value = updatedUser
-                        _editProfileState.value = UIState(isSuccess = true)
+                        val avatarResult = shopService.getAvatar(selectedAvatarId)
+                        val bannerResult = shopService.getBanner(selectedBannerId)
+
+                        if (avatarResult is Resource.Success && bannerResult is Resource.Success) {
+                            val userDTO = UserDTO(
+                                userId = updatedUser.userId,
+                                username = updatedUser.username,
+                                name = updatedUser.name,
+                                email = updatedUser.email,
+                                profilePicture = updatedUser.profilePicture,
+                                score = updatedUser.score,
+                                points = updatedUser.points,
+                                age = updatedUser.age,
+                                role = updatedUser.role,
+                                activitiesCompleted = updatedUser.activitiesCompleted,
+                                activitiesCreated = updatedUser.activitiesCreated,
+                                avatarUrl = avatarResult.data.toString(),
+                                bannerUrl = bannerResult.data.toString()
+                            )
+                            _user.value = userDTO
+                            _editProfileState.value = UIState(isSuccess = true)
+                        } else {
+                            _editProfileState.value = UIState(errorMessage = "Failed to load avatar or banner")
+                        }
                     }
+
                     is Resource.Error -> {
                         _editProfileState.value = UIState(errorMessage = result.message)
                     }
+
                     is Resource.Loading -> {
                         _editProfileState.value = UIState(isLoading = true)
                     }
                 }
-
             } catch (e: Exception) {
                 _editProfileState.value = UIState(errorMessage = e.message ?: "Unknown error")
             }
         }
     }
+
 
     fun clearState() {
         _profileState.value = UIState()

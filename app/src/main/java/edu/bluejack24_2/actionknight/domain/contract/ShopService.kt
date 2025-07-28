@@ -11,4 +11,7 @@ interface ShopService
     suspend fun createBanner(pictureUri : Uri, price: Int, name: String): Resource<Unit>
     suspend fun getAvatarBorders(): Resource<List<AvatarItem>>
     suspend fun getBanners(): Resource<List<BannerItem>>
+    suspend fun initializeDefault(uid: String): Resource<Unit>
+    suspend fun getAvatar(avatarId: String): Resource<String>
+    suspend fun getBanner(bannerId: String): Resource<String>
 }

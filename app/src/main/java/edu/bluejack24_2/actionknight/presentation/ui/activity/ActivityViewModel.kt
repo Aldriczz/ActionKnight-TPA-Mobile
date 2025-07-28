@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -71,8 +72,8 @@ class ActivityViewModel @Inject constructor(
     private val _acceptReportState = MutableStateFlow(UIState())
     val acceptReportState: StateFlow<UIState> = _acceptReportState.asStateFlow()
 
-    private val _user = MutableStateFlow<User?>(null)
-    val user: StateFlow<User?> = _user.asStateFlow()
+    private val _user = MutableStateFlow<UserDTO?>(null)
+    val user: StateFlow<UserDTO?> = _user.asStateFlow()
 
     private val _userState = MutableStateFlow(UIState())
     val userState: StateFlow<UIState> = _userState.asStateFlow()
