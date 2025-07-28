@@ -47,11 +47,26 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                     }
                 },
                 onNavigateToAdmin = {
-                    navController.navigate(Admin)
+                    if (!navController.popBackStack(route = Admin, inclusive = false)) {
+                        navController.navigate(Admin) {
+                            popUpTo(Profile) {
+                                inclusive = true
+                            }
+                        }
+                    }
                 },
                 onNavigateToLeaderboard = {
                     if (!navController.popBackStack(route = Leaderboard, inclusive = false)) {
                         navController.navigate(Leaderboard) {
+                            popUpTo(Profile) {
+                                inclusive = false
+                            }
+                        }
+                    }
+                },
+                onNavigateToShop = {
+                    if (!navController.popBackStack(route = Shop, inclusive = false)) {
+                        navController.navigate(Shop) {
                             popUpTo(Profile) {
                                 inclusive = false
                             }
@@ -86,6 +101,13 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
             AdminScreen(
                 onBackClick = {
                     navController.popBackStack()
+                },
+                onNavigateToAuth = {
+                    navController.navigate(Login) {
+                        popUpTo(Admin) {
+                            inclusive = true
+                        }
+                    }
                 }
             )
         }

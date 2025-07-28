@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
@@ -27,13 +28,17 @@ import coil.request.ImageRequest
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.presentation.admin.AdminViewModel
+import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileViewModel
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AdminScreen(
     onBackClick: () -> Unit,
+    onNavigateToAuth: () -> Unit,
     viewModel: AdminViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val profileViewModel: ProfileViewModel = hiltViewModel()
 
     LaunchedEffect(Unit) {
         viewModel.loadPendingActivities()
@@ -56,6 +61,21 @@ fun AdminScreen(
                             imageVector = Icons.Default.ArrowBack,
                             contentDescription = "Back",
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                actions = {
+                    // Add logout button to the top bar
+                    IconButton(
+                        onClick = {
+                            profileViewModel.signOut()
+                            onNavigateToAuth()
+                        }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ExitToApp,
+                            contentDescription = "Logout",
+                            tint = MaterialTheme.colorScheme.error
                         )
                     }
                 },

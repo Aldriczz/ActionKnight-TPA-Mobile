@@ -29,8 +29,9 @@ import edu.bluejack24_2.actionknight.presentation.component.StatCircle
 fun ProfileScreen(
     onNavigateToEditProfile : () -> Unit,
     onNavigateToAuth : () -> Unit,
-    onNavigateToAdmin : () -> Unit = {},
-    onNavigateToLeaderboard : () -> Unit = {}
+    onNavigateToAdmin : () -> Unit,
+    onNavigateToLeaderboard : () -> Unit,
+    onNavigateToShop: () -> Unit,
 ) {
     val profileViewModel : ProfileViewModel = hiltViewModel()
     val user by profileViewModel.user.collectAsState()
@@ -44,6 +45,12 @@ fun ProfileScreen(
 
     LaunchedEffect(Unit) {
         profileViewModel.getCurrentUserInfo()
+    }
+
+    LaunchedEffect(user) {
+        if(user?.role == "admin"){
+            onNavigateToAdmin()
+        }
     }
 
     LaunchedEffect(state.isSuccess) {
