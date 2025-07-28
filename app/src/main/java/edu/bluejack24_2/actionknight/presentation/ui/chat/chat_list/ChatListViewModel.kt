@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
-import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.ChatSummary
 import edu.bluejack24_2.actionknight.domain.contract.ChatService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
@@ -27,8 +26,8 @@ class ChatListViewModel @Inject constructor(
     private val _chatListState = MutableStateFlow(UIState())
     val chatListState: StateFlow<UIState> = _chatListState.asStateFlow()
 
-    private val _currentUser = MutableStateFlow<UserDTO?>(null)
-    val currentUser: StateFlow<UserDTO?> = _currentUser.asStateFlow()
+    private val _currentUser = MutableStateFlow<User?>(null)
+    val currentUser: StateFlow<User?> = _currentUser.asStateFlow()
 
     fun loadUserAndChats() {
         viewModelScope.launch {

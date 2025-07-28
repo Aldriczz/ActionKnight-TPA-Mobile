@@ -13,10 +13,10 @@ interface UserService {
     suspend fun registerWithGoogle(idToken: String): Resource<FirebaseUser>
     suspend fun createUser(user: User): Resource<Unit>
     suspend fun updateUser(user : User): Resource<Unit>
-    suspend fun getUserById(userId : String): Resource<UserDTO>
-    suspend fun getAllUsersSortedByScore(): Resource<List<UserDTO>>
+    suspend fun getUserById(userId : String): Resource<User>
+    suspend fun getAllUsersSortedByScore(): Resource<List<User>>
     suspend fun checkUsernameExists(username: String): Resource<Boolean>
     fun getCurrentUser(): FirebaseUser?
-    suspend fun getCurrentUserInfo(): Resource<UserDTO>
+    suspend fun getCurrentUserInfo(): Resource<User>
     fun signOut()
 }
