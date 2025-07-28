@@ -40,8 +40,11 @@ interface ActivityService {
     suspend fun acceptReport(activityId: String, groupNumber: Int): Resource<String>
 
     suspend fun getPendingActivities(): Resource<List<Activity>>
+    suspend fun getPendingActivitiesByCreatorId(): Resource<List<Activity>>
     suspend fun approveActivity(activityId: String): Resource<Unit>
     suspend fun rejectActivity(activityId: String): Resource<Unit>
     
     suspend fun getActivitiesByDate(date: com.google.firebase.Timestamp): Resource<List<Activity>>
+    
+    suspend fun getCompletedActivities(): Resource<List<Activity>>
 }

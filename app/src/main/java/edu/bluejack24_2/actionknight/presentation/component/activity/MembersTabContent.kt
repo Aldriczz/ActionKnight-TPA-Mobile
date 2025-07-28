@@ -45,6 +45,7 @@ import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.User
+import edu.bluejack24_2.actionknight.presentation.component.UserCard
 import java.util.Date
 
 @Composable
@@ -58,6 +59,7 @@ fun MembersTabContent(
     onSubmitReportClick: (groupNumber: Int, pdfUri: Uri, imageUri: Uri) -> Unit,
     onDownloadReportClick: (reportUrl: String) -> Unit,
     onAcceptReportClick: (groupNumber: Int) -> Unit,
+    onUserClick: (String) -> Unit = {},
     isSubmittingReport: Boolean,
 ) {
 
@@ -182,11 +184,14 @@ fun MembersTabContent(
             }
         } else {
             itemsIndexed(activityMembers) { index, member ->
-                EnhancedProfileCard(
-                    member = member,
-                    isCreator = member.userId == creatorId,
-                    index = index
-                )
+                member.user?.let { user ->
+                    UserCard(
+                        user = user,
+                        isCreator = member.userId == creatorId,
+                        isCurrentUser = member.userId == currentUser.userId,
+                        onUserClick = onUserClick
+                    )
+                }
             }
         }
 
@@ -252,99 +257,6 @@ private fun MembersHeader(
                     fontSize = 20.sp,
                     color = MaterialTheme.colorScheme.onPrimary
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun EnhancedProfileCard(
-    member: ActivityMemberDTO?,
-    isCreator: Boolean,
-    index: Int
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isCreator)
-                MaterialTheme.colorScheme.tertiaryContainer
-            else
-                MaterialTheme.colorScheme.surface
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-                contentAlignment = Alignment.Center
-            ) {
-                AsyncImage(
-                    model = member!!.user!!.profilePicture,
-                    contentDescription = "Profile picture",
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(CircleShape),
-                    contentScale = ContentScale.Crop,
-                )
-            }
-
-            Spacer(Modifier.width(16.dp))
-
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = member!!.user!!.username,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 16.sp,
-                        color = if (isCreator)
-                            MaterialTheme.colorScheme.onTertiaryContainer
-                        else
-                            MaterialTheme.colorScheme.onSurface
-                    )
-
-                    if (isCreator) {
-                        Spacer(Modifier.width(8.dp))
-                        Icon(
-                            Icons.Default.Create,
-                            contentDescription = "Creator",
-                            tint = MaterialTheme.colorScheme.tertiary,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-
-                member!!.user!!.email?.let { email ->
-                    Text(
-                        text = email,
-                        fontSize = 14.sp,
-                        color = if (isCreator)
-                            MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f)
-                        else
-                            MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                    )
-                }
-
-                if (isCreator) {
-                    Text(
-                        text = "Activity Creator",
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = MaterialTheme.colorScheme.tertiary
-                    )
-                }
             }
         }
     }

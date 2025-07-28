@@ -142,6 +142,15 @@ fun ActivityCard(
 
             Spacer(modifier = Modifier.height(4.dp))
 
+            Text(
+                text = activity.briefDescription,
+                style = MaterialTheme.typography.bodySmall,
+                color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.8f),
+                fontSize = 12.sp,
+                maxLines = 2,
+                modifier = Modifier.padding(bottom = 6.dp)
+            )
+
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(bottom = 8.dp)

@@ -78,6 +78,13 @@ fun CreateActivityScreen(
         }
     }
 
+    LaunchedEffect(selectedStartDateTime) {
+        if (selectedStartDateTime != null) {
+            selectedEndDateTime = null
+            endTimeError = null
+        }
+    }
+
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { paddingValues ->
         Column(
             modifier = modifier
@@ -162,40 +169,33 @@ fun CreateActivityScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        val calendar = Calendar.getInstance()
-                        TimePickerDialog(
-                            context,
-                            { _, hour, minute ->
-                                val cal = Calendar.getInstance()
-                                cal.set(Calendar.HOUR_OF_DAY, hour)
-                                cal.set(Calendar.MINUTE, minute)
-                                cal.set(Calendar.SECOND, 0)
-                                cal.set(Calendar.MILLISECOND, 0)
+                        selectedStartDateTime?.let { startDateTime ->
+                            TimePickerDialog(
+                                context,
+                                { _, hour, minute ->
+                                    val endDateTime = Calendar.getInstance().apply {
+                                        time = startDateTime.time
+                                        set(Calendar.HOUR_OF_DAY, hour)
+                                        set(Calendar.MINUTE, minute)
+                                        set(Calendar.SECOND, 0)
+                                        set(Calendar.MILLISECOND, 0)
+                                    }
 
-                                selectedStartDateTime?.let { startCal ->
-                                    val endTimeOnly = Calendar.getInstance().apply {
-                                        time = cal.time
-                                    }
-                                    val startTimeOnly = Calendar.getInstance().apply {
-                                        set(Calendar.HOUR_OF_DAY, startCal.get(Calendar.HOUR_OF_DAY))
-                                        set(Calendar.MINUTE, startCal.get(Calendar.MINUTE))
-                                    }
-                                    if (endTimeOnly.before(startTimeOnly) || endTimeOnly == startTimeOnly) {
+                                    if (endDateTime.timeInMillis <= startDateTime.timeInMillis) {
                                         endTimeError = "End time must be after start time."
                                         selectedEndDateTime = null
                                     } else {
-                                        selectedEndDateTime = cal
+                                        selectedEndDateTime = endDateTime
                                         endTimeError = null
                                     }
-                                } ?: run {
-                                    selectedEndDateTime = cal
-                                    endTimeError = null
-                                }
-                            },
-                            calendar.get(Calendar.HOUR_OF_DAY),
-                            calendar.get(Calendar.MINUTE),
-                            true
-                        ).show()
+                                },
+                                startDateTime.get(Calendar.HOUR_OF_DAY),
+                                startDateTime.get(Calendar.MINUTE),
+                                true
+                            ).show()
+                        } ?: run {
+                            endTimeError = "Please select start date and time first."
+                        }
                     },
                 label = { Text("Select End Time") },
                 enabled = false
@@ -322,7 +322,7 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(24.dp))
 
             val isFormValid = name.isNotBlank() && description.isNotBlank() && goals.isNotBlank() &&
-                    activityPictureUri != null && selectedStartDateTime != null && selectedLocation != null && 
+                    activityPictureUri != null && selectedStartDateTime != null && selectedEndDateTime != null && selectedLocation != null && 
                     endTimeError == null && maxMember > 0 && maxGroup > 0
 
             Button(

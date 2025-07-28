@@ -38,6 +38,9 @@ class HomeViewModel @Inject constructor(
     private val _completedActivities = MutableStateFlow<List<Activity>>(emptyList())
     val completedActivities: StateFlow<List<Activity>> = _completedActivities.asStateFlow()
 
+    private val _pendingActivities = MutableStateFlow<List<Activity>>(emptyList())
+    val pendingActivities: StateFlow<List<Activity>> = _pendingActivities.asStateFlow()
+
     private val _joinedActivities = MutableStateFlow<List<Activity>>(emptyList())
     val joinedActivities: StateFlow<List<Activity>> = _joinedActivities.asStateFlow()
 
@@ -91,6 +94,21 @@ class HomeViewModel @Inject constructor(
                 }
                 is Resource.Loading -> {
                     _getActivitiesState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun getPendingActivities() {
+        viewModelScope.launch {
+            when (val result = activityService.getPendingActivitiesByCreatorId()) {
+                is Resource.Success -> {
+                    _pendingActivities.value = result.data ?: emptyList()
+                }
+                is Resource.Error -> {
+                    _pendingActivities.value = emptyList()
+                }
+                is Resource.Loading -> {
                 }
             }
         }

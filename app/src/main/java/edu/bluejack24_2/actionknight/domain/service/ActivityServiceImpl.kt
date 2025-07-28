@@ -213,6 +213,35 @@ class ActivityServiceImpl @Inject constructor(
         return repository.getPendingActivities()
     }
 
+    override suspend fun getPendingActivitiesByCreatorId(): Resource<List<Activity>> {
+        val currentUserId = userService.getCurrentUser()?.uid
+        if(currentUserId == null){
+            return Resource.Error("Must Login")
+        }
+        val activitiesResource = repository.getPendingActivitiesByCreatorId(currentUserId)
+
+        return when (activitiesResource) {
+            is Resource.Success -> {
+                val activities = activitiesResource.data ?: emptyList()
+
+                val userResource = userRepository.getUserById(currentUserId)
+
+                for (activity in activities) {
+                    if (userResource is Resource.Success) {
+                        activity.creator = userResource.data
+                    }
+                }
+                Resource.Success(activities)
+            }
+            is Resource.Error -> {
+                Resource.Error(activitiesResource.message ?: "Unknown error")
+            }
+            is Resource.Loading -> {
+                Resource.Loading()
+            }
+        }
+    }
+
     override suspend fun approveActivity(activityId: String): Resource<Unit> {
         return when (val result = repository.approveActivity(activityId)) {
             is Resource.Success -> {
@@ -271,5 +300,29 @@ class ActivityServiceImpl @Inject constructor(
 
     override suspend fun acceptReport(activityId: String, groupNumber: Int): Resource<String> {
         return repository.approveReport(activityId, groupNumber)
+    }
+
+    override suspend fun getCompletedActivities(): Resource<List<Activity>> {
+        val activitiesResource = repository.getCompletedActivities()
+
+        return when (activitiesResource) {
+            is Resource.Success -> {
+                val activities = activitiesResource.data ?: emptyList()
+
+                for (activity in activities) {
+                    val userResource = userRepository.getUserById(activity.creatorId)
+                    if (userResource is Resource.Success) {
+                        activity.creator = userResource.data
+                    }
+                }
+                Resource.Success(activities)
+            }
+            is Resource.Error -> {
+                Resource.Error(activitiesResource.message ?: "Unknown error")
+            }
+            is Resource.Loading -> {
+                Resource.Loading()
+            }
+        }
     }
 }

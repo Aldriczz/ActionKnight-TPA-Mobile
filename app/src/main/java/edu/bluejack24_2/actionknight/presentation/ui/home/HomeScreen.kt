@@ -37,16 +37,18 @@ fun HomeScreen(
     val upcomingActivities by homeViewModel.upcomingActivities.collectAsState()
     val ongoingActivities by homeViewModel.ongoingActivities.collectAsState()
     val joinedActivities by homeViewModel.joinedActivities.collectAsState()
+    val pendingActivities by homeViewModel.pendingActivities.collectAsState()
     val completedActivities by homeViewModel.joinedActivities.collectAsState()
     val activityState by homeViewModel.getActivitiesState.collectAsState()
 
-    val pagerState = rememberPagerState (pageCount = { 3 })
+    val pagerState = rememberPagerState (pageCount = { 4 })
     val coroutineScope = rememberCoroutineScope()
-    val tabTitles = listOf("Upcoming", "Ongoing", "Joined")
+    val tabTitles = listOf("Upcoming", "Ongoing", "Joined", "Pending")
 
     LaunchedEffect(Unit) {
         homeViewModel.getCurrentUserInfo()
         homeViewModel.getActivities()
+        homeViewModel.getPendingActivities()
     }
 
     Scaffold(
@@ -94,7 +96,7 @@ fun HomeScreen(
                                 text = {
                                     Text(
                                         text = title,
-                                        style = MaterialTheme.typography.titleMedium
+                                        style = MaterialTheme.typography.titleSmall
                                     )
                                 }
                             )
@@ -130,6 +132,16 @@ fun HomeScreen(
                             2 -> {
                                 ActivityListCard(
                                     activities = joinedActivities,
+                                    activityState = activityState,
+                                    onNavigateToActivity = onNavigateToActivity,
+                                    activityViewModel = activityViewModel,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    isCalendarView = false
+                                )
+                            }
+                            3 -> {
+                                ActivityListCard(
+                                    activities = pendingActivities,
                                     activityState = activityState,
                                     onNavigateToActivity = onNavigateToActivity,
                                     activityViewModel = activityViewModel,
