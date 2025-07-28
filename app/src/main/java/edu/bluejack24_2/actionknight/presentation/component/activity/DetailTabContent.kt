@@ -48,7 +48,7 @@ fun DetailTabContent(
     val isBeforeStartDate = Date().before(activity.startDatetime.toDate())
 
     LaunchedEffect(Unit) {
-        currentUserState.value = activityViewModel.userService.getCurrentUserInfo().data
+        currentUserState.value = activityViewModel.userService.getCurrentUserInfo().data as User?
     }
 
     val currentUser = currentUserState.value

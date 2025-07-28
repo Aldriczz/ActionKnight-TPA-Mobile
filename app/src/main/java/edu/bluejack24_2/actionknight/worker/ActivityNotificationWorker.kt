@@ -5,8 +5,15 @@ import android.content.Context
 import androidx.annotation.RequiresPermission
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import com.google.firebase.auth.FirebaseAuth
+import dagger.hilt.android.EntryPointAccessors
+import edu.bluejack24_2.actionknight.data.model.Notification
+import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationHelper
+import edu.bluejack24_2.actionknight.di.DatabaseModule
+import kotlinx.coroutines.runBlocking
 import java.util.Date
+import javax.inject.Inject
 
 class ActivityNotificationWorker(
     context: Context,
@@ -37,6 +44,34 @@ class ActivityNotificationWorker(
                 }
                 else -> {
                     notificationHelper.showActivityReminder(activityName, activityDate)
+                }
+            }
+
+            runBlocking {
+                try {
+                    val currentUser = FirebaseAuth.getInstance().currentUser
+                    if (currentUser != null) {
+                        val entryPoint = EntryPointAccessors.fromApplication(
+                            applicationContext,
+                            DatabaseModule.DatabaseModuleEntryPoint::class.java
+                        )
+                        val notificationService = entryPoint.notificationService()
+
+                        val message = when (notificationType) {
+                            NOTIFICATION_TYPE_REMINDER -> "Your activity '$activityName' starts soon!"
+                            NOTIFICATION_TYPE_CREATED -> "You have successfully created '$activityName'"
+                            else -> "Activity notification for '$activityName'"
+                        }
+
+                        notificationService.createNotification(
+                            userId = currentUser.uid,
+                            message = message,
+                            type = notificationType,
+                            activityName = activityName
+                        )
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
 

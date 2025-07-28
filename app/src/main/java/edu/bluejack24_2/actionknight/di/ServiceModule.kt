@@ -7,11 +7,13 @@ import dagger.hilt.components.SingletonComponent
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.contract.ChatService
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
+import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import edu.bluejack24_2.actionknight.domain.contract.ShopService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.domain.service.ActivityServiceImpl
 import edu.bluejack24_2.actionknight.domain.service.ChatServiceImpl
 import edu.bluejack24_2.actionknight.domain.service.CloudinaryServiceImpl
+import edu.bluejack24_2.actionknight.domain.service.NotificationServiceImpl
 import edu.bluejack24_2.actionknight.domain.service.ShopServiceImpl
 import edu.bluejack24_2.actionknight.domain.service.UserServiceImpl
 import javax.inject.Singleton
@@ -48,5 +50,11 @@ abstract class ServiceModule {
     abstract fun bindShopService(
         shopServiceImpl: ShopServiceImpl
     ): ShopService
+
+    @Binds
+    @Singleton
+    abstract fun bindNotificationService(
+        notificationServiceImpl: NotificationServiceImpl
+    ): NotificationService
 
 }

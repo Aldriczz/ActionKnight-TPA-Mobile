@@ -34,7 +34,11 @@ fun NavGraphBuilder.homeGraph(navController: NavHostController,
             )
         }
         composable<Notification> {
-            NotificationScreen()
+            NotificationScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.User
@@ -51,7 +52,7 @@ import java.util.Date
 @Composable
 fun MembersTabContent(
     activity: Activity,
-    currentUser: User,
+    currentUser: UserDTO,
     activityMembers: List<ActivityMemberDTO>,
     creatorId: String,
     activityGroup: ActivityGroup?,

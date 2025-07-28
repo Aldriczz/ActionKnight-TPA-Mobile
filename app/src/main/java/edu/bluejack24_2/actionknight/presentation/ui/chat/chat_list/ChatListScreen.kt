@@ -61,17 +61,6 @@ fun ChatListScreen(
                 .padding(16.dp)
                 .background(Color(0xFFF6FAFC), RoundedCornerShape(12.dp))
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-
-                Icon(
-                    painter = painterResource(id = android.R.drawable.ic_menu_search),
-                    contentDescription = "Search",
-                    tint = Color.Gray,
-                    modifier = Modifier.padding(start = 8.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Search", color = Color.Gray, fontSize = 16.sp)
-            }
         }
         Text(
             "Messages",

@@ -42,7 +42,6 @@ fun NotificationPermissionCard(
         showPermissionDialog = false
     }
     
-    // Only show for Android 13+ (API 33+) where notification permission is required
     if (ActivityNotificationPermissionManager.isNotificationPermissionRequired() && !permissionGranted) {
         Card(
             modifier = modifier.fillMaxWidth(),
@@ -95,7 +94,6 @@ fun NotificationPermissionCard(
         }
     }
     
-    // Update permission status when this composable recomposes
     LaunchedEffect(Unit) {
         permissionGranted = ActivityNotificationPermissionManager.isNotificationPermissionGranted(context)
     }

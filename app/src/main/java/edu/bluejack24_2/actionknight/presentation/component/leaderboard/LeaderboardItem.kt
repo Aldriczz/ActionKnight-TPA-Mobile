@@ -26,13 +26,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.User
 import kotlin.text.ifEmpty
 
 
 @Composable
 fun LeaderboardItem(
-    user: User,
+    user: UserDTO,
     rank: Int,
     isCurrentUser: Boolean = false,
     modifier: Modifier = Modifier,

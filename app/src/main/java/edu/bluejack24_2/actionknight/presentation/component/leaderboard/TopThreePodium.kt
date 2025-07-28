@@ -9,12 +9,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.User
 
 
 @Composable
 fun TopThreePodium(
-    users: List<User>,
+    users: List<UserDTO>,
     modifier: Modifier = Modifier,
     onUserClick: (String) -> Unit = {}
 ) {
@@ -23,7 +24,6 @@ fun TopThreePodium(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.Bottom
     ) {
-        // 2nd Place
         if (users.size >= 2) {
             PodiumItem(
                 user = users[1],
@@ -36,7 +36,6 @@ fun TopThreePodium(
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        // 1st Place
         if (users.isNotEmpty()) {
             PodiumItem(
                 user = users[0],

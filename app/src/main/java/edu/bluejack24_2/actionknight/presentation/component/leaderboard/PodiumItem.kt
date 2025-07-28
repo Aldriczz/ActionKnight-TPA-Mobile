@@ -31,13 +31,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.User
 import kotlin.text.ifEmpty
 
 
 @Composable
 fun PodiumItem(
-    user: User,
+    user: UserDTO,
     rank: Int,
     height: Dp,
     crownEmoji: String,
@@ -47,7 +48,6 @@ fun PodiumItem(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.clickable { onUserClick(user.userId) }
     ) {
-        // Profile picture with crown
         Box(
             contentAlignment = Alignment.TopCenter
         ) {
@@ -72,7 +72,6 @@ fun PodiumItem(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Username
         Text(
             text = user.username.ifEmpty { "Unknown" },
             style = MaterialTheme.typography.bodyMedium,
@@ -83,7 +82,6 @@ fun PodiumItem(
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // Score
         Card(
             colors = CardDefaults.cardColors(
                 containerColor = when (rank) {
@@ -107,7 +105,6 @@ fun PodiumItem(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Podium
         Card(
             modifier = Modifier
                 .width(100.dp)
