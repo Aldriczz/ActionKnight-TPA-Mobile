@@ -31,14 +31,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.User
-import kotlin.text.ifEmpty
 
 
 @Composable
 fun PodiumItem(
-    user: UserDTO,
+    user: User,
     rank: Int,
     height: Dp,
     crownEmoji: String,

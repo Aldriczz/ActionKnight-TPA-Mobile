@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
-import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.User
@@ -49,7 +48,7 @@ import java.util.Date
 @Composable
 fun MembersTabContent(
     activity: Activity,
-    currentUser: UserDTO,
+    currentUser: User,
     activityMembers: List<ActivityMemberDTO>,
     creatorId: String,
     activityGroup: ActivityGroup?,

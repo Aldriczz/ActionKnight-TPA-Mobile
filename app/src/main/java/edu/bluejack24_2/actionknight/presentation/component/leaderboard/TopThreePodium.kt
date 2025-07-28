@@ -9,13 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.User
 
 
 @Composable
 fun TopThreePodium(
-    users: List<UserDTO>,
+    users: List<User>,
     modifier: Modifier = Modifier,
     onUserClick: (String) -> Unit = {}
 ) {

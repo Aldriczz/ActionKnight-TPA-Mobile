@@ -7,13 +7,10 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.EntryPointAccessors
-import edu.bluejack24_2.actionknight.data.model.Notification
-import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationHelper
 import edu.bluejack24_2.actionknight.di.DatabaseModule
 import kotlinx.coroutines.runBlocking
 import java.util.Date
-import javax.inject.Inject
 
 class ActivityNotificationWorker(
     context: Context,

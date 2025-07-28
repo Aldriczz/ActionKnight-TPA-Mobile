@@ -54,6 +54,7 @@ import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
+import edu.bluejack24_2.actionknight.data.model.User
 import java.util.Date
 import kotlin.math.ceil
 
@@ -61,7 +62,7 @@ import kotlin.math.ceil
 fun GroupsTabContent(
     activity: Activity,
     activityId: String,
-    currentUser: UserDTO,
+    currentUser: User,
     activityMembers: List<ActivityMemberDTO>,
     groupNumber: Int,
     activityGroups: List<ActivityGroup>,
