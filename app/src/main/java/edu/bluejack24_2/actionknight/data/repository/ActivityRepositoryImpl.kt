@@ -405,7 +405,6 @@ class ActivityRepositoryImpl @Inject constructor(
     }
 
     override suspend fun approveReport(activityId: String, groupNumber: Int): Resource<String> {
-        Log.d("debug","approving report")
         return try {
             val activityGroupsSnapshot = firestore.collection("activityGroups")
                 .whereEqualTo("activtyId", activityId)
@@ -481,8 +480,7 @@ class ActivityRepositoryImpl @Inject constructor(
     override suspend fun getCompletedActivities(): Resource<List<Activity>> {
         return try {
             val currentTime = Timestamp.now()
-            Log.d("ActivityRepository", "Fetching completed activities. Current time: ${currentTime.toDate()}")
-            
+
             val documents = firestore.collection("activities")
                 .whereEqualTo("status", "approved")
                 .get()
@@ -512,8 +510,6 @@ class ActivityRepositoryImpl @Inject constructor(
                 activity.endDatetime.seconds
             }
             
-            Log.d("ActivityRepository", "Completed activities after filtering: ${activities.size}")
-
             val userId = auth.currentUser?.uid
             if (userId != null) {
                 activities = activities.map { activity ->
@@ -524,7 +520,6 @@ class ActivityRepositoryImpl @Inject constructor(
 
             Resource.Success(activities)
         } catch (e: Exception) {
-            Log.e("ActivityRepository", "Error fetching completed activities", e)
             Resource.Error(e.message ?: "Error fetching completed activities")
         }
     }

@@ -143,10 +143,8 @@ class UserServiceImpl @Inject constructor(
     }
 
     override fun signOut() {
-        // Sign out from Firebase Auth
         auth.signOut()
         
-        // Also sign out from Google Sign-In to ensure account selection prompt appears next time
         val googleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
             .requestIdToken("465134901327-ntnqrqb1o5lk3tmo90k3htpaigeasgk1.apps.googleusercontent.com")
             .requestEmail()
