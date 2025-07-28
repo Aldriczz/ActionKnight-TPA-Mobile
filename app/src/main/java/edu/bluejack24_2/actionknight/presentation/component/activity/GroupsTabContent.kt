@@ -52,10 +52,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.dto.ActivityMemberDTO
-import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
-import edu.bluejack24_2.actionknight.data.model.User
 import java.util.Date
 import kotlin.math.ceil
 

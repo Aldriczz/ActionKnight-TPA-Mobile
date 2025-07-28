@@ -104,8 +104,8 @@ fun EditProfileScreen(
         user?.let {
             username = it.username
             age = it.age?.toString() ?: ""
-            selectedAvatarUrl = it.avatarUrl
-            selectedBannerUrl = it.bannerUrl
+//            selectedAvatarUrl = it.avatarUrl
+//            selectedBannerUrl = it.bannerUrl
         }
     }
 

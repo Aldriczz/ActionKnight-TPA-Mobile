@@ -32,7 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import edu.bluejack24_2.actionknight.data.dto.UserDTimport edu.bluejack24_2.actionknight.data.model.Activity
+import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
 import java.time.ZoneId

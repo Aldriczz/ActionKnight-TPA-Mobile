@@ -72,8 +72,8 @@ fun ProfileScreen(
         age = user?.age
         score = user?.score ?: 0
         points = user?.points ?: 0
-        bannerUrl = user?.bannerUrl ?: ""
-        avatarUrl = user?.avatarUrl ?: ""
+//        bannerUrl = user?.bannerUrl ?: ""
+//        avatarUrl = user?.avatarUrl ?: ""
     }
 
     if (state.errorMessage != null) {
@@ -259,16 +259,16 @@ fun ProfileScreen(
                         contentScale = ContentScale.Crop
                     )
 
-                    user?.avatarUrl?.let { avatarUrl ->
-                        Image(
-                            painter = rememberAsyncImagePainter(avatarUrl),
-                            contentDescription = "Avatar Frame",
-                            modifier = Modifier
-                                .size(108.dp)
-                                .clip(CircleShape),
-                            contentScale = ContentScale.Crop
-                        )
-                    }
+//                    user?.avatarUrl?.let { avatarUrl ->
+//                        Image(
+//                            painter = rememberAsyncImagePainter(avatarUrl),
+//                            contentDescription = "Avatar Frame",
+//                            modifier = Modifier
+//                                .size(108.dp)
+//                                .clip(CircleShape),
+//                            contentScale = ContentScale.Crop
+//                        )
+//                    }
                 }
             }
 

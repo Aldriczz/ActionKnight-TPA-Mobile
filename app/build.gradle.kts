@@ -17,7 +17,7 @@ android {
 
     defaultConfig {
         applicationId = "edu.bluejack24_2.actionknight"
-        minSdk = 34
+        minSdk = 33
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
