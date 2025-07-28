@@ -7,7 +7,6 @@ import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
-import edu.bluejack24_2.actionknight.data.model.User
 
 interface ActivityService {
     suspend fun createActivity(
