@@ -64,15 +64,15 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                         }
                     }
                 },
-                onNavigateToShop = {
-                    if (!navController.popBackStack(route = Shop, inclusive = false)) {
-                        navController.navigate(Shop) {
-                            popUpTo(Profile) {
-                                inclusive = false
-                            }
-                        }
-                    }
-                }
+//                onNavigateToShop = {
+//                    if (!navController.popBackStack(route = Shop, inclusive = false)) {
+//                        navController.navigate(Shop) {
+//                            popUpTo(Profile) {
+//                                inclusive = false
+//                            }
+//                        }
+//                    }
+//                }
             )
         }
         composable<EditProfile> {
@@ -113,7 +113,7 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
         }
         composable<OtherProfile> { backStackEntry ->
             val otherProfile = backStackEntry.toRoute<OtherProfile>()
-            OtherProfileScreen(
+            ProfileScreen(
                 userId = otherProfile.userId,
                 onBackClick = {
                     navController.popBackStack()

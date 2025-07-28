@@ -53,6 +53,27 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    fun loadUserProfile(userId: String) {
+        viewModelScope.launch {
+            _profileState.value = UIState(isLoading = true)
+
+            when (val userResult = userService.getUserById(userId)) {
+                is Resource.Success -> {
+                    _user.value = userResult.data
+                    _profileState.value = UIState(isSuccess = true)
+                }
+
+                is Resource.Error -> {
+                    _profileState.value = UIState(errorMessage = userResult.message)
+                }
+
+                is Resource.Loading -> {
+                    _profileState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
     fun editUserInfo(username : String, email : String, age : Int){
         viewModelScope.launch {
             val newUserInfo = User(
