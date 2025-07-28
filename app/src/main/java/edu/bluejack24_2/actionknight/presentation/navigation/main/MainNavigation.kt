@@ -6,6 +6,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.HomeGraph
+import edu.bluejack24_2.actionknight.presentation.navigation.graph.OtherProfile
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.ProfileGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.calendarGraph
 import edu.bluejack24_2.actionknight.presentation.navigation.graph.createActivityGraph
@@ -42,7 +43,12 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
         calendarGraph(navController = navController, navigateToActivity = { activityId ->
             navController.navigate(ActivityRoute(activityId))
         })
-        historyGraph(navController)
+        historyGraph(
+            navController = navController,
+            navigateToActivity = { uid ->
+                navController.navigate(ActivityRoute(uid))
+            }
+        )
 
         composable<ActivityRoute>{ entry ->
             val route = entry.toRoute<ActivityRoute>()
@@ -50,6 +56,9 @@ fun NavGraphBuilder.mainAppGraph(navController: NavHostController) {
                 onNavigateToHome = {navController.navigate(HomeGraph)},
                 onNavigateToChat = { chatId ->
                     navController.navigate(ChatPageRoute(chatId))
+                },
+                onNavigateToProfile = { userId ->
+                    navController.navigate(OtherProfile(userId))
                 }
             )
         }

@@ -4,6 +4,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,22 +34,25 @@ fun HomeScreen(
 ) {
     val homeViewModel: HomeViewModel = hiltViewModel()
     val user by homeViewModel.user.collectAsState()
+    val searchQuery by homeViewModel.searchQuery.collectAsState()
     val context = LocalContext.current
 
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val upcomingActivities by homeViewModel.upcomingActivities.collectAsState()
     val ongoingActivities by homeViewModel.ongoingActivities.collectAsState()
     val joinedActivities by homeViewModel.joinedActivities.collectAsState()
+    val pendingActivities by homeViewModel.pendingActivities.collectAsState()
     val completedActivities by homeViewModel.joinedActivities.collectAsState()
     val activityState by homeViewModel.getActivitiesState.collectAsState()
 
-    val pagerState = rememberPagerState (pageCount = { 3 })
+    val pagerState = rememberPagerState (pageCount = { 4 })
     val coroutineScope = rememberCoroutineScope()
-    val tabTitles = listOf("Upcoming", "Ongoing", "Joined")
+    val tabTitles = listOf("Upcoming", "Ongoing", "Joined", "Pending")
 
     LaunchedEffect(Unit) {
         homeViewModel.getCurrentUserInfo()
         homeViewModel.getActivities()
+        homeViewModel.getPendingActivities()
     }
 
     Scaffold(
@@ -61,11 +67,12 @@ fun HomeScreen(
         ) {
             item {
                 HomeHeaderSection(
+                    email = user?.email ?: "guest@gmail.com",
                     name = user?.username ?: "Guest",
                     imageUrl = user?.profilePicture ?: "",
-                    onProfileClick,
-                    onNotificationClick,
-                    onChatClick
+                    onProfileClick = onProfileClick,
+                    onNotificationClick = onNotificationClick,
+                    onChatClick = onChatClick
                 )
             }
             
@@ -94,12 +101,42 @@ fun HomeScreen(
                                 text = {
                                     Text(
                                         text = title,
-                                        style = MaterialTheme.typography.titleMedium
+                                        style = MaterialTheme.typography.titleSmall
                                     )
                                 }
                             )
                         }
                     }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { homeViewModel.updateSearchQuery(it) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        placeholder = { Text("Search activities...") },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = "Search"
+                            )
+                        },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(
+                                    onClick = { homeViewModel.updateSearchQuery("") }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Clear,
+                                        contentDescription = "Clear search"
+                                    )
+                                }
+                            }
+                        },
+                        singleLine = true
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
                     HorizontalPager(
@@ -130,6 +167,16 @@ fun HomeScreen(
                             2 -> {
                                 ActivityListCard(
                                     activities = joinedActivities,
+                                    activityState = activityState,
+                                    onNavigateToActivity = onNavigateToActivity,
+                                    activityViewModel = activityViewModel,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    isCalendarView = false
+                                )
+                            }
+                            3 -> {
+                                ActivityListCard(
+                                    activities = pendingActivities,
                                     activityState = activityState,
                                     onNavigateToActivity = onNavigateToActivity,
                                     activityViewModel = activityViewModel,

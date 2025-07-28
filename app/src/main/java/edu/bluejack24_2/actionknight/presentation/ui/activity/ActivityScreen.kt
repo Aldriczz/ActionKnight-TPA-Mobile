@@ -53,7 +53,8 @@ import androidx.compose.material3.Scaffold
 fun ActivityScreen(
     uid: String,
     onNavigateToHome : () -> Unit,
-    onNavigateToChat: (chatId: String) -> Unit = {}
+    onNavigateToChat: (chatId: String) -> Unit = {},
+    onNavigateToProfile: (userId: String) -> Unit = {}
 ) {
     val activityViewModel: ActivityViewModel = hiltViewModel()
     val activity by activityViewModel.activity.collectAsState()
@@ -322,6 +323,7 @@ fun ActivityScreen(
                                 onSubmitReportClick = { groupNumber, pdfUri, reportUri ->
                                     activityViewModel.submitReportGroup(uid, groupNumber, pdfUri, reportUri)
                                 },
+                                onUserClick = onNavigateToProfile,
                                 activityGroup = activityGroups.find { it.groupNumber == 0 },
                             )
                             2 -> {

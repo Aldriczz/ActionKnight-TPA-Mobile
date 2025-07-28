@@ -11,10 +11,15 @@ import kotlinx.serialization.Serializable
 
 @Serializable object History
 
-fun NavGraphBuilder.historyGraph(navController: NavHostController){
+fun NavGraphBuilder.historyGraph(
+    navController: NavHostController,
+    navigateToActivity: (uid: String) -> Unit
+) {
     navigation<HistoryGraph>(startDestination = History) {
         composable<History> {
-            HistoryScreen()
+            HistoryScreen(
+                onNavigateToActivity = navigateToActivity
+            )
         }
     }
 }

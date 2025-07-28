@@ -38,22 +38,46 @@ class HomeViewModel @Inject constructor(
     private val _completedActivities = MutableStateFlow<List<Activity>>(emptyList())
     val completedActivities: StateFlow<List<Activity>> = _completedActivities.asStateFlow()
 
+    private val _pendingActivities = MutableStateFlow<List<Activity>>(emptyList())
+    val pendingActivities: StateFlow<List<Activity>> = _pendingActivities.asStateFlow()
+
     private val _joinedActivities = MutableStateFlow<List<Activity>>(emptyList())
     val joinedActivities: StateFlow<List<Activity>> = _joinedActivities.asStateFlow()
 
+    private val _searchQuery = MutableStateFlow("")
+    val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
+
+    private val _allUpcomingActivities = MutableStateFlow<List<Activity>>(emptyList())
+    private val _allOngoingActivities = MutableStateFlow<List<Activity>>(emptyList())
+    private val _allJoinedActivities = MutableStateFlow<List<Activity>>(emptyList())
+    private val _allPendingActivities = MutableStateFlow<List<Activity>>(emptyList())
+
     private fun filterActivities(activities: List<Activity>) {
-        _upcomingActivities.value = activities.filter { activity ->
-            Date().before(activity.startDatetime.toDate())
-        }.sortedByDescending { it.startDatetime.toDate() }
-        _ongoingActivities.value = activities.filter { activity ->
-            Date().after(activity.startDatetime.toDate()) && Date().before(activity.endDatetime.toDate())
-        }.sortedByDescending { it.startDatetime.toDate() }
-        _joinedActivities.value = activities.filter { activity ->
-            activity.joined
-        }.sortedByDescending { it.startDatetime.toDate() }
-        _completedActivities.value = activities.filter { activity ->
-            Date().after(activity.endDatetime.toDate())
-        }.sortedByDescending { it.startDatetime.toDate() }
+        val currentDate = Date()
+        
+        val upcomingList = activities.filter { activity ->
+            currentDate.before(activity.startDatetime.toDate())
+        }.sortedBy { it.startDatetime.toDate() }
+        
+        val ongoingList = activities.filter { activity ->
+            currentDate.after(activity.startDatetime.toDate()) && currentDate.before(activity.endDatetime.toDate())
+        }.sortedBy { it.startDatetime.toDate() }
+        
+        val joinedList = activities.filter { activity ->
+            activity.joined && currentDate.before(activity.startDatetime.toDate())
+        }.sortedBy { it.startDatetime.toDate() }
+        
+        val completedList = activities.filter { activity ->
+            currentDate.after(activity.endDatetime.toDate())
+        }.sortedByDescending { it.endDatetime.toDate() }
+
+        _allUpcomingActivities.value = upcomingList
+        _allOngoingActivities.value = ongoingList
+        _allJoinedActivities.value = joinedList
+
+        applySearchFilter()
+        
+        _completedActivities.value = completedList
     }
 
     private val _getActivitiesState = MutableStateFlow(UIState())
@@ -92,6 +116,64 @@ class HomeViewModel @Inject constructor(
                 is Resource.Loading -> {
                     _getActivitiesState.value = UIState(isLoading = true)
                 }
+            }
+        }
+    }
+
+    fun getPendingActivities() {
+        viewModelScope.launch {
+            when (val result = activityService.getPendingActivitiesByCreatorId()) {
+                is Resource.Success -> {
+                    val pendingList = result.data ?: emptyList()
+                    _allPendingActivities.value = pendingList
+                    _pendingActivities.value = pendingList
+                }
+                is Resource.Error -> {
+                    _allPendingActivities.value = emptyList()
+                    _pendingActivities.value = emptyList()
+                }
+                is Resource.Loading -> {
+                }
+            }
+        }
+    }
+
+    fun updateSearchQuery(query: String) {
+        _searchQuery.value = query
+        applySearchFilter()
+    }
+
+    private fun applySearchFilter() {
+        val query = _searchQuery.value.lowercase()
+        
+        if (query.isEmpty()) {
+            _upcomingActivities.value = _allUpcomingActivities.value
+            _ongoingActivities.value = _allOngoingActivities.value
+            _joinedActivities.value = _allJoinedActivities.value
+            _pendingActivities.value = _allPendingActivities.value
+        } else {
+            _upcomingActivities.value = _allUpcomingActivities.value.filter { activity ->
+                activity.name.lowercase().contains(query) || 
+                activity.description.lowercase().contains(query) ||
+                activity.location.lowercase().contains(query)
+            }
+            
+            _ongoingActivities.value = _allOngoingActivities.value.filter { activity ->
+                activity.name.lowercase().contains(query) || 
+                activity.description.lowercase().contains(query) ||
+                activity.location.lowercase().contains(query)
+            }
+            
+            _joinedActivities.value = _allJoinedActivities.value.filter { activity ->
+                activity.name.lowercase().contains(query) || 
+                activity.description.lowercase().contains(query) ||
+                activity.location.lowercase().contains(query)
+            }
+            
+            _pendingActivities.value = _allPendingActivities.value.filter { activity ->
+                activity.name.lowercase().contains(query) || 
+                activity.description.lowercase().contains(query) ||
+                activity.location.lowercase().contains(query)
             }
         }
     }

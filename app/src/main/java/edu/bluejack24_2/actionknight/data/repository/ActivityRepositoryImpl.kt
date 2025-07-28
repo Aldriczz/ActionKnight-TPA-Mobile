@@ -289,6 +289,24 @@ class ActivityRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getPendingActivitiesByCreatorId(creatorId : String): Resource<List<Activity>> {
+        return try {
+            val snapshot = firestore.collection("activities")
+                .whereEqualTo("status", "pending")
+                .whereEqualTo("creatorId", creatorId)
+                .get()
+                .await()
+
+            val activities = snapshot.documents.mapNotNull { doc ->
+                doc.toObject(Activity::class.java)?.copy(activtyId = doc.id)
+            }
+
+            Resource.Success(activities)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Failed to fetch pending activities")
+        }
+    }
+
     override suspend fun approveActivity(activityId: String): Resource<Unit> {
         return try {
             firestore.collection("activities")
@@ -387,7 +405,6 @@ class ActivityRepositoryImpl @Inject constructor(
     }
 
     override suspend fun approveReport(activityId: String, groupNumber: Int): Resource<String> {
-        Log.d("debug","approving report")
         return try {
             val activityGroupsSnapshot = firestore.collection("activityGroups")
                 .whereEqualTo("activtyId", activityId)
@@ -457,6 +474,53 @@ class ActivityRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Log.e("debug", "Error approving report and awarding points", e)
             Resource.Error(e.message ?: "Error approving report and awarding points")
+        }
+    }
+
+    override suspend fun getCompletedActivities(): Resource<List<Activity>> {
+        return try {
+            val currentTime = Timestamp.now()
+
+            val documents = firestore.collection("activities")
+                .whereEqualTo("status", "approved")
+                .get()
+                .await()
+
+            val allActivities = documents.map { document ->
+                document.toObject(Activity::class.java)
+            }
+            
+
+            var activities = allActivities.filter { activity ->
+                
+                if (activity.endDatetime == null || activity.startDatetime == null) {
+                    return@filter false
+                }
+                
+                val currentTimeMillis = currentTime.toDate().time
+                val startTimeMillis = activity.startDatetime.toDate().time
+                val endTimeMillis = activity.endDatetime.toDate().time
+                
+                val isCompleted = currentTimeMillis > endTimeMillis
+                val isOngoing = currentTimeMillis >= startTimeMillis && currentTimeMillis <= endTimeMillis
+                val isFuture = currentTimeMillis < startTimeMillis
+
+                isCompleted
+            }.sortedByDescending { activity ->
+                activity.endDatetime.seconds
+            }
+            
+            val userId = auth.currentUser?.uid
+            if (userId != null) {
+                activities = activities.map { activity ->
+                    val hasJoined = isCurrentUserActivityMember(activity.activtyId, userId)
+                    activity.copy(joined = hasJoined)
+                }
+            }
+
+            Resource.Success(activities)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error fetching completed activities")
         }
     }
 }

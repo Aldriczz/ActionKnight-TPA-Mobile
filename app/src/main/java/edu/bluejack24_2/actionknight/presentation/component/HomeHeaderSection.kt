@@ -19,10 +19,12 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.google.firebase.auth.FirebaseAuth
 
 @Composable
 fun HomeHeaderSection(
     name: String,
+    email : String,
     imageUrl: String,
     onProfileClick: () -> Unit,
     onNotificationClick: () -> Unit,
@@ -31,7 +33,7 @@ fun HomeHeaderSection(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
+            .height(140.dp)
             .background(
                 brush = Brush.verticalGradient(
                     colors = listOf(
@@ -90,8 +92,6 @@ fun HomeHeaderSection(
                         }
                     }
 
-                    Spacer(modifier = Modifier.width(8.dp))
-
                     Box(
                         modifier = Modifier
                             .size(40.dp)
@@ -118,13 +118,21 @@ fun HomeHeaderSection(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Column {
+                Text(
+                    text = FirebaseAuth.getInstance().currentUser?.email!!,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
 
-            Text(
-                text = "What do you want to do?",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onBackground
-            )
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    text = "What do you want to do?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
         }
     }
 }
