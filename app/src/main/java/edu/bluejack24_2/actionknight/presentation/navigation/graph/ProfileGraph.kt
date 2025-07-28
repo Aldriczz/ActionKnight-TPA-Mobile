@@ -10,7 +10,6 @@ import edu.bluejack24_2.actionknight.presentation.ui.admin.AdminScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.EditProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard.LeaderboardScreen
-import edu.bluejack24_2.actionknight.presentation.ui.profile.other.OtherProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.shop.ShopScreen
 import kotlinx.serialization.Serializable
 
@@ -64,15 +63,6 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                         }
                     }
                 },
-//                onNavigateToShop = {
-//                    if (!navController.popBackStack(route = Shop, inclusive = false)) {
-//                        navController.navigate(Shop) {
-//                            popUpTo(Profile) {
-//                                inclusive = false
-//                            }
-//                        }
-//                    }
-//                }
             )
         }
         composable<EditProfile> {
@@ -85,7 +75,17 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                         }
                     }
                 }
-            },)
+            },
+                onNavigateToShop = {
+                    if (!navController.popBackStack(route = Shop, inclusive = false)) {
+                        navController.navigate(Shop) {
+                            popUpTo(Profile) {
+                                inclusive = false
+                            }
+                        }
+                    }
+                }
+            )
         }
         composable<Leaderboard> {
             LeaderboardScreen(

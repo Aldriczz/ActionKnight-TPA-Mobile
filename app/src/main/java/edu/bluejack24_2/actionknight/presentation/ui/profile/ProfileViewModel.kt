@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import edu.bluejack24_2.actionknight.data.model.AvatarItem
+import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
@@ -30,11 +32,17 @@ class ProfileViewModel @Inject constructor(
     private val _editProfileState = MutableStateFlow(UIState())
     val editProfileState: StateFlow<UIState> = _editProfileState.asStateFlow()
 
+    private val _ownedAvatars = MutableStateFlow<List<AvatarItem>>(emptyList())
+    val ownedAvatars: StateFlow<List<AvatarItem>> = _ownedAvatars.asStateFlow()
+
+    private val _ownedBanners = MutableStateFlow<List<BannerItem>>(emptyList())
+    val ownedBanners: StateFlow<List<BannerItem>> = _ownedBanners.asStateFlow()
+
     fun signOut() {
         userService.signOut()
     }
 
-    fun getCurrentUserInfo(){
+    fun getCurrentUserInfo() {
         viewModelScope.launch {
             _profileState.value = UIState(isLoading = true)
 
@@ -62,11 +70,9 @@ class ProfileViewModel @Inject constructor(
                     _user.value = userResult.data
                     _profileState.value = UIState(isSuccess = true)
                 }
-
                 is Resource.Error -> {
                     _profileState.value = UIState(errorMessage = userResult.message)
                 }
-
                 is Resource.Loading -> {
                     _profileState.value = UIState(isLoading = true)
                 }
@@ -74,75 +80,54 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-    fun editUserInfo(username : String, email : String, age : Int){
-        viewModelScope.launch {
-            val newUserInfo = User(
-                username = username,
-                email = email,
-                age = age,
-                userId = user.value?.userId ?: "",
-                score = user.value?.score ?: 0,
-                points = user.value?.points ?: 0,
-                profilePicture = user.value?.profilePicture ?: "",
-                )
-            _editProfileState.value = UIState(isLoading = true)
-
-            when (val editUserResult = userService.updateUser(newUserInfo)) {
-                is Resource.Success -> {
-                    _user.value = newUserInfo
-                    _editProfileState.value = UIState(isSuccess = true)
-                }
-                is Resource.Error -> {
-                    _editProfileState.value = UIState(errorMessage = editUserResult.message)
-                }
-                is Resource.Loading -> {
-                    _editProfileState.value = UIState(isLoading = true)
-                }
-            }
-        }
-    }
-
-    fun editUserInfoWithPicture(username: String, email: String, age: Int, profilePictureUri: Uri?) {
+    fun saveProfileChanges(
+        username: String,
+        profilePictureUri: Uri?,
+        selectedBannerId: String,
+        selectedAvatarId: String
+    ) {
         viewModelScope.launch {
             _editProfileState.value = UIState(isLoading = true)
-            
+
             try {
-                // Upload new profile picture if provided
-                val profilePictureUrl = if (profilePictureUri != null) {
-                    cloudinaryService.uploadImageToCloudinary(profilePictureUri) ?: user.value?.profilePicture ?: ""
-                } else {
-                    user.value?.profilePicture ?: ""
-                }
-                
-                val newUserInfo = User(
+                val oldUser = user.value ?: return@launch
+
+                val newProfilePictureUrl = profilePictureUri?.let {
+                    cloudinaryService.uploadImageToCloudinary(it)
+                } ?: oldUser.profilePicture
+
+                val updatedUser = oldUser.copy(
                     username = username,
-                    email = email,
-                    age = age,
-                    userId = user.value?.userId ?: "",
-                    score = user.value?.score ?: 0,
-                    points = user.value?.points ?: 0,
-                    profilePicture = profilePictureUrl,
+                    profilePicture = newProfilePictureUrl,
+                    bannerId = selectedBannerId,
+                    avatarId = selectedAvatarId
                 )
-                
-                when (val editUserResult = userService.updateUser(newUserInfo)) {
+
+                when (val result = userService.updateUser(updatedUser)) {
                     is Resource.Success -> {
-                        _user.value = newUserInfo
+                        _user.value = updatedUser
                         _editProfileState.value = UIState(isSuccess = true)
                     }
                     is Resource.Error -> {
-                        _editProfileState.value = UIState(errorMessage = editUserResult.message)
+                        _editProfileState.value = UIState(errorMessage = result.message)
                     }
                     is Resource.Loading -> {
                         _editProfileState.value = UIState(isLoading = true)
                     }
                 }
+
             } catch (e: Exception) {
-                _editProfileState.value = UIState(errorMessage = e.message ?: "Error updating profile")
+                _editProfileState.value = UIState(errorMessage = e.message ?: "Unknown error")
             }
         }
     }
 
     fun clearState() {
         _profileState.value = UIState()
+    }
+
+    fun loadOwnedItems() {
+        // TODO: Replace with Firestore query logic
+        // Expected to fill _ownedAvatars and _ownedBanners with full document objects
     }
 }
