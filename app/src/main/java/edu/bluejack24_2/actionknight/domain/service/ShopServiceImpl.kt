@@ -1,13 +1,11 @@
 package edu.bluejack24_2.actionknight.domain.service
 
 import android.net.Uri
-import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.AvatarItem
 import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
 import edu.bluejack24_2.actionknight.domain.contract.ShopService
-import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import edu.bluejack24_2.actionknight.domain.repository.ShopRepository
 import java.util.UUID
 import javax.inject.Inject

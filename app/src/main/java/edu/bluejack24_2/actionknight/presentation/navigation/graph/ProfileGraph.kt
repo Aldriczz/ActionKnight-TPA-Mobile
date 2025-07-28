@@ -7,6 +7,7 @@ import androidx.navigation.navigation
 import androidx.navigation.toRoute
 import edu.bluejack24_2.actionknight.presentation.navigation.auth.Login
 import edu.bluejack24_2.actionknight.presentation.ui.admin.AdminScreen
+import edu.bluejack24_2.actionknight.presentation.ui.profile.admin_shop.AdminShopScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.EditProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard.LeaderboardScreen
@@ -21,6 +22,7 @@ object ProfileGraph
 @Serializable object Leaderboard
 @Serializable object Shop
 @Serializable object Admin
+@Serializable object AdminShop
 @Serializable data class OtherProfile(val userId: String)
 
 fun NavGraphBuilder.profileGraph(navController: NavHostController){
@@ -97,6 +99,13 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
         composable<Shop> {
             ShopScreen()
         }
+        composable<AdminShop> {
+            AdminShopScreen(
+                onBackClick = {
+                    navController.popBackStack()
+                },
+            )
+        }
         composable<Admin> {
             AdminScreen(
                 onBackClick = {
@@ -104,6 +113,13 @@ fun NavGraphBuilder.profileGraph(navController: NavHostController){
                 },
                 onNavigateToAuth = {
                     navController.navigate(Login) {
+                        popUpTo(Admin) {
+                            inclusive = true
+                        }
+                    }
+                },
+                onNavigateToAdminShop = {
+                    navController.navigate(AdminShop) {
                         popUpTo(Admin) {
                             inclusive = true
                         }

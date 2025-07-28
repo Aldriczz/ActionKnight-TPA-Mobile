@@ -4,30 +4,17 @@ import AdminActivityCard
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.ExitToApp
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
-import edu.bluejack24_2.actionknight.data.model.Activity
-import edu.bluejack24_2.actionknight.data.model.User
-import edu.bluejack24_2.actionknight.presentation.admin.AdminViewModel
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +22,7 @@ import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileViewModel
 fun AdminScreen(
     onBackClick: () -> Unit,
     onNavigateToAuth: () -> Unit,
+    onNavigateToAdminShop: () -> Unit,
     viewModel: AdminViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -65,7 +53,14 @@ fun AdminScreen(
                     }
                 },
                 actions = {
-                    // Add logout button to the top bar
+                    IconButton(onClick = onNavigateToAdminShop) {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = "Admin Shop",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+
                     IconButton(
                         onClick = {
                             profileViewModel.signOut()
