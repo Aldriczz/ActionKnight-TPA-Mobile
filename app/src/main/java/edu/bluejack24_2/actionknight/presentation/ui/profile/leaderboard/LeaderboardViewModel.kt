@@ -3,7 +3,6 @@ package edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import edu.bluejack24_2.actionknight.data.dto.UserDTO
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.UserService
@@ -15,8 +14,8 @@ import javax.inject.Inject
 
 data class LeaderboardUiState(
     val isLoading: Boolean = false,
-    val users: List<UserDTO> = emptyList(),
-    val currentUser: UserDTO? = null,
+    val users: List<User> = emptyList(),
+    val currentUser: User? = null,
     val error: String? = null
 )
 
