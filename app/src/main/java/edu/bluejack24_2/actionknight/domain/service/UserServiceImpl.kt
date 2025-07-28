@@ -1,11 +1,15 @@
 package edu.bluejack24_2.actionknight.domain.service
 
+import android.content.Context
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.viewModelScope
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.GoogleAuthProvider
+import dagger.hilt.android.qualifiers.ApplicationContext
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
@@ -18,7 +22,8 @@ import javax.inject.Inject
 class UserServiceImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val repository: UserRepository,
-    private val cloudinaryService: CloudinaryService
+    private val cloudinaryService: CloudinaryService,
+    @ApplicationContext private val context: Context
 ) : UserService {
 
     override suspend fun signInWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser> {
@@ -137,7 +142,19 @@ class UserServiceImpl @Inject constructor(
         }
     }
 
-    override fun signOut() = auth.signOut()
+    override fun signOut() {
+        // Sign out from Firebase Auth
+        auth.signOut()
+        
+        // Also sign out from Google Sign-In to ensure account selection prompt appears next time
+        val googleSignInOptions = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken("465134901327-ntnqrqb1o5lk3tmo90k3htpaigeasgk1.apps.googleusercontent.com")
+            .requestEmail()
+            .build()
+        
+        val googleSignInClient = GoogleSignIn.getClient(context, googleSignInOptions)
+        googleSignInClient.signOut()
+    }
 
     override suspend fun createUser(user: User): Resource<Unit> {
         return repository.createUser(user)

@@ -1,5 +1,6 @@
 package edu.bluejack24_2.actionknight.presentation.ui.create_activity
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -7,6 +8,7 @@ import com.google.firebase.Timestamp
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
+import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationScheduler
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +36,7 @@ class CreateActivityViewModel @Inject constructor(
                        pointRewards : Int,
                        maxMember: Int,
                        maxGroup: Int,
-
+                       context : Context
     ) {
         viewModelScope.launch {
             _createActivityState.value = UIState(isLoading = true)
@@ -55,6 +57,8 @@ class CreateActivityViewModel @Inject constructor(
             )) {
                 is Resource.Success -> {
                     _createActivityState.value = UIState(isSuccess = true)
+
+                    ActivityNotificationScheduler.createActivityReminder(context, result.data!!)
                 }
                 is Resource.Error -> {
                     _createActivityState.value = UIState(errorMessage = result.message)

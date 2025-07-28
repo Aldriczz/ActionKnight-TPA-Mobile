@@ -74,6 +74,12 @@ dependencies {
     //oauth
     implementation("com.google.android.gms:play-services-auth:20.7.0")
 
+    //biometric
+    implementation("androidx.biometric:biometric:1.1.0")
+
+    //notifications
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
+
     implementation ("com.cloudinary:cloudinary-android:3.0.2")
 
     //gmaps

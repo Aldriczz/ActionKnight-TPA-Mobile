@@ -62,6 +62,27 @@ class LoginViewModel @Inject constructor(
         }
     }
 
+    fun loginWithBiometric(email: String, password: String) {
+        android.util.Log.d("LoginViewModel", "loginWithBiometric called with email=$email")
+        viewModelScope.launch {
+            _loginState.value = UIState(isLoading = true)
+
+            when (val result = userService.signInWithEmailAndPassword(email, password)) {
+                is Resource.Success -> {
+                    android.util.Log.d("LoginViewModel", "Biometric login successful")
+                    _loginState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    android.util.Log.e("LoginViewModel", "Biometric login failed: ${result.message}")
+                    _loginState.value = UIState(errorMessage = result.message)
+                }
+                is Resource.Loading -> {
+                    _loginState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
     private fun validateLoginInput(email: String, password: String): String? {
         if (email.isEmpty()) {
             return "Email cannot be empty"

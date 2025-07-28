@@ -17,7 +17,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import edu.bluejack24_2.actionknight.presentation.component.biometric.BiometricDebugPanel
+import edu.bluejack24_2.actionknight.presentation.component.biometric.BiometricLoginButton
 import edu.bluejack24_2.actionknight.presentation.ui.components.GoogleSignInLauncher
+import edu.bluejack24_2.actionknight.presentation.component.biometric.BiometricSavePrompt
 import edu.bluejack24_2.actionknight.ui.theme.ActionKnightTheme
 
 @Composable
@@ -29,6 +32,10 @@ fun LoginScreen(
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var showErrorDialog by remember { mutableStateOf(false) }
+    var showBiometricSavePrompt by remember { mutableStateOf(false) }
+    var savedEmail by remember { mutableStateOf("") }
+    var savedPassword by remember { mutableStateOf("") }
+    var biometricRefreshTrigger by remember { mutableStateOf(0) }
 
     val loginViewModel: LoginViewModel = hiltViewModel()
     val state = loginViewModel.loginState.collectAsState().value
@@ -43,6 +50,12 @@ fun LoginScreen(
 
     LaunchedEffect(state) {
         if (state.isSuccess) {
+            if (email.isNotBlank() && password.isNotBlank()) {
+                savedEmail = email
+                savedPassword = password
+                showBiometricSavePrompt = true
+                android.util.Log.d("LoginScreen", "Setting showBiometricSavePrompt = true")
+            }
             loginViewModel.clearState()
             onNavigateToMain()
         }
@@ -235,6 +248,28 @@ fun LoginScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            BiometricLoginButton(
+                onSuccess = { biometricEmail, biometricPassword ->
+                    loginViewModel.loginWithBiometric(biometricEmail, biometricPassword)
+                },
+                onError = { errorMessage ->
+                    loginViewModel.showError(errorMessage)
+                },
+                isEnabled = !state.isLoading,
+                refreshKey = biometricRefreshTrigger
+            )
+
+            Spacer(Modifier.height(8.dp))
+
+            BiometricDebugPanel(
+                refreshKey = biometricRefreshTrigger,
+                onCredentialsCleared = {
+                    biometricRefreshTrigger += 1
+                }
+            )
+
+            Spacer(Modifier.height(12.dp))
+
             GoogleSignInLauncher(
                 buttonText = "Continue with Google",
                 isLoading = state.isLoading,
@@ -299,6 +334,27 @@ fun LoginScreen(
                     )
                 }
             }
+        }
+        
+        if (showBiometricSavePrompt) {
+            android.util.Log.d("LoginScreen", "Showing BiometricSavePrompt")
+            BiometricSavePrompt(
+                email = savedEmail,
+                password = savedPassword,
+                onSaveSuccess = {
+                    showBiometricSavePrompt = false
+                    biometricRefreshTrigger += 1
+                    onNavigateToMain()
+                },
+                onSaveError = { errorMessage ->
+                    showBiometricSavePrompt = false
+                    onNavigateToMain()
+                },
+                onDismiss = {
+                    showBiometricSavePrompt = false
+                    onNavigateToMain()
+                }
+            )
         }
     }
 }
