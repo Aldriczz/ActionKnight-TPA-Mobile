@@ -40,6 +40,15 @@ class ProfileViewModel @Inject constructor(
     private val _ownedBanners = MutableStateFlow<List<BannerItem>>(emptyList())
     val ownedBanners: StateFlow<List<BannerItem>> = _ownedBanners.asStateFlow()
 
+    private val _selectedAvatarUrl = MutableStateFlow<String?>(null)
+    val selectedAvatarUrl: StateFlow<String?> = _selectedAvatarUrl.asStateFlow()
+
+    private val _selectedBannerUrl = MutableStateFlow<String?>(null)
+    val selectedBannerUrl: StateFlow<String?> = _selectedBannerUrl.asStateFlow()
+
+    private val _avatarBannerState = MutableStateFlow(UIState())
+    val avatarBannerState: StateFlow<UIState> = _avatarBannerState.asStateFlow()
+
     fun signOut() {
         userService.signOut()
     }
@@ -51,6 +60,7 @@ class ProfileViewModel @Inject constructor(
             when (val userResult = userService.getCurrentUserInfo()) {
                 is Resource.Success -> {
                     _user.value = userResult.data
+                    loadUserAvatarAndBanner(userResult.data)
                     _profileState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {
@@ -70,6 +80,7 @@ class ProfileViewModel @Inject constructor(
             when (val userResult = userService.getUserById(userId)) {
                 is Resource.Success -> {
                     _user.value = userResult.data
+                    loadUserAvatarAndBanner(userResult.data)
                     _profileState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {
@@ -81,6 +92,54 @@ class ProfileViewModel @Inject constructor(
             }
         }
     }
+
+    private fun loadUserAvatarAndBanner(user: User?) {
+        user?.let {
+            viewModelScope.launch {
+                _avatarBannerState.value = UIState(isLoading = true)
+
+                try {
+                    if (it.avatarId != "") {
+                        when (val avatarResult = shopService.getAvatar(it.avatarId)) {
+                            is Resource.Success -> {
+                                _selectedAvatarUrl.value = avatarResult.data
+                            }
+                            is Resource.Error -> {
+                                _selectedAvatarUrl.value = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753695886/vgjnme28swzzzjtlprww.png"
+                            }
+                            is Resource.Loading -> {
+                            }
+                        }
+                    } else {
+                        _selectedAvatarUrl.value = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753695886/vgjnme28swzzzjtlprww.png"
+                    }
+
+                    if (it.bannerId != "") {
+                        when (val bannerResult = shopService.getBanner(it.bannerId)) {
+                            is Resource.Success -> {
+                                _selectedBannerUrl.value = bannerResult.data
+                            }
+                            is Resource.Error -> {
+                                _selectedBannerUrl.value = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753696047/wxtvyss2inldu5ndhqiw.png"
+                            }
+                            is Resource.Loading -> {
+                            }
+                        }
+                    } else {
+                        _selectedBannerUrl.value = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753696047/wxtvyss2inldu5ndhqiw.png"
+                    }
+
+                    _avatarBannerState.value = UIState(isSuccess = true)
+
+                } catch (e: Exception) {
+                    _selectedAvatarUrl.value = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753695886/vgjnme28swzzzjtlprww.png"
+                    _selectedBannerUrl.value = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753696047/wxtvyss2inldu5ndhqiw.png"
+                    _avatarBannerState.value = UIState(isSuccess = true)
+                }
+            }
+        }
+    }
+
 
     fun saveProfileChanges(
         username: String,
@@ -110,6 +169,8 @@ class ProfileViewModel @Inject constructor(
                 when (val result = userService.updateUser(updatedUser)) {
                     is Resource.Success -> {
                         _user.value = updatedUser
+                        // Reload avatar and banner after update
+                        loadUserAvatarAndBanner(updatedUser)
                         _editProfileState.value = UIState(isSuccess = true)
                     }
                     is Resource.Error -> {
@@ -126,10 +187,11 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
-
-
     fun clearState() {
         _profileState.value = UIState()
+        _selectedAvatarUrl.value = null
+        _selectedBannerUrl.value = null
+        _avatarBannerState.value = UIState()
     }
 
     fun loadOwnedItems() {

@@ -111,18 +111,30 @@ class ShopRepositoryImpl @Inject constructor(
 
     override suspend fun getAvatar(avatarId: String): Resource<String> {
         return try {
-            val document = firestore.collection("ownedAvatars")
+            val ownedAvatarDocument = firestore.collection("ownedAvatars")
                 .document(avatarId)
                 .get()
                 .await()
 
-            if (document.exists()) {
-                val avatar = document.toObject(OwnedAvatar::class.java)
-                avatar?.let {
-                    Resource.Success(it.avatarId)
-                } ?: Resource.Error("Failed to parse avatar data")
+            if (ownedAvatarDocument.exists()) {
+                val ownedAvatar = ownedAvatarDocument.toObject(OwnedAvatar::class.java)
+                ownedAvatar?.let { owned ->
+                    val avatarBorderDocument = firestore.collection("avatarBorders")
+                        .document(owned.avatarId)
+                        .get()
+                        .await()
+
+                    if (avatarBorderDocument.exists()) {
+                        val avatarBorder = avatarBorderDocument.toObject(AvatarItem::class.java)
+                        avatarBorder?.let { border ->
+                            Resource.Success(border.pictureUrl)
+                        } ?: Resource.Error("Failed to parse avatar border data")
+                    } else {
+                        Resource.Error("Avatar border not found")
+                    }
+                } ?: Resource.Error("Failed to parse owned avatar data")
             } else {
-                Resource.Error("avatar not found")
+                Resource.Error("Owned avatar not found")
             }
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error fetching avatar")
@@ -131,18 +143,30 @@ class ShopRepositoryImpl @Inject constructor(
 
     override suspend fun getBanner(bannerId: String): Resource<String> {
         return try {
-            val document = firestore.collection("ownedBanners")
+            val ownedBannerDocument = firestore.collection("ownedBanners")
                 .document(bannerId)
                 .get()
                 .await()
 
-            if (document.exists()) {
-                val banner = document.toObject(OwnedBanner::class.java)
-                banner?.let {
-                    Resource.Success(it.bannerId)
-                } ?: Resource.Error("Failed to parse banner data")
+            if (ownedBannerDocument.exists()) {
+                val ownedBanner = ownedBannerDocument.toObject(OwnedBanner::class.java)
+                ownedBanner?.let { owned ->
+                    val bannerDocument = firestore.collection("banners")
+                        .document(owned.bannerId)
+                        .get()
+                        .await()
+
+                    if (bannerDocument.exists()) {
+                        val banner = bannerDocument.toObject(BannerItem::class.java)
+                        banner?.let { bannerItem ->
+                            Resource.Success(bannerItem.pictureUrl)
+                        } ?: Resource.Error("Failed to parse banner data")
+                    } else {
+                        Resource.Error("Banner not found")
+                    }
+                } ?: Resource.Error("Failed to parse owned banner data")
             } else {
-                Resource.Error("banner not found")
+                Resource.Error("Owned banner not found")
             }
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error fetching banner")

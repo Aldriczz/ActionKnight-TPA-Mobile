@@ -1,6 +1,5 @@
 package edu.bluejack24_2.actionknight.presentation.ui.profile
 
-import android.service.autofill.OnClickAction
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +38,9 @@ fun ProfileScreen(
     val profileViewModel: ProfileViewModel = hiltViewModel()
     val user by profileViewModel.user.collectAsState()
     val state = profileViewModel.profileState.collectAsState().value
+    val selectedAvatarUrl by profileViewModel.selectedAvatarUrl.collectAsState()
+    val selectedBannerUrl by profileViewModel.selectedBannerUrl.collectAsState()
+    val avatarBannerState = profileViewModel.avatarBannerState.collectAsState().value
 
     val isOwnProfile = userId == null
     val isOtherProfile = userId != null
@@ -49,8 +51,6 @@ fun ProfileScreen(
     var age by remember { mutableStateOf<Int?>(null) }
     var score by remember { mutableStateOf(0) }
     var points by remember { mutableStateOf(0) }
-    var bannerUrl by remember { mutableStateOf("") }
-    var avatarUrl by remember { mutableStateOf("") }
 
     LaunchedEffect(userId) {
         if (isOwnProfile) {
@@ -72,11 +72,11 @@ fun ProfileScreen(
         age = user?.age
         score = user?.score ?: 0
         points = user?.points ?: 0
-//        bannerUrl = user?.bannerUrl ?: ""
-//        avatarUrl = user?.avatarUrl ?: ""
     }
 
-    if (state.errorMessage != null) {
+    if (state.errorMessage != null || avatarBannerState.errorMessage != null) {
+        val errorMessage = state.errorMessage ?: avatarBannerState.errorMessage
+
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -103,7 +103,7 @@ fun ProfileScreen(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = state.errorMessage.toString(),
+                        text = errorMessage.toString(),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onErrorContainer
                     )
@@ -134,24 +134,12 @@ fun ProfileScreen(
                 .height(200.dp)
         ) {
             Image(
-                painter = rememberAsyncImagePainter(bannerUrl),
+                painter = rememberAsyncImagePainter(
+                    selectedBannerUrl ?: ""
+                ),
                 contentDescription = "Profile Banner",
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Black.copy(alpha = 0.3f),
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.5f)
-                            )
-                        )
-                    )
             )
 
             Row(
@@ -246,8 +234,7 @@ fun ProfileScreen(
                 Box(
                     modifier = Modifier
                         .size(120.dp)
-                        .background(MaterialTheme.colorScheme.surface, CircleShape)
-                        .border(6.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                        .background(MaterialTheme.colorScheme.surface, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -259,19 +246,17 @@ fun ProfileScreen(
                         contentScale = ContentScale.Crop
                     )
 
-//                    user?.avatarUrl?.let { avatarUrl ->
-//                        Image(
-//                            painter = rememberAsyncImagePainter(avatarUrl),
-//                            contentDescription = "Avatar Frame",
-//                            modifier = Modifier
-//                                .size(108.dp)
-//                                .clip(CircleShape),
-//                            contentScale = ContentScale.Crop
-//                        )
-//                    }
+                    selectedAvatarUrl?.let { avatarUrl ->
+                        Image(
+                            painter = rememberAsyncImagePainter(avatarUrl),
+                            contentDescription = "Avatar Frame",
+                            modifier = Modifier
+                                .size(120.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
                 }
             }
-
 
             Text(
                 text = username,
@@ -360,7 +345,7 @@ fun ProfileScreen(
             Spacer(modifier = Modifier.height(24.dp))
         }
 
-        if (state.isLoading) {
+        if (state.isLoading || avatarBannerState.isLoading) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
