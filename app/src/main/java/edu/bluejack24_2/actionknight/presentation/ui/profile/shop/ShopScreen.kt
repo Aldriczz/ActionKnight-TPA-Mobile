@@ -188,7 +188,7 @@ fun ShopScreen(
                 selectedAvatarItem = selectedAvatarItem,
                 selectedBannerItem = selectedBannerItem,
                 purchaseState = purchaseState,
-                userCoins = user?.points ?: 0,
+                userpoints = user?.points ?: 0,
                 onDismiss = { viewModel.closePurchaseModal() },
                 onPurchaseAvatar = { viewModel.purchaseAvatarBorder() },
                 onPurchaseBanner = { viewModel.purchaseBanner() }
@@ -202,7 +202,7 @@ fun PurchaseModal(
     selectedAvatarItem: ShopAvatarItem?,
     selectedBannerItem: ShopBannerItem?,
     purchaseState: edu.bluejack24_2.actionknight.presentation.ui.state.UIState,
-    userCoins: Int,
+    userpoints: Int,
     onDismiss: () -> Unit,
     onPurchaseAvatar: () -> Unit,
     onPurchaseBanner: () -> Unit
@@ -225,7 +225,7 @@ fun PurchaseModal(
         }
         else -> Triple(0, "", "")
     }
-    val canAfford = userCoins >= itemPrice
+    val canAfford = userpoints >= itemPrice
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -305,7 +305,6 @@ fun PurchaseModal(
 
                 Spacer(modifier = Modifier.height(8.dp))
 
-                // Item type
                 Text(
                     text = if (isAvatar) "Avatar Border" else "Banner",
                     style = MaterialTheme.typography.bodyMedium,
@@ -314,7 +313,6 @@ fun PurchaseModal(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Price and coins info
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -335,7 +333,7 @@ fun PurchaseModal(
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Text(
-                                text = "$itemPrice coins",
+                                text = "$itemPrice points",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.tertiary
@@ -350,11 +348,11 @@ fun PurchaseModal(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Your coins:",
+                                text = "Your points:",
                                 style = MaterialTheme.typography.bodyLarge
                             )
                             Text(
-                                text = "$userCoins coins",
+                                text = "$userpoints points",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
                                 color = if (canAfford) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
@@ -391,7 +389,7 @@ fun PurchaseModal(
                         )
                     ) {
                         Text(
-                            text = "Insufficient coins! You need ${itemPrice - userCoins} more coins.",
+                            text = "Insufficient points! You need ${itemPrice - userpoints} more points.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(16.dp),
@@ -427,7 +425,7 @@ fun PurchaseModal(
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Purchase for $itemPrice coins")
+                        Text("Purchase for $itemPrice points")
                     }
                 }
 
@@ -624,7 +622,7 @@ fun AvatarBorderCard(
                     )
                 } else {
                     Text(
-                        text = "${avatarItem.price} coins",
+                        text = "${avatarItem.price} points",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.tertiary,
                         fontWeight = FontWeight.Bold
@@ -759,7 +757,7 @@ fun BannerCard(
                         )
                     } else {
                         Text(
-                            text = "${bannerItem.price} coins",
+                            text = "${bannerItem.price} points",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.tertiary,
                             fontWeight = FontWeight.Bold
