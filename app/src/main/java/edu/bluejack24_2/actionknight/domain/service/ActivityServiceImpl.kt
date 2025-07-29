@@ -333,4 +333,8 @@ class ActivityServiceImpl @Inject constructor(
             }
         }
     }
+
+    override suspend fun getActivityReportPhotosList(activityId: String): Resource<List<String>> {
+        return repository.getActivityReportPhotosList(activityId)
+    }
 }

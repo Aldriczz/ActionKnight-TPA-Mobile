@@ -83,6 +83,12 @@ class ActivityViewModel @Inject constructor(
     private val _getUserGroupState = MutableStateFlow(UIState())
     val getUserGroupState: StateFlow<UIState> = _getUserGroupState.asStateFlow()
 
+    private val _activityPhotos = MutableStateFlow<List<String>>(emptyList())
+    val activityPhotos: StateFlow<List<String>> = _activityPhotos.asStateFlow()
+
+    private val _getPhotosState = MutableStateFlow(UIState())
+    val getPhotosState: StateFlow<UIState> = _getPhotosState.asStateFlow()
+
     fun joinActivityGroup(activityId:String, groupNumber: Int){
         viewModelScope.launch {
             _joinGroupState.value = UIState(isLoading = true)
@@ -96,6 +102,25 @@ class ActivityViewModel @Inject constructor(
                 }
                 is Resource.Loading -> {
                     _joinGroupState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun getActivityPhotos(activityId: String) {
+        viewModelScope.launch {
+            _getPhotosState.value = UIState(isLoading = true)
+
+            when (val photosResult = activityService.getActivityReportPhotosList(activityId)) {
+                is Resource.Success -> {
+                    _activityPhotos.value = photosResult.data ?: emptyList()
+                    _getPhotosState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _getPhotosState.value = UIState(errorMessage = photosResult.message)
+                }
+                is Resource.Loading -> {
+                    _getPhotosState.value = UIState(isLoading = true)
                 }
             }
         }
@@ -355,5 +380,7 @@ class ActivityViewModel @Inject constructor(
         _getUserGroupState.value = UIState()
         _userState.value = UIState()
         _submitReportState.value = UIState()
+        _getPhotosState.value = UIState()
+        _activityPhotos.value = emptyList()
     }
 }

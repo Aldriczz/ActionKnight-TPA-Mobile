@@ -6,11 +6,15 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -29,9 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.presentation.ui.activity.ActivityViewModel
@@ -43,9 +49,11 @@ import java.util.Date
 fun DetailTabContent(
     activity: Activity,
     activityViewModel: ActivityViewModel,
+    activityPhotos: List<String> = emptyList()
 ) {
     val currentUserState = remember { mutableStateOf<User?>(null) }
     val isBeforeStartDate = Date().before(activity.startDatetime.toDate())
+    val isAfterEndDate = Date().after(activity.endDatetime.toDate())
 
     LaunchedEffect(Unit) {
         currentUserState.value = activityViewModel.userService.getCurrentUserInfo().data as User?
@@ -66,7 +74,7 @@ fun DetailTabContent(
 
             if(isBeforeStartDate){
                 val context = LocalContext.current
-                
+
                 Button(
                     onClick = {
                         if (!isJoined) {
@@ -218,10 +226,61 @@ fun DetailTabContent(
 
             Spacer(Modifier.height(32.dp))
 
-            Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                EnhancedSectionWithText("Activity Description", activity.description)
-                EnhancedSectionWithText("Activity Goals", activity.goals)
-                EnhancedSectionWithText("Qualifications", activity.qualifications)
+            if (isAfterEndDate && activityPhotos.isNotEmpty()) {
+                Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                    Text(
+                        text = "Activity Photos",
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(bottom = 8.dp)
+                    )
+
+                    LazyVerticalGrid(
+                        columns = GridCells.Fixed(2),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.height(((activityPhotos.size / 2 + activityPhotos.size % 2) * 200).dp)
+                    ) {
+                        items(activityPhotos) { photoUrl ->
+                            Box(
+                                modifier = Modifier
+                                    .aspectRatio(1f)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                            ) {
+                                AsyncImage(
+                                    model = photoUrl,
+                                    contentDescription = "Activity Photo",
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (!isAfterEndDate) {
+                Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                    EnhancedSectionWithText("Activity Description", activity.description)
+                    EnhancedSectionWithText("Activity Goals", activity.goals)
+                    EnhancedSectionWithText("Qualifications", activity.qualifications)
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(MaterialTheme.colorScheme.surface)
+                        .padding(20.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = "Activity completed - No photos available yet",
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                        fontWeight = FontWeight.Medium
+                    )
+                }
             }
 
             Spacer(Modifier.height(24.dp))

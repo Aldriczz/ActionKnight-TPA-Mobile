@@ -69,6 +69,7 @@ fun ActivityScreen(
     val leaveActivityState = activityViewModel.leaveActivityState.collectAsState().value
     val acceptReportState = activityViewModel.acceptReportState.collectAsState().value
     val submitReportState = activityViewModel.submitReportState.collectAsState().value
+    val activityPhotos by activityViewModel.activityPhotos.collectAsState()
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -159,6 +160,17 @@ fun ActivityScreen(
             activityViewModel.getUserGroup(uid, user!!.userId)
         }
         activityViewModel.getActivityMembers(uid)
+    }
+
+    LaunchedEffect(activity) {
+        if (activity != null) {
+            val currentTime = System.currentTimeMillis()
+            val endTime = activity!!.endDatetime.toDate().time
+
+            if (currentTime > endTime) {
+                activityViewModel.getActivityPhotos(uid)
+            }
+        }
     }
 
     LaunchedEffect(submitReportState.isSuccess) {
@@ -306,6 +318,7 @@ fun ActivityScreen(
                             0 -> DetailTabContent(
                                 activity = activity!!,
                                 activityViewModel = activityViewModel,
+                                activityPhotos = activityPhotos
                             )
                             1 -> MembersTabContent(
                                 activity = activity!!,

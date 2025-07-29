@@ -45,4 +45,5 @@ interface ActivityRepository {
     suspend fun getCompletedActivities(): Resource<List<Activity>>
 
     suspend fun getActivityGroups(activityId: String): Resource<List<ActivityGroup>>
+    suspend fun getActivityReportPhotosList(activityId: String): Resource<List<String>>
 }

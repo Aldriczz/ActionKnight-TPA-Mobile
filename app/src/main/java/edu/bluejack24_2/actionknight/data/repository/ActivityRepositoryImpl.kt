@@ -546,4 +546,25 @@ class ActivityRepositoryImpl @Inject constructor(
             Resource.Error(e.message ?: "Error fetching completed activities")
         }
     }
+
+    override suspend fun getActivityReportPhotosList(activityId: String): Resource<List<String>> {
+        return try {
+            val snapshot = firestore.collection("activityGroups")
+                .whereEqualTo("activtyId", activityId)
+                .get()
+                .await()
+
+            if (snapshot.isEmpty) {
+                return Resource.Success(emptyList())
+            }
+
+            val photoUrls = snapshot.documents.mapNotNull { doc ->
+                doc.toObject(ActivityGroup::class.java)?.photoUrl?.takeIf { it.isNotEmpty() }
+            }
+
+            Resource.Success(photoUrls)
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error retrieving activity report photos list")
+        }
+    }
 }

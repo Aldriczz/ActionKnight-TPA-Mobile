@@ -46,4 +46,5 @@ interface ActivityService {
     suspend fun getActivitiesByDate(date: com.google.firebase.Timestamp): Resource<List<Activity>>
     
     suspend fun getCompletedActivities(): Resource<List<Activity>>
+    suspend fun getActivityReportPhotosList(activityId: String): Resource<List<String>>
 }
