@@ -169,57 +169,71 @@ fun LeaderboardScreen(
             }
 
             uiState.users.isNotEmpty() -> {
-                TopThreePodium(
-                    users = uiState.users.take(3),
-                    modifier = Modifier.padding(bottom = 24.dp),
-                    onUserClick = { userId ->
-                        if (userId != uiState.currentUser?.userId) {
-                            onNavigateToOtherProfile(userId)
-                        }
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        TopThreePodium(
+                            users = uiState.users.take(3),
+                            modifier = Modifier.padding(bottom = 24.dp),
+                            onUserClick = { userId ->
+                                if (userId != uiState.currentUser?.userId) {
+                                    onNavigateToOtherProfile(userId)
+                                }
+                            }
+                        )
                     }
-                )
 
-                uiState.currentUser?.let { currentUser ->
-                    val currentUserRank = uiState.users.indexOfFirst { it.userId == currentUser.userId } + 1
-                    if (currentUserRank > 3) {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(bottom = 16.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp)
-                            ) {
-                                Text(
-                                    text = "Your Position",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier.padding(bottom = 8.dp)
-                                )
+                    uiState.currentUser?.let { currentUser ->
+                        val currentUserRank = uiState.users.indexOfFirst { it.userId == currentUser.userId } + 1
+                        if (currentUserRank > 3) {
+                            item {
+                                Card(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(bottom = 16.dp),
+                                    colors = CardDefaults.cardColors(
+                                        containerColor = MaterialTheme.colorScheme.primaryContainer
+                                    ),
+                                    shape = RoundedCornerShape(12.dp)
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(16.dp)
+                                    ) {
+                                        Text(
+                                            text = "Your Position",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            fontWeight = FontWeight.Bold,
+                                            modifier = Modifier.padding(bottom = 8.dp)
+                                        )
 
-                                LeaderboardItem(
-                                    user = currentUser,
-                                    rank = currentUserRank,
-                                    isCurrentUser = true,
-                                    onUserClick = onNavigateToOtherProfile
-                                )
+                                        LeaderboardItem(
+                                            user = currentUser,
+                                            rank = currentUserRank,
+                                            isCurrentUser = true,
+                                            onUserClick = onNavigateToOtherProfile
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
-                }
 
-                val displayedInPodium = minOf(3, uiState.users.size)
-                val remainingUsers = uiState.users.drop(displayedInPodium)
+                    val displayedInPodium = minOf(3, uiState.users.size)
+                    val remainingUsers = uiState.users.drop(displayedInPodium)
 
-                if (remainingUsers.isNotEmpty()) {
-                    LazyColumn(
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    if (remainingUsers.isNotEmpty()) {
+                        item {
+                            Text(
+                                text = "Rankings",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                fontWeight = FontWeight.Bold,
+                                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
+                            )
+                        }
+                        
                         itemsIndexed(remainingUsers) { index, user ->
                             val actualRank = displayedInPodium + index + 1
                             val isCurrentUser = uiState.currentUser?.userId == user.userId
@@ -234,6 +248,10 @@ fun LeaderboardScreen(
                                     }
                                 }
                             )
+                        }
+                        
+                        item {
+                            Spacer(modifier = Modifier.height(16.dp))
                         }
                     }
                 }

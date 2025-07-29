@@ -84,12 +84,17 @@ fun EditProfileScreen(
         }
     }.value
 
-    val currentDisplayAvatarUrl = remember(tempSelectedAvatarId, selectedAvatarUrl, ownedAvatars) {
+    val currentDisplayAvatarUrl = remember(tempSelectedAvatarId, selectedAvatarUrl, ownedAvatars, selectedAvatarId) {
         derivedStateOf {
-            if (tempSelectedAvatarId.isNotEmpty()) {
-                ownedAvatars.find { it.avatarId == tempSelectedAvatarId }?.pictureUrl
+            val currentAvatarId = if (tempSelectedAvatarId.isNotEmpty()) tempSelectedAvatarId else selectedAvatarId
+            
+            if (currentAvatarId == "be422815-80ae-47a3-b421-7a401d24455a") {
+                "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753695886/vgjnme28swzzzjtlprww.png"
+            } else if (currentAvatarId.isNotEmpty()) {
+                ownedAvatars.find { it.avatarId == currentAvatarId }?.pictureUrl 
+                    ?: "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753695886/vgjnme28swzzzjtlprww.png"
             } else {
-                selectedAvatarUrl
+                selectedAvatarUrl ?: "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753695886/vgjnme28swzzzjtlprww.png"
             }
         }
     }.value
@@ -267,14 +272,35 @@ fun EditProfileScreen(
                             contentScale = ContentScale.Crop
                         )
 
-                        currentDisplayAvatarUrl?.let { avatarUrl ->
-                            Image(
-                                painter = rememberAsyncImagePainter(avatarUrl),
-                                contentDescription = "Avatar Frame",
-                                modifier = Modifier.size(90.dp),
-                                contentScale = ContentScale.Fit
+                        Image(
+                            painter = rememberAsyncImagePainter(currentDisplayAvatarUrl),
+                            contentDescription = "Avatar Frame",
+                            modifier = Modifier.size(90.dp),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            selectedProfilePictureUri = null
+                            photoProfileUrl = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753696158/gnxvhysvcxvqpkx7nj6m.png"
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopStart)
+                            .offset(x = (-12).dp, y = (-12).dp)
+                            .size(28.dp)
+                            .background(
+                                MaterialTheme.colorScheme.error,
+                                CircleShape
                             )
-                        }
+                            .zIndex(3f)
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = "Remove Profile Picture",
+                            tint = MaterialTheme.colorScheme.onError,
+                            modifier = Modifier.size(14.dp)
+                        )
                     }
 
                     IconButton(
@@ -284,19 +310,19 @@ fun EditProfileScreen(
                         },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
-                            .offset(x = 8.dp, y = 8.dp)
-                            .size(32.dp)
+                            .offset(x = 12.dp, y = 12.dp)
+                            .size(28.dp)
                             .background(
                                 MaterialTheme.colorScheme.primary,
                                 CircleShape
                             )
-                            .zIndex(2f)
+                            .zIndex(3f)
                     ) {
                         Icon(
                             Icons.Default.Edit,
                             contentDescription = "Change Avatar",
                             tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }
@@ -473,7 +499,8 @@ fun EditProfileScreen(
                                 age = if (age.isNotBlank()) age.toInt() else 0,
                                 profilePictureUri = selectedProfilePictureUri,
                                 selectedBannerId = if (tempSelectedBannerId.isNotEmpty()) tempSelectedBannerId else selectedBannerId,
-                                selectedAvatarId = if (tempSelectedAvatarId.isNotEmpty()) tempSelectedAvatarId else selectedAvatarId
+                                selectedAvatarId = if (tempSelectedAvatarId.isNotEmpty()) tempSelectedAvatarId else selectedAvatarId,
+                                profilePictureUrl = if (selectedProfilePictureUri == null && photoProfileUrl == "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753696158/gnxvhysvcxvqpkx7nj6m.png") photoProfileUrl else null
                             )
                         }
                     },

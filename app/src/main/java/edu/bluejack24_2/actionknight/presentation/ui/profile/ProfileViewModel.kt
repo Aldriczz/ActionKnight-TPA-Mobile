@@ -155,7 +155,8 @@ class ProfileViewModel @Inject constructor(
         age: Int,
         profilePictureUri: Uri?,
         selectedBannerId: String,
-        selectedAvatarId: String
+        selectedAvatarId: String,
+        profilePictureUrl: String? = null
     ) {
         viewModelScope.launch {
             _editProfileState.value = UIState(isLoading = true)
@@ -180,9 +181,11 @@ class ProfileViewModel @Inject constructor(
                     }
                 }
 
-                val newProfilePictureUrl = profilePictureUri?.let {
-                    cloudinaryService.uploadImageToCloudinary(it)
-                } ?: oldUser.profilePicture
+                val newProfilePictureUrl = when {
+                    profilePictureUri != null -> cloudinaryService.uploadImageToCloudinary(profilePictureUri)
+                    profilePictureUrl != null -> profilePictureUrl
+                    else -> oldUser.profilePicture
+                }
 
                 val finalSelectedAvatarId = if (selectedAvatarId.isEmpty()) {
                     "be422815-80ae-47a3-b421-7a401d24455a"
@@ -198,7 +201,7 @@ class ProfileViewModel @Inject constructor(
                 val updatedUser = oldUser.copy(
                     username = username,
                     age = age,
-                    profilePicture = newProfilePictureUrl,
+                    profilePicture = newProfilePictureUrl!!,
                     bannerId = finalSelectedBannerId,
                     avatarId = finalSelectedAvatarId
                 )
