@@ -20,4 +20,7 @@ interface UserService {
     suspend fun checkUserPoints(userId: String): Resource<Int>
     suspend fun deductPoints(userId: String, amount: Int): Resource<String>
     fun signOut()
+    suspend fun getMonthlyLeaderboard(): Resource<List<User>>
+    suspend fun getWeeklyLeaderboard(): Resource<List<User>>
+    suspend fun getDailyLeaderboard(): Resource<List<User>>
 }

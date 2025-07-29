@@ -9,4 +9,7 @@ interface UserRepository {
     suspend fun getUserById(userId: String): Resource<User>
     suspend fun getAllUsersSortedByScore(): Resource<List<User>>
     suspend fun checkUsernameExists(username: String): Resource<Boolean>
+    suspend fun getMonthlyLeaderboard(): Resource<List<User>>
+    suspend fun getWeeklyLeaderboard(): Resource<List<User>>
+    suspend fun getDailyLeaderboard(): Resource<List<User>>
 }

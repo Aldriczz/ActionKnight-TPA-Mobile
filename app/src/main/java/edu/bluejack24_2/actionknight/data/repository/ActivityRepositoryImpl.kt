@@ -8,6 +8,7 @@ import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.data.model.ScoreRecord
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
@@ -439,6 +440,7 @@ class ActivityRepositoryImpl @Inject constructor(
             val pointRewards = activitySnapshot?.pointRewards ?: 0
 
             var successCount = 0
+            val currentTimestamp = System.currentTimeMillis()
             groupMembers.forEach { member ->
                 val userId = member.userId
 
@@ -452,7 +454,23 @@ class ActivityRepositoryImpl @Inject constructor(
 
                             when(userRepository.updateUser(user)) {
                                 is Resource.Success -> {
-                                    successCount++
+                                    try {
+                                        val scoreRecord = ScoreRecord(
+                                            userId = userId,
+                                            pointsObtained = pointRewards,
+                                            timestamp = currentTimestamp
+                                        )
+
+                                        firestore.collection("scoreRecords")
+                                            .document(scoreRecord.recordId)
+                                            .set(scoreRecord)
+                                            .await()
+
+                                        successCount++
+                                        Log.d("debug", "Created ScoreRecord for user $userId: +$pointRewards points")
+                                    } catch (e: Exception) {
+                                        Log.e("debug", "Failed to create ScoreRecord for user $userId", e)
+                                    }
                                 }
                                 is Resource.Error -> {
                                 }

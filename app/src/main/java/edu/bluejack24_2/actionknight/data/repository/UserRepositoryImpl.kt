@@ -3,9 +3,11 @@ package edu.bluejack24_2.actionknight.data.repository
 import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
 import edu.bluejack24_2.actionknight.data.model.Resource
+import edu.bluejack24_2.actionknight.data.model.ScoreRecord
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import kotlinx.coroutines.tasks.await
+import java.util.Calendar
 import javax.inject.Inject
 
 class UserRepositoryImpl @Inject constructor(
@@ -89,6 +91,159 @@ class UserRepositoryImpl @Inject constructor(
         } catch (e: Exception) {
             Log.w("Firestore", "Error checking username existence", e)
             Resource.Error(e.message ?: "Error checking username availability")
+        }
+    }
+
+    override suspend fun getDailyLeaderboard(): Resource<List<User>> {
+        return try {
+            val calendar = Calendar.getInstance()
+            calendar.set(Calendar.HOUR_OF_DAY, 0)
+            calendar.set(Calendar.MINUTE, 0)
+            calendar.set(Calendar.SECOND, 0)
+            calendar.set(Calendar.MILLISECOND, 0)
+            val startOfDay = calendar.timeInMillis
+
+            calendar.set(Calendar.HOUR_OF_DAY, 23)
+            calendar.set(Calendar.MINUTE, 59)
+            calendar.set(Calendar.SECOND, 59)
+            calendar.set(Calendar.MILLISECOND, 999)
+            val endOfDay = calendar.timeInMillis
+
+            val scoreRecordsSnapshot = firestore.collection("scoreRecords")
+                .whereGreaterThanOrEqualTo("timestamp", startOfDay)
+                .whereLessThanOrEqualTo("timestamp", endOfDay)
+                .get()
+                .await()
+
+            val scoreRecords = scoreRecordsSnapshot.documents.mapNotNull { document ->
+                document.toObject(ScoreRecord::class.java)
+            }
+
+            val userScores = scoreRecords.groupBy { it.userId }
+                .mapValues { (_, records) -> records.sumOf { it.pointsObtained } }
+
+            if (userScores.isEmpty()) {
+                return Resource.Success(emptyList())
+            }
+
+            val userIds = userScores.keys.toList()
+            val usersSnapshot = firestore.collection("users")
+                .whereIn("userId", userIds)
+                .get()
+                .await()
+
+            val users = usersSnapshot.documents.mapNotNull { document ->
+                val user = document.toObject(User::class.java)
+                user?.let {
+                    it.copy(score = userScores[it.userId] ?: 0)
+                }
+            }.sortedByDescending { it.score }
+
+            Resource.Success(users)
+        } catch (e: Exception) {
+            Log.w("Firestore", "Error fetching daily leaderboard", e)
+            Resource.Error(e.message ?: "Error fetching daily leaderboard data")
+        }
+    }
+
+    override suspend fun getWeeklyLeaderboard(): Resource<List<User>> {
+        return try {
+            val calendar = Calendar.getInstance()
+            calendar.set(Calendar.DAY_OF_WEEK, calendar.firstDayOfWeek)
+            calendar.set(Calendar.HOUR_OF_DAY, 0)
+            calendar.set(Calendar.MINUTE, 0)
+            calendar.set(Calendar.SECOND, 0)
+            calendar.set(Calendar.MILLISECOND, 0)
+            val startOfWeek = calendar.timeInMillis
+
+            calendar.add(Calendar.WEEK_OF_YEAR, 1)
+            calendar.add(Calendar.MILLISECOND, -1)
+            val endOfWeek = calendar.timeInMillis
+
+            val scoreRecordsSnapshot = firestore.collection("scoreRecords")
+                .whereGreaterThanOrEqualTo("timestamp", startOfWeek)
+                .whereLessThanOrEqualTo("timestamp", endOfWeek)
+                .get()
+                .await()
+
+            val scoreRecords = scoreRecordsSnapshot.documents.mapNotNull { document ->
+                document.toObject(ScoreRecord::class.java)
+            }
+
+            val userScores = scoreRecords.groupBy { it.userId }
+                .mapValues { (_, records) -> records.sumOf { it.pointsObtained } }
+
+            if (userScores.isEmpty()) {
+                return Resource.Success(emptyList())
+            }
+
+            val userIds = userScores.keys.toList()
+            val usersSnapshot = firestore.collection("users")
+                .whereIn("userId", userIds)
+                .get()
+                .await()
+
+            val users = usersSnapshot.documents.mapNotNull { document ->
+                val user = document.toObject(User::class.java)
+                user?.let {
+                    it.copy(score = userScores[it.userId] ?: 0)
+                }
+            }.sortedByDescending { it.score }
+
+            Resource.Success(users)
+        } catch (e: Exception) {
+            Log.w("Firestore", "Error fetching weekly leaderboard", e)
+            Resource.Error(e.message ?: "Error fetching weekly leaderboard data")
+        }
+    }
+
+    override suspend fun getMonthlyLeaderboard(): Resource<List<User>> {
+        return try {
+            val calendar = Calendar.getInstance()
+            calendar.set(Calendar.DAY_OF_MONTH, 1)
+            calendar.set(Calendar.HOUR_OF_DAY, 0)
+            calendar.set(Calendar.MINUTE, 0)
+            calendar.set(Calendar.SECOND, 0)
+            calendar.set(Calendar.MILLISECOND, 0)
+            val startOfMonth = calendar.timeInMillis
+
+            calendar.add(Calendar.MONTH, 1)
+            calendar.add(Calendar.MILLISECOND, -1)
+            val endOfMonth = calendar.timeInMillis
+
+            val scoreRecordsSnapshot = firestore.collection("scoreRecords")
+                .whereGreaterThanOrEqualTo("timestamp", startOfMonth)
+                .whereLessThanOrEqualTo("timestamp", endOfMonth)
+                .get()
+                .await()
+
+            val scoreRecords = scoreRecordsSnapshot.documents.mapNotNull { document ->
+                document.toObject(ScoreRecord::class.java)
+            }
+
+            val userScores = scoreRecords.groupBy { it.userId }
+                .mapValues { (_, records) -> records.sumOf { it.pointsObtained } }
+
+            if (userScores.isEmpty()) {
+                return Resource.Success(emptyList())
+            }
+            val userIds = userScores.keys.toList()
+            val usersSnapshot = firestore.collection("users")
+                .whereIn("userId", userIds)
+                .get()
+                .await()
+
+            val users = usersSnapshot.documents.mapNotNull { document ->
+                val user = document.toObject(User::class.java)
+                user?.let {
+                    it.copy(score = userScores[it.userId] ?: 0)
+                }
+            }.sortedByDescending { it.score }
+
+            Resource.Success(users)
+        } catch (e: Exception) {
+            Log.w("Firestore", "Error fetching monthly leaderboard", e)
+            Resource.Error(e.message ?: "Error fetching monthly leaderboard data")
         }
     }
 

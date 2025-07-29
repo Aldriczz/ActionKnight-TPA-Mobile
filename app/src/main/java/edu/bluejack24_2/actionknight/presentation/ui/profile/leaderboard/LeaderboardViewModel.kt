@@ -12,11 +12,19 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+enum class LeaderboardFilter {
+    ALL_TIME,
+    MONTHLY,
+    WEEKLY,
+    DAILY
+}
+
 data class LeaderboardUiState(
     val isLoading: Boolean = false,
     val users: List<User> = emptyList(),
     val currentUser: User? = null,
-    val error: String? = null
+    val error: String? = null,
+    val selectedFilter: LeaderboardFilter = LeaderboardFilter.ALL_TIME
 )
 
 @HiltViewModel
@@ -32,15 +40,26 @@ class LeaderboardViewModel @Inject constructor(
         loadCurrentUser()
     }
 
-    fun loadLeaderboard() {
+    fun loadLeaderboard(filter: LeaderboardFilter = _uiState.value.selectedFilter) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
-            
-            when (val result = userService.getAllUsersSortedByScore()) {
+            _uiState.value = _uiState.value.copy(
+                isLoading = true,
+                error = null,
+                selectedFilter = filter
+            )
+
+            val result = when (filter) {
+                LeaderboardFilter.ALL_TIME -> userService.getAllUsersSortedByScore()
+                LeaderboardFilter.MONTHLY -> userService.getMonthlyLeaderboard()
+                LeaderboardFilter.WEEKLY -> userService.getWeeklyLeaderboard()
+                LeaderboardFilter.DAILY -> userService.getDailyLeaderboard()
+            }
+
+            when (result) {
                 is Resource.Success -> {
                     _uiState.value = _uiState.value.copy(
                         isLoading = false,
-                        users = result.data!!
+                        users = result.data ?: emptyList()
                     )
                 }
                 is Resource.Error -> {
@@ -49,9 +68,16 @@ class LeaderboardViewModel @Inject constructor(
                         error = result.message
                     )
                 }
+                is Resource.Loading -> {
 
-                is Resource.Loading<*> -> TODO()
+                }
             }
+        }
+    }
+
+    fun setFilter(filter: LeaderboardFilter) {
+        if (filter != _uiState.value.selectedFilter) {
+            loadLeaderboard(filter)
         }
     }
 
@@ -62,14 +88,20 @@ class LeaderboardViewModel @Inject constructor(
                     _uiState.value = _uiState.value.copy(currentUser = result.data)
                 }
                 is Resource.Error -> {
-                }
 
-                is Resource.Loading<*> -> TODO()
+                }
+                is Resource.Loading -> {
+
+                }
             }
         }
     }
 
     fun clearError() {
         _uiState.value = _uiState.value.copy(error = null)
+    }
+
+    fun refreshLeaderboard() {
+        loadLeaderboard(_uiState.value.selectedFilter)
     }
 }

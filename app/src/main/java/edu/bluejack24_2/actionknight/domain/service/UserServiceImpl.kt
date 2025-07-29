@@ -154,6 +154,18 @@ class UserServiceImpl @Inject constructor(
         googleSignInClient.signOut()
     }
 
+    override suspend fun getMonthlyLeaderboard(): Resource<List<User>> {
+        return repository.getMonthlyLeaderboard()
+    }
+
+    override suspend fun getWeeklyLeaderboard(): Resource<List<User>> {
+        return repository.getWeeklyLeaderboard()
+    }
+
+    override suspend fun getDailyLeaderboard(): Resource<List<User>> {
+        return repository.getDailyLeaderboard()
+    }
+
     override suspend fun createUser(user: User): Resource<Unit> {
         shopService.get().initializeDefault(user.userId)
         return repository.createUser(user)
@@ -230,4 +242,6 @@ class UserServiceImpl @Inject constructor(
             Resource.Error("Failed to deduct points: ${e.message}")
         }
     }
+
+
 }
