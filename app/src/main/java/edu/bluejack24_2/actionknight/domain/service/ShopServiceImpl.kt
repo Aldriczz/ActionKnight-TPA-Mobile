@@ -58,8 +58,8 @@ class ShopServiceImpl @Inject constructor(
     }
 
     override suspend fun initializeDefault(uid: String): Resource<Unit> {
-        repository.addBanner(OwnedBanner(userId = uid, bannerId = "14aba60e-373b-4c0a-bc2b-6bd43eaf4f21"))
-        repository.addAvatar(OwnedAvatar(userId = uid, avatarId = "be422815-80ae-47a3-b421-7a401d24455a"))
+        repository.purchaseBanner(userId = uid, bannerId = "14aba60e-373b-4c0a-bc2b-6bd43eaf4f21")
+        repository.purchaseAvatarBorder(userId = uid, avatarId = "be422815-80ae-47a3-b421-7a401d24455a")
         return Resource.Success(Unit)
     }
 
