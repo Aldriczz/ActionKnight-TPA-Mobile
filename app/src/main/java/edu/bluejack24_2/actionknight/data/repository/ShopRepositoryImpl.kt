@@ -162,13 +162,13 @@ class ShopRepositoryImpl @Inject constructor(
 
     override suspend fun getAvatar(avatarId: String): Resource<String> {
         return try {
-            val ownedAvatarDocument = firestore.collection("ownedAvatars")
-                .document(avatarId)
+            val ownedAvatarQuery = firestore.collection("ownedAvatars")
+                .whereEqualTo("avatarId", avatarId)
                 .get()
                 .await()
 
-            if (ownedAvatarDocument.exists()) {
-                val ownedAvatar = ownedAvatarDocument.toObject(OwnedAvatar::class.java)
+            if (!ownedAvatarQuery.isEmpty) {
+                val ownedAvatar = ownedAvatarQuery.documents.first().toObject(OwnedAvatar::class.java)
                 ownedAvatar?.let { owned ->
                     val avatarBorderDocument = firestore.collection("avatarBorders")
                         .document(owned.avatarId)
@@ -194,13 +194,13 @@ class ShopRepositoryImpl @Inject constructor(
 
     override suspend fun getBanner(bannerId: String): Resource<String> {
         return try {
-            val ownedBannerDocument = firestore.collection("ownedBanners")
-                .document(bannerId)
+            val ownedBannerQuery = firestore.collection("ownedBanners")
+                .whereEqualTo("bannerId", bannerId)
                 .get()
                 .await()
 
-            if (ownedBannerDocument.exists()) {
-                val ownedBanner = ownedBannerDocument.toObject(OwnedBanner::class.java)
+            if (!ownedBannerQuery.isEmpty) {
+                val ownedBanner = ownedBannerQuery.documents.first().toObject(OwnedBanner::class.java)
                 ownedBanner?.let { owned ->
                     val bannerDocument = firestore.collection("banners")
                         .document(owned.bannerId)
@@ -223,4 +223,5 @@ class ShopRepositoryImpl @Inject constructor(
             Resource.Error(e.message ?: "Error fetching banner")
         }
     }
+
 }

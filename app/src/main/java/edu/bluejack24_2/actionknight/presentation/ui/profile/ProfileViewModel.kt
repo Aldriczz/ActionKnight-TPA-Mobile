@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.presentation.ui.profile
 
 import android.net.Uri
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.math.log
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -107,11 +109,14 @@ class ProfileViewModel @Inject constructor(
                         when (val avatarResult = shopService.getAvatar(it.avatarId)) {
                             is Resource.Success -> {
                                 _selectedAvatarUrl.value = avatarResult.data
+                                Log.d("result", avatarResult.data.toString())
                             }
                             is Resource.Error -> {
                                 _selectedAvatarUrl.value = "https://res.cloudinary.com/dq1eyseqs/image/upload/v1753695886/vgjnme28swzzzjtlprww.png"
+                                Log.d("result", avatarResult.data.toString())
                             }
                             is Resource.Loading -> {
+                                Log.d("result", avatarResult.data.toString())
                             }
                         }
                     } else {

@@ -64,11 +64,34 @@ fun EditProfileScreen(
     var selectedBannerId by remember { mutableStateOf("14aba60e-373b-4c0a-bc2b-6bd43eaf4f21") }
     var selectedAvatarId by remember { mutableStateOf("be422815-80ae-47a3-b421-7a401d24455a") }
 
+    var tempSelectedBannerId by remember { mutableStateOf("") }
+    var tempSelectedAvatarId by remember { mutableStateOf("") }
+
     var usernameError by remember { mutableStateOf<String?>(null) }
     var ageError by remember { mutableStateOf<String?>(null) }
 
     val bannerModalOpen = remember { mutableStateOf(false) }
     val avatarModalOpen = remember { mutableStateOf(false) }
+
+    val currentDisplayBannerUrl = remember(tempSelectedBannerId, selectedBannerUrl, ownedBanners) {
+        derivedStateOf {
+            if (tempSelectedBannerId.isNotEmpty()) {
+                ownedBanners.find { it.bannerId == tempSelectedBannerId }?.pictureUrl
+            } else {
+                selectedBannerUrl
+            }
+        }
+    }.value
+
+    val currentDisplayAvatarUrl = remember(tempSelectedAvatarId, selectedAvatarUrl, ownedAvatars) {
+        derivedStateOf {
+            if (tempSelectedAvatarId.isNotEmpty()) {
+                ownedAvatars.find { it.avatarId == tempSelectedAvatarId }?.pictureUrl
+            } else {
+                selectedAvatarUrl
+            }
+        }
+    }.value
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -112,11 +135,14 @@ fun EditProfileScreen(
             photoProfileUrl = it.profilePicture
             selectedBannerId = it.bannerId
             selectedAvatarId = it.avatarId
+            tempSelectedBannerId = it.bannerId
+            tempSelectedAvatarId = it.avatarId
         }
     }
 
     LaunchedEffect(editState.isSuccess) {
         if (editState.isSuccess) {
+            viewModel.getCurrentUserInfo()
             onNavigateToProfile()
         }
     }
@@ -152,9 +178,8 @@ fun EditProfileScreen(
                     .height(200.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
-
                 AsyncImage(
-                    model = selectedBannerUrl ?: "",
+                    model = currentDisplayBannerUrl ?: "",
                     contentDescription = "Banner",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
@@ -178,7 +203,10 @@ fun EditProfileScreen(
                 }
 
                 IconButton(
-                    onClick = { bannerModalOpen.value = true },
+                    onClick = {
+                        tempSelectedBannerId = selectedBannerId
+                        bannerModalOpen.value = true
+                    },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(16.dp)
@@ -224,7 +252,7 @@ fun EditProfileScreen(
                             contentScale = ContentScale.Crop
                         )
 
-                        selectedAvatarUrl?.let { avatarUrl ->
+                        currentDisplayAvatarUrl?.let { avatarUrl ->
                             Image(
                                 painter = rememberAsyncImagePainter(avatarUrl),
                                 contentDescription = "Avatar Frame",
@@ -235,7 +263,10 @@ fun EditProfileScreen(
                     }
 
                     IconButton(
-                        onClick = { avatarModalOpen.value = true },
+                        onClick = {
+                            tempSelectedAvatarId = selectedAvatarId
+                            avatarModalOpen.value = true
+                        },
                         modifier = Modifier
                             .align(Alignment.BottomEnd)
                             .offset(x = 8.dp, y = 8.dp)
@@ -417,8 +448,8 @@ fun EditProfileScreen(
                                 username = username,
                                 age = if (age.isNotBlank()) age.toInt() else 0,
                                 profilePictureUri = selectedProfilePictureUri,
-                                selectedBannerId = selectedBannerId,
-                                selectedAvatarId = selectedAvatarId
+                                selectedBannerId = if (tempSelectedBannerId.isNotEmpty()) tempSelectedBannerId else selectedBannerId,
+                                selectedAvatarId = if (tempSelectedAvatarId.isNotEmpty()) tempSelectedAvatarId else selectedAvatarId
                             )
                         }
                     },
@@ -496,7 +527,6 @@ fun EditProfileScreen(
                 Column(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    // Header
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -525,17 +555,44 @@ fun EditProfileScreen(
                         contentPadding = PaddingValues(16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.weight(1f)
                     ) {
                         items(ownedAvatars) { avatar ->
                             AvatarSelectionItem(
                                 avatar = avatar,
-                                isSelected = selectedAvatarId == avatar.avatarId,
+                                isSelected = tempSelectedAvatarId == avatar.avatarId,
                                 onClick = {
-                                    selectedAvatarId = avatar.avatarId
-                                    // TODO: Add logic to save the selected avatar
+                                    tempSelectedAvatarId = avatar.avatarId
                                 }
                             )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                tempSelectedAvatarId = selectedAvatarId
+                                avatarModalOpen.value = false
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Cancel")
+                        }
+
+                        Button(
+                            onClick = {
+                                avatarModalOpen.value = false
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Confirm")
                         }
                     }
                 }
@@ -564,7 +621,6 @@ fun EditProfileScreen(
                 Column(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    // Header
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -592,17 +648,46 @@ fun EditProfileScreen(
                         columns = GridCells.Fixed(1),
                         contentPadding = PaddingValues(16.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.weight(1f)
                     ) {
                         items(ownedBanners) { banner ->
                             BannerSelectionItem(
                                 banner = banner,
-                                isSelected = selectedBannerId == banner.bannerId,
+                                isSelected = tempSelectedBannerId == banner.bannerId,
                                 onClick = {
-                                    selectedBannerId = banner.bannerId
-                                    // TODO: Add logic to save the selected banner
+                                    tempSelectedBannerId = banner.bannerId
                                 }
                             )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                // Reset temp selection to current selection when canceling
+                                tempSelectedBannerId = selectedBannerId
+                                bannerModalOpen.value = false
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Cancel")
+                        }
+
+                        Button(
+                            onClick = {
+                                // Keep the temporary selection for preview
+                                bannerModalOpen.value = false
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(12.dp)
+                        ) {
+                            Text("Confirm")
                         }
                     }
                 }
