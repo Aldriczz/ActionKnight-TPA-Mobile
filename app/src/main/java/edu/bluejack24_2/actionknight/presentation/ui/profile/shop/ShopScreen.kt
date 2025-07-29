@@ -12,19 +12,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.rememberAsyncImagePainter
 import edu.bluejack24_2.actionknight.data.dto.ShopAvatarItem
@@ -39,6 +41,10 @@ fun ShopScreen(
     val shopAvatarItems by viewModel.shopAvatarItems.collectAsState()
     val shopBannerItems by viewModel.shopBannerItems.collectAsState()
     val user by viewModel.user.collectAsState()
+    val showPurchaseModal by viewModel.showPurchaseModal.collectAsState()
+    val selectedAvatarItem by viewModel.selectedAvatarItem.collectAsState()
+    val selectedBannerItem by viewModel.selectedBannerItem.collectAsState()
+    val purchaseState by viewModel.purchaseState.collectAsState()
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     val tabTitles = listOf("Avatar Borders", "Banners")
@@ -70,7 +76,6 @@ fun ShopScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Tab Row
             TabRow(
                 selectedTabIndex = selectedTabIndex,
                 modifier = Modifier
@@ -98,7 +103,6 @@ fun ShopScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Content based on state
             when {
                 shopState.isLoading -> {
                     Box(
@@ -163,18 +167,278 @@ fun ShopScreen(
                         0 -> AvatarBordersTab(
                             avatarItems = shopAvatarItems,
                             onItemClick = { item ->
-                                // TODO Handle purchase
+                                viewModel.selectAvatarItem(item)
                             },
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         1 -> BannersTab(
                             bannerItems = shopBannerItems,
                             onItemClick = { item ->
-                                //TODO Handle purchase
+                                viewModel.selectBannerItem(item)
                             },
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                     }
+                }
+            }
+        }
+
+        if (showPurchaseModal) {
+            PurchaseModal(
+                selectedAvatarItem = selectedAvatarItem,
+                selectedBannerItem = selectedBannerItem,
+                purchaseState = purchaseState,
+                userCoins = user?.points ?: 0,
+                onDismiss = { viewModel.closePurchaseModal() },
+                onPurchaseAvatar = { viewModel.purchaseAvatarBorder() },
+                onPurchaseBanner = { viewModel.purchaseBanner() }
+            )
+        }
+    }
+}
+
+@Composable
+fun PurchaseModal(
+    selectedAvatarItem: ShopAvatarItem?,
+    selectedBannerItem: ShopBannerItem?,
+    purchaseState: edu.bluejack24_2.actionknight.presentation.ui.state.UIState,
+    userCoins: Int,
+    onDismiss: () -> Unit,
+    onPurchaseAvatar: () -> Unit,
+    onPurchaseBanner: () -> Unit
+) {
+    val isAvatar = selectedAvatarItem != null
+    val (itemPrice, itemName, itemImageUrl) = when {
+        selectedAvatarItem != null -> {
+            Triple(
+                selectedAvatarItem.avatarItem.price,
+                selectedAvatarItem.avatarItem.name,
+                selectedAvatarItem.avatarItem.pictureUrl
+            )
+        }
+        selectedBannerItem != null -> {
+            Triple(
+                selectedBannerItem.bannerItem.price,
+                selectedBannerItem.bannerItem.name,
+                selectedBannerItem.bannerItem.pictureUrl
+            )
+        }
+        else -> Triple(0, "", "")
+    }
+    val canAfford = userCoins >= itemPrice
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(
+            dismissOnBackPress = true,
+            dismissOnClickOutside = true
+        )
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            )
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                // Close button
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Close",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Box(
+                    modifier = Modifier
+                        .size(if (isAvatar) 120.dp else 160.dp, if (isAvatar) 120.dp else 100.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .border(
+                            2.dp,
+                            MaterialTheme.colorScheme.outline,
+                            RoundedCornerShape(12.dp)
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (itemImageUrl.isNotEmpty()) {
+                        Image(
+                            painter = rememberAsyncImagePainter(model = itemImageUrl),
+                            contentDescription = itemName,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Text(
+                            text = if (isAvatar) "🖼️" else "🎨",
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Item name
+                Text(
+                    text = itemName,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Item type
+                Text(
+                    text = if (isAvatar) "Avatar Border" else "Banner",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Price and coins info
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceVariant
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Price:",
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                text = "$itemPrice coins",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.tertiary
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Your coins:",
+                                style = MaterialTheme.typography.bodyLarge
+                            )
+                            Text(
+                                text = "$userCoins coins",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = if (canAfford) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (purchaseState.errorMessage != null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
+                        Text(
+                            text = purchaseState.errorMessage.toString(),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(16.dp),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                if (!canAfford && purchaseState.errorMessage == null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    ) {
+                        Text(
+                            text = "Insufficient coins! You need ${itemPrice - userCoins} more coins.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(16.dp),
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                }
+
+                Button(
+                    onClick = {
+                        if (isAvatar) {
+                            onPurchaseAvatar()
+                        } else {
+                            onPurchaseBanner()
+                        }
+                    },
+                    enabled = canAfford && !purchaseState.isLoading,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (purchaseState.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Purchasing...")
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.ShoppingCart,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Purchase for $itemPrice coins")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                TextButton(
+                    onClick = onDismiss,
+                    enabled = !purchaseState.isLoading,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Cancel")
                 }
             }
         }
@@ -368,7 +632,6 @@ fun AvatarBorderCard(
                 }
             }
 
-            // Owned indicator
             if (isOwned) {
                 Box(
                     modifier = Modifier
