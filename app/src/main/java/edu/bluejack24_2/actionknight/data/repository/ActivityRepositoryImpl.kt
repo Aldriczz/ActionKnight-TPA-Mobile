@@ -144,6 +144,46 @@ class ActivityRepositoryImpl @Inject constructor(
         }
     }
 
+        override suspend fun kickUserFromActivity(activityId: String, userId: String): Resource<String> {
+        return try {
+            val currentUserId = auth.currentUser?.uid
+            if(currentUserId == null){
+                return Resource.Error("Unauthorized user!")
+            }
+
+            if (currentUserId == userId) {
+                return Resource.Error("You cannot kick yourself from the activity")
+            }
+
+            val activityDoc = firestore.collection("activities").document(activityId).get().await()
+            if (!activityDoc.exists()) {
+                return Resource.Error("Activity not found")
+            }
+
+            val activity = activityDoc.toObject(Activity::class.java)
+            if (activity?.creatorId != currentUserId) {
+                return Resource.Error("Only activity creator can kick users")
+            }
+            val snapshot = firestore.collection("activityMembers")
+                .whereEqualTo("activityId", activityId)
+                .whereEqualTo("userId", userId)
+                .get()
+                .await()
+
+            if (snapshot.isEmpty) {
+                return Resource.Error("User is not a member of this activity")
+            }
+
+            for (document in snapshot.documents) {
+                document.reference.delete().await()
+            }
+
+            Resource.Success("User kicked from activity successfully")
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error kicking user from activity")
+        }
+    }
+
     override suspend fun getActivityMembers(activityId: String): Resource<List<ActivityMembers>> {
         return try {
             val activityMembersSnapshot = firestore.collection("activityMembers")

@@ -57,6 +57,7 @@ fun MembersTabContent(
     onDownloadReportClick: (reportUrl: String) -> Unit,
     onAcceptReportClick: (groupNumber: Int) -> Unit,
     onUserClick: (String) -> Unit = {},
+    onKickUser: (String) -> Unit = {},
     isSubmittingReport: Boolean,
 ) {
 
@@ -202,7 +203,9 @@ fun MembersTabContent(
                         user = user,
                         isCreator = member.userId == creatorId,
                         isCurrentUser = member.userId == currentUser.userId,
-                        onUserClick = onUserClick
+                        showKickButton = isCreator && member.userId != currentUser.userId,
+                        onUserClick = onUserClick,
+                        onKickUser = onKickUser
                     )
                 }
             }

@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.presentation.ui.activity
 
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -67,6 +68,7 @@ fun ActivityScreen(
     val joinGroupState = activityViewModel.joinGroupState.collectAsState().value
     val leaveGroupState = activityViewModel.leaveGroupState.collectAsState().value
     val leaveActivityState = activityViewModel.leaveActivityState.collectAsState().value
+    val kickUserState = activityViewModel.kickUserState.collectAsState().value
     val acceptReportState = activityViewModel.acceptReportState.collectAsState().value
     val submitReportState = activityViewModel.submitReportState.collectAsState().value
     val activityPhotos by activityViewModel.activityPhotos.collectAsState()
@@ -146,6 +148,19 @@ fun ActivityScreen(
             activityViewModel.getUserGroup(uid, user!!.userId)
         }
         activityViewModel.getActivityMembers(uid)
+    }
+
+    LaunchedEffect(kickUserState.isSuccess) {
+        if (kickUserState.isSuccess) {
+            Toast.makeText(context, "User kicked successfully", Toast.LENGTH_SHORT).show()
+            activityViewModel.getActivityMembers(uid)
+        }
+    }
+
+    LaunchedEffect(kickUserState.errorMessage) {
+        kickUserState.errorMessage?.let { error ->
+            Toast.makeText(context, error, Toast.LENGTH_SHORT).show()
+        }
     }
 
     LaunchedEffect(leaveActivityState.isSuccess) {
@@ -337,6 +352,9 @@ fun ActivityScreen(
                                     activityViewModel.submitReportGroup(uid, groupNumber, pdfUri, reportUri)
                                 },
                                 onUserClick = onNavigateToProfile,
+                                onKickUser = { userId ->
+                                    activityViewModel.kickUser(uid, userId)
+                                },
                                 activityGroup = activityGroups.find { it.groupNumber == 0 },
                             )
                             2 -> {

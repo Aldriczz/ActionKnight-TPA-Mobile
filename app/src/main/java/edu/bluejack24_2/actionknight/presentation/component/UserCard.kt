@@ -13,10 +13,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Create
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -39,8 +41,10 @@ fun UserCard(
     user: User,
     isCreator: Boolean = false,
     isCurrentUser: Boolean = false,
+    showKickButton: Boolean = false,
     modifier: Modifier = Modifier,
-    onUserClick: (String) -> Unit = {}
+    onUserClick: (String) -> Unit = {},
+    onKickUser: (String) -> Unit = {}
 ) {
     Card(
         modifier = modifier
@@ -128,6 +132,38 @@ fun UserCard(
                         color = MaterialTheme.colorScheme.tertiary
                     )
                 }
+            }
+
+            if (showKickButton) {
+                val isKickDisabled = isCreator || isCurrentUser
+
+                    IconButton(
+                        onClick = {
+                            if (!isKickDisabled) {
+                                onKickUser(user.userId)
+                            }
+                        },
+                        enabled = !isKickDisabled,
+                        modifier = Modifier
+                            .size(40.dp)
+                            .background(
+                                if (isKickDisabled)
+                                    MaterialTheme.colorScheme.surfaceVariant
+                                else
+                                    MaterialTheme.colorScheme.errorContainer,
+                                CircleShape
+                            )
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = if (isKickDisabled) "Cannot kick this user" else "Kick User",
+                            tint = if (isKickDisabled)
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+                            else
+                                MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
             }
 
         }

@@ -64,6 +64,9 @@ class ActivityViewModel @Inject constructor(
     private val _leaveActivityState = MutableStateFlow(UIState())
     val leaveActivityState: StateFlow<UIState> = _leaveActivityState.asStateFlow()
 
+    private val _kickUserState = MutableStateFlow(UIState())
+    val kickUserState: StateFlow<UIState> = _kickUserState.asStateFlow()
+
     private val _getActivityMembersState = MutableStateFlow(UIState())
     val getActivityMembersState: StateFlow<UIState> = _getActivityMembersState.asStateFlow()
 
@@ -274,6 +277,25 @@ class ActivityViewModel @Inject constructor(
         }
     }
 
+    fun kickUser(activityId: String, userId: String) {
+        viewModelScope.launch {
+            _kickUserState.value = UIState(isLoading = true)
+            
+            when (val result = activityService.kickUserFromActivity(activityId, userId)) {
+                is Resource.Success -> {
+                    _kickUserState.value = UIState(isSuccess = true)
+                    _activityMembers.value = _activityMembers.value.filter { it.userId != userId }
+                }
+                is Resource.Error -> {
+                    _kickUserState.value = UIState(errorMessage = result.message)
+                }
+                is Resource.Loading -> {
+                    _kickUserState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
     fun acceptReport(activityId: String, groupNumber: Int){
         viewModelScope.launch {
             _acceptReportState.value = UIState(isLoading = true)
@@ -401,6 +423,7 @@ class ActivityViewModel @Inject constructor(
         _joinGroupState.value = UIState()
         _leaveGroupState.value = UIState()
         _leaveActivityState.value = UIState()
+        _kickUserState.value = UIState()
         _getActivityMembersState.value = UIState()
         _getUserGroupState.value = UIState()
         _userState.value = UIState()

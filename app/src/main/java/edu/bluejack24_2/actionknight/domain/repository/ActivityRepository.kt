@@ -23,6 +23,8 @@ interface ActivityRepository {
 
     suspend fun leaveActivity(activityid : String): Resource<String>
 
+    suspend fun kickUserFromActivity(activityId: String, userId: String): Resource<String>
+
     suspend fun getActivityMembers(activityId : String): Resource<List<ActivityMembers>>
 
     suspend fun joinActivityGroup(activityId : String, groupNumber: Int): Resource<String>

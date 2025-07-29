@@ -141,6 +141,10 @@ class ActivityServiceImpl @Inject constructor(
         return repository.leaveActivity(activityid)
     }
 
+    override suspend fun kickUserFromActivity(activityId: String, userId: String): Resource<String> {
+        return repository.kickUserFromActivity(activityId, userId)
+    }
+
     override suspend fun getActivityMembers(activityId: String): Resource<List<ActivityMemberDTO>> {
         val activityMembers = repository.getActivityMembers(activityId)
 
