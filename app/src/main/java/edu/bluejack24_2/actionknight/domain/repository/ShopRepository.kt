@@ -17,4 +17,8 @@ interface ShopRepository {
     suspend fun addBanner(banner: OwnedBanner): Resource<Unit>
     suspend fun getAvatar(avatarId: String): Resource<String>
     suspend fun getBanner(bannerId: String): Resource<String>
+    suspend fun getAvatarData(avatarId: String): Resource<AvatarItem>
+    suspend fun getBannerData(bannerId: String): Resource<BannerItem>
+    suspend fun purchaseAvatarBorder(userId: String, avatarId: String): Resource<String>
+    suspend fun purchaseBanner(userId: String, bannerId: String): Resource<String>
 }

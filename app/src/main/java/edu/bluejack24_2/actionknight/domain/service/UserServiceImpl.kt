@@ -18,6 +18,12 @@ import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
+data class PointsResult(
+    val success: Boolean,
+    val message: String,
+    val remainingPoints: Int = 0
+)
+
 class UserServiceImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val repository: UserRepository,
@@ -173,5 +179,61 @@ class UserServiceImpl @Inject constructor(
 
     override suspend fun checkUsernameExists(username: String): Resource<Boolean> {
         return repository.checkUsernameExists(username)
+    }
+
+    override suspend fun checkUserPoints(userId: String): Resource<Int> {
+        return try {
+            when (val userResult = repository.getUserById(userId)) {
+                is Resource.Success -> {
+                    Resource.Success(userResult.data?.points ?: 0)
+                }
+                is Resource.Error -> {
+                    Resource.Error(userResult.message.toString())
+                }
+                is Resource.Loading -> {
+                    Resource.Loading()
+                }
+            }
+        } catch (e: Exception) {
+            Resource.Error("Failed to check user points: ${e.message}")
+        }
+    }
+
+    override suspend fun deductPoints(userId: String, amount: Int): Resource<String> {
+        return try {
+            when (val userResult = repository.getUserById(userId)) {
+                is Resource.Success -> {
+                    val currentUser = userResult.data
+                    val currentPoints = currentUser?.points ?: 0
+
+                    if (currentPoints < amount) {
+                        Resource.Error("Insufficient points. You have $currentPoints points, but need $amount points.")
+                    } else {
+                        val newPoints = currentPoints - amount
+                        val updatedUser = currentUser?.copy(points = newPoints)
+
+                        when (val updateResult = repository.updateUser(updatedUser!!)) {
+                            is Resource.Success -> {
+                                Resource.Success("Points deducted successfully. Remaining: $newPoints")
+                            }
+                            is Resource.Error -> {
+                                Resource.Error("Failed to update user points: ${updateResult.message}")
+                            }
+                            is Resource.Loading -> {
+                                Resource.Loading()
+                            }
+                        }
+                    }
+                }
+                is Resource.Error -> {
+                    Resource.Error("Failed to get user data: ${userResult.message}")
+                }
+                is Resource.Loading -> {
+                    Resource.Loading()
+                }
+            }
+        } catch (e: Exception) {
+            Resource.Error("Failed to deduct points: ${e.message}")
+        }
     }
 }

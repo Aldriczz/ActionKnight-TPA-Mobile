@@ -224,4 +224,76 @@ class ShopRepositoryImpl @Inject constructor(
         }
     }
 
+    override suspend fun getAvatarData(avatarId: String): Resource<AvatarItem> {
+        return try {
+            val snapshot = firestore.collection("avatarBorders")
+                .whereEqualTo("avatarId", avatarId)
+                .get()
+                .await()
+
+            if (snapshot.isEmpty) {
+                Resource.Error("Avatar not found")
+            } else {
+                val avatar = snapshot.documents.first().toObject(AvatarItem::class.java)
+                if (avatar != null) {
+                    Resource.Success(avatar)
+                } else {
+                    Resource.Error("Failed to parse avatar data")
+                }
+            }
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error fetching avatar")
+        }
+    }
+
+    override suspend fun getBannerData(bannerId: String): Resource<BannerItem> {
+        return try {
+            val snapshot = firestore.collection("banners")
+                .whereEqualTo("bannerId", bannerId)
+                .get()
+                .await()
+
+            if (snapshot.isEmpty) {
+                Resource.Error("Banner not found")
+            } else {
+                val banner = snapshot.documents.first().toObject(BannerItem::class.java)
+                if (banner != null) {
+                    Resource.Success(banner)
+                } else {
+                    Resource.Error("Failed to parse banner data")
+                }
+            }
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error fetching banner")
+        }
+    }
+
+    override suspend fun purchaseAvatarBorder(userId: String, avatarId: String): Resource<String> {
+        return try {
+            val ownedAvatar = OwnedAvatar(userId = userId, avatarId = avatarId)
+
+            firestore.collection("ownedAvatars")
+                .add(ownedAvatar)
+                .await()
+
+            Resource.Success("Avatar border purchased successfully")
+        } catch (e: Exception) {
+            Resource.Error("Failed to purchase avatar border: ${e.message}")
+        }
+    }
+
+    override suspend fun purchaseBanner(userId: String, bannerId: String): Resource<String> {
+        return try {
+            val ownedBanner = OwnedBanner(userId = userId, bannerId = bannerId)
+
+            firestore.collection("ownedBanners")
+                .add(ownedBanner)
+                .await()
+
+            Resource.Success("Banner purchased successfully")
+        } catch (e: Exception) {
+            Resource.Error("Failed to purchase banner: ${e.message}")
+        }
+    }
+
 }

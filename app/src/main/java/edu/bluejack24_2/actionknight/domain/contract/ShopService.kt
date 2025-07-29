@@ -16,4 +16,7 @@ interface ShopService
     suspend fun getAvatar(avatarId: String): Resource<String>
     suspend fun getBanner(bannerId: String): Resource<String>
     suspend fun getAllShopItems(userId: String): Resource<ShopItems>
+    suspend fun purchaseAvatarBorder(avatarId:String): Resource<String>
+    suspend fun purchaseBanner(bannerId:String): Resource<String>
+
 }

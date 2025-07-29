@@ -72,30 +72,6 @@ class ShopViewModel @Inject constructor(
         }
     }
 
-    fun loadShopItemsForUser(userId: String) {
-        viewModelScope.launch {
-            _shopState.value = UIState(isLoading = true)
-
-            when (val result = shopService.getAllShopItems(userId)) {
-                is Resource.Success -> {
-                    val avatarItems = result.data?.avatarItems ?: emptyList()
-                    val bannerItems = result.data?.bannerItems ?: emptyList()
-
-                    _shopAvatarItems.value = avatarItems
-                    _shopBannerItems.value = bannerItems
-                    _shopState.value = UIState(isSuccess = true)
-                }
-                is Resource.Error -> {
-                    _shopAvatarItems.value = emptyList()
-                    _shopBannerItems.value = emptyList()
-                    _shopState.value = UIState(errorMessage = result.message)
-                }
-                is Resource.Loading -> {
-                    _shopState.value = UIState(isLoading = true)
-                }
-            }
-        }
-    }
 
     fun clearState() {
         _shopState.value = UIState()
