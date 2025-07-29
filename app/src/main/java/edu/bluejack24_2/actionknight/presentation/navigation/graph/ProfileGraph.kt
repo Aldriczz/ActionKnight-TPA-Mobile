@@ -8,7 +8,7 @@ import androidx.navigation.toRoute
 import edu.bluejack24_2.actionknight.presentation.navigation.auth.Login
 import edu.bluejack24_2.actionknight.presentation.ui.admin.AdminScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.admin_shop.AdminShopScreen
-import edu.bluejack24_2.actionknight.presentation.ui.profile.EditProfileScreen
+import edu.bluejack24_2.actionknight.presentation.ui.edit_profile.EditProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard.LeaderboardScreen
 import edu.bluejack24_2.actionknight.presentation.ui.profile.shop.ShopScreen

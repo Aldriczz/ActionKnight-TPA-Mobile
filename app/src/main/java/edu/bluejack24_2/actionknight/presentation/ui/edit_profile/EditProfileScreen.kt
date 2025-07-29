@@ -1,4 +1,4 @@
-package edu.bluejack24_2.actionknight.presentation.ui.profile
+package edu.bluejack24_2.actionknight.presentation.ui.edit_profile
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
@@ -26,10 +25,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import edu.bluejack24_2.actionknight.data.model.AvatarItem
-import edu.bluejack24_2.actionknight.data.model.BannerItem
+import coil.compose.rememberAsyncImagePainter
+import edu.bluejack24_2.actionknight.presentation.ui.profile.ProfileViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,17 +43,18 @@ fun EditProfileScreen(
     val editState by viewModel.editProfileState.collectAsState()
     val ownedAvatars by viewModel.ownedAvatars.collectAsState()
     val ownedBanners by viewModel.ownedBanners.collectAsState()
+    val selectedAvatarUrl by viewModel.selectedAvatarUrl.collectAsState()
+    val selectedBannerUrl by viewModel.selectedBannerUrl.collectAsState()
+    val avatarBannerState = viewModel.avatarBannerState.collectAsState().value
 
     var username by remember { mutableStateOf("") }
     var age by remember { mutableStateOf("") }
     var selectedProfilePictureUri by remember { mutableStateOf<Uri?>(null) }
-    var selectedBannerUrl by remember { mutableStateOf("") }
-    var selectedAvatarUrl by remember { mutableStateOf("") }
+    var photoProfileUrl by remember { mutableStateOf("") }
 
     var selectedBannerId by remember { mutableStateOf("14aba60e-373b-4c0a-bc2b-6bd43eaf4f21") }
     var selectedAvatarId by remember { mutableStateOf("be422815-80ae-47a3-b421-7a401d24455a") }
-    
-    // Validation error states
+
     var usernameError by remember { mutableStateOf<String?>(null) }
     var ageError by remember { mutableStateOf<String?>(null) }
 
@@ -62,19 +63,16 @@ fun EditProfileScreen(
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri -> 
+    ) { uri ->
         selectedProfilePictureUri = uri
     }
 
-    // Validation function
     fun validateForm(): Boolean {
         var isValid = true
-        
-        // Reset errors
+
         usernameError = null
         ageError = null
-        
-        // Validate username
+
         if (username.isBlank()) {
             usernameError = "Username is required"
             isValid = false
@@ -82,8 +80,7 @@ fun EditProfileScreen(
             usernameError = "Username must be at least 3 characters"
             isValid = false
         }
-        
-        // Validate age
+
         if (age.isNotBlank()) {
             val ageInt = age.toIntOrNull()
             if (ageInt == null || ageInt < 13 || ageInt > 120) {
@@ -91,7 +88,7 @@ fun EditProfileScreen(
                 isValid = false
             }
         }
-        
+
         return isValid
     }
 
@@ -103,9 +100,10 @@ fun EditProfileScreen(
     LaunchedEffect(user) {
         user?.let {
             username = it.username
-            age = it.age?.toString() ?: ""
-//            selectedAvatarUrl = it.avatarUrl
-//            selectedBannerUrl = it.bannerUrl
+            age = it.age.toString()
+            photoProfileUrl = it.profilePicture
+            selectedBannerId = it.bannerId
+            selectedAvatarId = it.avatarId
         }
     }
 
@@ -122,10 +120,11 @@ fun EditProfileScreen(
         return
     }
 
-    if (profileState.errorMessage != null) {
+    if (profileState.errorMessage != null || avatarBannerState.errorMessage != null) {
+        val errorMessage = profileState.errorMessage ?: avatarBannerState.errorMessage
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
-                text = "Error: ${profileState.errorMessage}",
+                text = "Error: $errorMessage",
                 color = MaterialTheme.colorScheme.error
             )
         }
@@ -139,30 +138,27 @@ fun EditProfileScreen(
                 .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(rememberScrollState())
         ) {
-            // Header with banner
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp)
                     .background(MaterialTheme.colorScheme.surfaceVariant)
             ) {
-                // Selected banner or default background
-                    AsyncImage(
-                        model = selectedBannerUrl,
-                        contentDescription = "Banner",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
 
+                AsyncImage(
+                    model = selectedBannerUrl ?: "",
+                    contentDescription = "Banner",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
 
-                // Back button
                 IconButton(
                     onClick = onNavigateToProfile,
                     modifier = Modifier
                         .padding(16.dp)
                         .align(Alignment.TopStart)
                         .background(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), 
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
                             CircleShape
                         )
                 ) {
@@ -173,14 +169,13 @@ fun EditProfileScreen(
                     )
                 }
 
-                // Change banner button
                 IconButton(
                     onClick = { bannerModalOpen.value = true },
                     modifier = Modifier
                         .align(Alignment.TopEnd)
                         .padding(16.dp)
                         .background(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), 
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
                             CircleShape
                         )
                 ) {
@@ -191,44 +186,68 @@ fun EditProfileScreen(
                     )
                 }
 
-                // Profile picture with selected avatar border
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomStart)
                         .padding(start = 20.dp, bottom = 16.dp)
-                        .size(90.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surface)
-                        .clickable {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                            )
-                        },
+                        .size(90.dp),
                     contentAlignment = Alignment.Center
                 ) {
-
-                }
-
-                // Change avatar button
-                IconButton(
-                    onClick = { avatarModalOpen.value = true },
-                    modifier = Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(end = 20.dp, bottom = 16.dp)
-                        .background(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f), 
-                            CircleShape
+                    Box(
+                        modifier = Modifier
+                            .size(90.dp)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape)
+                            .clickable {
+                                photoPickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Image(
+                            painter = rememberAsyncImagePainter(
+                                selectedProfilePictureUri ?: photoProfileUrl
+                            ),
+                            contentDescription = "Profile Picture",
+                            modifier = Modifier
+                                .size(82.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
                         )
-                ) {
-                    Icon(
-                        Icons.Default.Edit,
-                        contentDescription = "Change Avatar",
-                        tint = MaterialTheme.colorScheme.primary
-                    )
+
+                        selectedAvatarUrl?.let { avatarUrl ->
+                            Image(
+                                painter = rememberAsyncImagePainter(avatarUrl),
+                                contentDescription = "Avatar Frame",
+                                modifier = Modifier.size(90.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+                    }
+
+                    IconButton(
+                        onClick = { avatarModalOpen.value = true },
+                        modifier = Modifier
+                            .align(Alignment.BottomEnd)
+                            .offset(x = 8.dp, y = 8.dp)
+                            .size(32.dp)
+                            .background(
+                                MaterialTheme.colorScheme.primary,
+                                CircleShape
+                            )
+                            .zIndex(2f)
+                    ) {
+                        Icon(
+                            Icons.Default.Edit,
+                            contentDescription = "Change Avatar",
+                            tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
             }
 
-            // Content section with proper Material 3 styling
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -246,7 +265,6 @@ fun EditProfileScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Current user info display
                 user?.let { currentUser ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
@@ -284,12 +302,11 @@ fun EditProfileScreen(
                     Spacer(modifier = Modifier.height(16.dp))
                 }
 
-                // Username field with validation
                 TextField(
                     value = username,
-                    onValueChange = { 
+                    onValueChange = {
                         username = it
-                        usernameError = null // Clear error when user types
+                        usernameError = null
                     },
                     label = { Text("Username") },
                     placeholder = { Text("Enter your username") },
@@ -323,13 +340,12 @@ fun EditProfileScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Age field with validation
                 TextField(
                     value = age,
-                    onValueChange = { 
+                    onValueChange = {
                         if (it.all { char -> char.isDigit() } || it.isEmpty()) {
                             age = it
-                            ageError = null // Clear error when user types
+                            ageError = null
                         }
                     },
                     label = { Text("Age (Optional)") },
@@ -364,7 +380,6 @@ fun EditProfileScreen(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                // Shop button
                 OutlinedButton(
                     onClick = onNavigateToShop,
                     modifier = Modifier
@@ -392,7 +407,7 @@ fun EditProfileScreen(
                         if (validateForm()) {
                             viewModel.saveProfileChanges(
                                 username = username,
-                                age = age.toInt(),
+                                age = if (age.isNotBlank()) age.toInt() else 0,
                                 profilePictureUri = selectedProfilePictureUri,
                                 selectedBannerId = selectedBannerId,
                                 selectedAvatarId = selectedAvatarId
@@ -434,9 +449,21 @@ fun EditProfileScreen(
 
                 Spacer(modifier = Modifier.height(40.dp))
             }
-            
+
             Spacer(modifier = Modifier.height(100.dp))
         }
 
+        if (profileState.isLoading || avatarBannerState.isLoading) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center
+            ) {
+                CircularProgressIndicator(
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
     }
 }
