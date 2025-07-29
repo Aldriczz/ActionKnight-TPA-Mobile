@@ -19,7 +19,7 @@ class NotificationServiceImpl @Inject constructor(
         userId: String,
         message: String,
         type: String,
-        activityName: String
+        activityName: String,
     ): Resource<Unit> {
         val notification = Notification(
             message = message,
@@ -27,7 +27,7 @@ class NotificationServiceImpl @Inject constructor(
             type = type,
             activityName = activityName,
             timestamp = Timestamp.now(),
-            isRead = false
+            read = false
         )
         return notificationRepository.createNotification(notification)
     }

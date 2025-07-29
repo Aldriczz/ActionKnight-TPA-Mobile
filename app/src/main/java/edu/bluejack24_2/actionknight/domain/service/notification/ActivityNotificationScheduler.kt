@@ -81,6 +81,42 @@ object ActivityNotificationScheduler {
         )
     }
 
+    fun createActivityAcceptedNotification(context: Context, activityName: String, activityId: String, activityStartTime: Long) {
+        if (activityId.isEmpty()) return
+
+        val workData = createWorkData(activityName, activityStartTime, ActivityNotificationWorker.NOTIFICATION_TYPE_CREATED_ACCEPTED)
+
+        val notificationWork = OneTimeWorkRequestBuilder<ActivityNotificationWorker>()
+            .setInitialDelay(0, TimeUnit.MILLISECONDS)
+            .setInputData(workData)
+            .addTag(createWorkTag(activityId, "accepted"))
+            .build()
+
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            createWorkName(activityId, "accepted"),
+            ExistingWorkPolicy.REPLACE,
+            notificationWork
+        )
+    }
+
+    fun createReportAcceptedNotification(context: Context, activityName: String, activityId: String, activityStartTime: Long) {
+        if (activityId.isEmpty()) return
+
+        val workData = createWorkData(activityName, activityStartTime, ActivityNotificationWorker.NOTIFICATION_TYPE_REPORT_ACCEPTED)
+
+        val notificationWork = OneTimeWorkRequestBuilder<ActivityNotificationWorker>()
+            .setInitialDelay(0, TimeUnit.MILLISECONDS)
+            .setInputData(workData)
+            .addTag(createWorkTag(activityId, "accepted_report"))
+            .build()
+
+        WorkManager.getInstance(context).enqueueUniqueWork(
+            createWorkName(activityId, "accepted_report"),
+            ExistingWorkPolicy.REPLACE,
+            notificationWork
+        )
+    }
+
     fun cancelActivityReminder(context: Context, activityId: String) {
         if (activityId.isEmpty()) {
             Log.w(TAG, "Cannot cancel reminder for empty activity Id")

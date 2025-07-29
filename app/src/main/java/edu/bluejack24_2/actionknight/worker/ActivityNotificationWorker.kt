@@ -39,6 +39,12 @@ class ActivityNotificationWorker(
                 NOTIFICATION_TYPE_CREATED -> {
                     notificationHelper.showActivityCreated(activityName, activityDate)
                 }
+                NOTIFICATION_TYPE_CREATED_ACCEPTED -> {
+                    notificationHelper.showActivityCreatedAccepted(activityName, activityDate)
+                }
+                NOTIFICATION_TYPE_REPORT_ACCEPTED -> {
+                    notificationHelper.showActivityReportAccepted(activityName, activityDate)
+                }
                 else -> {
                     notificationHelper.showActivityReminder(activityName, activityDate)
                 }
@@ -57,6 +63,8 @@ class ActivityNotificationWorker(
                         val message = when (notificationType) {
                             NOTIFICATION_TYPE_REMINDER -> "Your activity '$activityName' starts soon!"
                             NOTIFICATION_TYPE_CREATED -> "You have successfully created '$activityName'"
+                            NOTIFICATION_TYPE_CREATED_ACCEPTED -> "Your activity '$activityName' have been accepted"
+                            NOTIFICATION_TYPE_REPORT_ACCEPTED -> "Your activity report '$activityName' have been accepted!"
                             else -> "Activity notification for '$activityName'"
                         }
 
@@ -64,7 +72,7 @@ class ActivityNotificationWorker(
                             userId = currentUser.uid,
                             message = message,
                             type = notificationType,
-                            activityName = activityName
+                            activityName = activityName,
                         )
                     }
                 } catch (e: Exception) {
@@ -85,5 +93,7 @@ class ActivityNotificationWorker(
         const val KEY_NOTIFICATION_TYPE = "notification_type"
         const val NOTIFICATION_TYPE_REMINDER = "reminder"
         const val NOTIFICATION_TYPE_CREATED = "created"
+        const val NOTIFICATION_TYPE_CREATED_ACCEPTED = "created_accepted"
+        const val NOTIFICATION_TYPE_REPORT_ACCEPTED = "report_created"
     }
 }

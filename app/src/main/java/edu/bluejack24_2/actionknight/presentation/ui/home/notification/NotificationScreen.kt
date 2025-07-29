@@ -224,7 +224,7 @@ fun NotificationCard(
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
-            containerColor = if (notification.isRead) {
+            containerColor = if (notification.read) {
                 MaterialTheme.colorScheme.surface
             } else {
                 MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.1f)
@@ -232,7 +232,7 @@ fun NotificationCard(
         ),
         shape = RoundedCornerShape(16.dp),
         elevation = CardDefaults.cardElevation(
-            defaultElevation = 0.dp // No shadow for any notifications
+            defaultElevation = 0.dp
         )
     ) {
         Row(
@@ -241,7 +241,6 @@ fun NotificationCard(
                 .padding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Notification icon
             Box(
                 modifier = Modifier
                     .size(48.dp)
@@ -257,7 +256,6 @@ fun NotificationCard(
                 )
             }
 
-            // Notification content
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -277,7 +275,7 @@ fun NotificationCard(
                         overflow = TextOverflow.Ellipsis
                     )
                     
-                    if (!notification.isRead) {
+                    if (!notification.read) {
                         Box(
                             modifier = Modifier
                                 .size(8.dp)

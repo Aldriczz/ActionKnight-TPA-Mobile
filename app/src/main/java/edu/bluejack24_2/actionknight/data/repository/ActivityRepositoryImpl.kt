@@ -9,15 +9,19 @@ import edu.bluejack24_2.actionknight.data.model.ActivityGroup
 import edu.bluejack24_2.actionknight.data.model.ActivityMembers
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
+import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
+import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationScheduler
+import edu.bluejack24_2.actionknight.worker.ActivityNotificationWorker
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
 class ActivityRepositoryImpl @Inject constructor(
     private val firestore: FirebaseFirestore,
     private val auth: FirebaseAuth,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val notificationService: NotificationService
 ) : ActivityRepository{
 
     override suspend fun createActivity(activity : Activity): Resource<Activity> {
@@ -412,7 +416,6 @@ class ActivityRepositoryImpl @Inject constructor(
                 .get().await()
 
             if (activityGroupsSnapshot.isEmpty) {
-                Log.d("debug","no report")
                 return Resource.Error("No report found")
             }
 
@@ -456,6 +459,8 @@ class ActivityRepositoryImpl @Inject constructor(
                                 else -> {
                                 }
                             }
+                            notificationService.createNotification(user.userId, "Your report have been accepted!",
+                                ActivityNotificationWorker.NOTIFICATION_TYPE_REPORT_ACCEPTED, activitySnapshot!!.name)
                         } else {
                             Log.e("debug", "User data is null for userId: $userId")
                         }

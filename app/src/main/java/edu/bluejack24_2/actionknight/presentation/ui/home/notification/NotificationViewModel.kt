@@ -1,15 +1,19 @@
 package edu.bluejack24_2.actionknight.presentation.ui.home.notification
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.Notification
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.domain.contract.NotificationService
+import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationScheduler
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
+import edu.bluejack24_2.actionknight.worker.ActivityNotificationWorker
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,7 +23,8 @@ import javax.inject.Inject
 @HiltViewModel
 class NotificationViewModel @Inject constructor(
     private val notificationService: NotificationService,
-    private val firebaseAuth: FirebaseAuth
+    private val firebaseAuth: FirebaseAuth,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     companion object {
@@ -56,7 +61,7 @@ class NotificationViewModel @Inject constructor(
                         isLoading = false
                     )
                     _notifications.value = result.data!!
-                    Log.d(TAG, "Loaded ${result.data.size} notifications. Read states: ${result.data.map { "${it.activityName}: ${it.isRead}" }}")
+                    Log.d(TAG, "Loaded ${result.data.size} notifications. Read states: ${result.data.map { "${it.activityName}: ${it.read}" }}")
                 }
                 is Resource.Error -> {
                     _notificationState.value = _notificationState.value.copy(
@@ -74,24 +79,47 @@ class NotificationViewModel @Inject constructor(
         viewModelScope.launch {
             val currentUser = firebaseAuth.currentUser ?: return@launch
             
-            val unreadNotifications = _notifications.value.filter { !it.isRead }
-            Log.d(TAG, "markAllAsRead called. Unread notifications: ${unreadNotifications.size}")
-            
+            val unreadNotifications = _notifications.value.filter { !it.read }
+
             if (unreadNotifications.isEmpty() || hasMarkedAsRead) {
-                Log.d(TAG, "No unread notifications or already marked as read. Skipping.")
                 return@launch
             }
 
             hasMarkedAsRead = true
 
-            // First update local state immediately for better UX
+            try {
+                unreadNotifications.forEach { notification ->
+                    if (notification.type == ActivityNotificationWorker.NOTIFICATION_TYPE_CREATED_ACCEPTED) {
+                        val activityStartTime = notification.timestamp.toDate().time
+
+                        ActivityNotificationScheduler.createActivityAcceptedNotification(
+                            context = context,
+                            activityName = notification.activityName,
+                            activityId = notification.notificationId,
+                            activityStartTime = activityStartTime
+                        )
+                    }
+                    else if (notification.type == ActivityNotificationWorker.NOTIFICATION_TYPE_REPORT_ACCEPTED) {
+                        val activityStartTime = notification.timestamp.toDate().time
+
+                        ActivityNotificationScheduler.createReportAcceptedNotification(
+                            context = context,
+                            activityName = notification.activityName,
+                            activityId = notification.notificationId,
+                            activityStartTime = activityStartTime
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Error processing created_accepted notifications: ${e.message}", e)
+            }
+
+
             val updatedNotifications = _notifications.value.map {
-                it.copy(isRead = true)
+                it.copy(read = true)
             }
             _notifications.value = updatedNotifications
-            Log.d(TAG, "Updated local state. All notifications now marked as read.")
 
-            // Then update database
             when (val result = notificationService.markNotificationsAsRead(currentUser.uid)) {
                 is Resource.Success -> {
                     Log.d(TAG, "Successfully marked notifications as read in database")
@@ -107,8 +135,6 @@ class NotificationViewModel @Inject constructor(
     }
 
     fun refreshNotifications() {
-        Log.d(TAG, "refreshNotifications called")
-        // Don't reset hasMarkedAsRead flag when just refreshing data
         loadNotifications()
     }
 

@@ -97,6 +97,56 @@ class ActivityNotificationHelper(private val context: Context) {
         }
     }
 
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
+    fun showActivityCreatedAccepted(activityName: String, activityDate: Date) {
+        if (!isNotificationPermissionGranted()) {
+            return
+        }
+
+        try {
+            val formattedDate = formatActivityDate(activityDate)
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.action_knight_logo)
+                .setContentTitle(CREATED_ACTIVITY_NOTIFICATION_TITLE)
+                .setContentText("Your activity '$activityName' have been accepted  scheduled for $formattedDate")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setVibrate(longArrayOf(0, 300, 150, 300))
+                .build()
+
+            NotificationManagerCompat.from(context).notify(CREATED_NOTIFICATION_ID, notification)
+
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to show notification for $activityName: ${e.message}", e)
+        }
+    }
+
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
+    fun showActivityReportAccepted(activityName: String, activityDate: Date) {
+        if (!isNotificationPermissionGranted()) {
+            return
+        }
+
+        try {
+            val formattedDate = formatActivityDate(activityDate)
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.action_knight_logo)
+                .setContentTitle(CREATED_ACTIVITY_NOTIFICATION_TITLE)
+                .setContentText("Your activity report '$activityName' have been accepted!")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setVibrate(longArrayOf(0, 300, 150, 300))
+                .build()
+
+            NotificationManagerCompat.from(context).notify(CREATED_NOTIFICATION_ID, notification)
+
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to show notification for $activityName: ${e.message}", e)
+        }
+    }
+
     fun isNotificationPermissionGranted(): Boolean {
          if (
                 ContextCompat.checkSelfPermission(

@@ -10,6 +10,7 @@ import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
+import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
@@ -21,7 +22,8 @@ class ActivityServiceImpl @Inject constructor(
     private val userService: UserService,
     private val cloudinaryService: CloudinaryService,
     private val repository: ActivityRepository,
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val notificationService : NotificationService
 ) : ActivityService {
 
     override suspend fun createActivity(
@@ -250,6 +252,12 @@ class ActivityServiceImpl @Inject constructor(
                 creatorUser?.activitiesCreated += 1
 
                 userService.updateUser(creatorUser!!)
+                notificationService.createNotification(
+                    creatorUser.userId,
+                    "Your activity have been approved!",
+                    "created_accepted",
+                    result.first.data!!.name
+                )
 
                 Resource.Success(Unit)
             }

@@ -9,7 +9,7 @@ interface NotificationService {
         userId: String,
         message: String,
         type: String,
-        activityName: String
+        activityName: String,
     ): Resource<Unit>
     suspend fun markNotificationsAsRead(userId: String): Resource<Unit>
 }
