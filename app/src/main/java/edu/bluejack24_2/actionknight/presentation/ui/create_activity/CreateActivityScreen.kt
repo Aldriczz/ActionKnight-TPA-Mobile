@@ -80,17 +80,15 @@ fun CreateActivityScreen(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri -> 
         activityPictureUri = uri
-        imageError = null // Clear error when image is selected
+        imageError = null
     }
 
     val dateFormatter = remember { SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()) }
     val timeFormatter = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
 
-    // Validation function
     fun validateForm(): Boolean {
         var isValid = true
-        
-        // Reset all errors
+
         nameError = null
         descriptionError = null
         briefDescriptionError = null
@@ -102,32 +100,27 @@ fun CreateActivityScreen(
         maxGroupError = null
         qualificationsError = null
         goalsError = null
-        
-        // Validate activity name
+
         if (name.isBlank()) {
             nameError = "Activity name is required"
             isValid = false
         }
-        
-        // Validate description
+
         if (description.isBlank()) {
             descriptionError = "Description is required"
             isValid = false
         }
-        
-        // Validate brief description
+
         if (briefDescription.isBlank()) {
             briefDescriptionError = "Brief description is required"
             isValid = false
         }
-        
-        // Validate image
+
         if (activityPictureUri == null) {
             imageError = "Activity image is required"
             isValid = false
         }
-        
-        // Validate start date
+
         if (selectedStartDateTime == null) {
             dateError = "Start date and time is required"
             isValid = false
@@ -138,32 +131,27 @@ fun CreateActivityScreen(
                 isValid = false
             }
         }
-        
-        // Validate end date
+
         if (selectedEndDateTime == null && selectedStartDateTime != null) {
             endTimeError = "End time is required"
             isValid = false
         }
-        
-        // Validate location
+
         if (locationAddress.isBlank() || selectedLocation == null) {
             locationError = "Location is required"
             isValid = false
         }
-        
-        // Validate points
+
         if (points <= 0) {
             pointsError = "Point reward must be greater than 0"
             isValid = false
         }
-        
-        // Validate max members
+
         if (maxMember <= 0) {
             maxMemberError = "Max members must be greater than 0"
             isValid = false
         }
-        
-        // Validate max group members
+
         if (maxGroup <= 0) {
             maxGroupError = "Max group members must be greater than 0"
             isValid = false
@@ -171,14 +159,12 @@ fun CreateActivityScreen(
             maxGroupError = "Max group members must be less than max activity members"
             isValid = false
         }
-        
-        // Validate qualifications
+
         if (qualifications.isEmpty()) {
             qualificationsError = "At least one qualification is required"
             isValid = false
         }
-        
-        // Validate goals
+
         if (goals.isBlank()) {
             goalsError = "Goals are required"
             isValid = false
@@ -251,7 +237,7 @@ fun CreateActivityScreen(
                 value = name,
                 onValueChange = { 
                     name = it
-                    nameError = null // Clear error when user types
+                    nameError = null
                 },
                 label = { Text("Activities Name") },
                 placeholder = { Text("Enter activity name") },
@@ -303,7 +289,7 @@ fun CreateActivityScreen(
                                     { _, h, min ->
                                         calendar.set(y, m, d, h, min)
                                         selectedStartDateTime = calendar
-                                        dateError = null // Clear error when date is selected
+                                        dateError = null
                                     },
                                     calendar.get(Calendar.HOUR_OF_DAY),
                                     calendar.get(Calendar.MINUTE),
@@ -439,7 +425,7 @@ fun CreateActivityScreen(
                 value = locationAddress, 
                 onValueChange = { 
                     locationAddress = it
-                    locationError = null // Clear error when user types
+                    locationError = null
                 }, 
                 label = { Text("Location") }, 
                 placeholder = { Text("Enter location address") },
@@ -477,7 +463,7 @@ fun CreateActivityScreen(
                 value = briefDescription, 
                 onValueChange = { 
                     briefDescription = it
-                    briefDescriptionError = null // Clear error when user types
+                    briefDescriptionError = null
                 }, 
                 label = { Text("Brief Description") }, 
                 placeholder = { Text("Enter a short description") },
@@ -514,7 +500,7 @@ fun CreateActivityScreen(
                 value = description, 
                 onValueChange = { 
                     description = it
-                    descriptionError = null // Clear error when user types
+                    descriptionError = null
                 }, 
                 label = { Text("Description") }, 
                 placeholder = { Text("Enter detailed description") },
@@ -549,7 +535,7 @@ fun CreateActivityScreen(
                 value = goals, 
                 onValueChange = { 
                     goals = it
-                    goalsError = null // Clear error when user types
+                    goalsError = null
                 }, 
                 label = { Text("Goals") }, 
                 placeholder = { Text("Enter activity goals") },
@@ -586,7 +572,7 @@ fun CreateActivityScreen(
                     value = points, 
                     onValueChange = { 
                         points = it
-                        pointsError = null // Clear error when user changes value
+                        pointsError = null
                     }, 
                     valueRange = 0f..100f, 
                     modifier = Modifier.weight(1f)
@@ -634,7 +620,6 @@ fun CreateActivityScreen(
                         if (v > 0) {
                             maxMember = v
                             maxMemberError = null
-                            // Also clear maxGroup error if it becomes valid
                             if (maxGroup < maxMember) {
                                 maxGroupError = null
                             }
@@ -735,7 +720,7 @@ fun CreateActivityScreen(
                     if (qualificationInput.isNotBlank()) {
                         qualifications = qualifications + qualificationInput
                         qualificationInput = ""
-                        qualificationsError = null // Clear error when qualification is added
+                        qualificationsError = null
                     }
                 }) {
                     Icon(Icons.Default.Add, contentDescription = "Add Qualification")

@@ -47,7 +47,6 @@ fun TopThreePodium(
 
         Spacer(modifier = Modifier.width(16.dp))
 
-        // 3rd Place
         if (users.size >= 3) {
             PodiumItem(
                 user = users[2],

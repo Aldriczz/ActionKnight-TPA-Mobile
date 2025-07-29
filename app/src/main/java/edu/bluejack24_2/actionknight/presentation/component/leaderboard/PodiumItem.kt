@@ -83,9 +83,9 @@ fun PodiumItem(
         Card(
             colors = CardDefaults.cardColors(
                 containerColor = when (rank) {
-                    1 -> Color(0xFFFFD700).copy(alpha = 0.9f) // Gold
-                    2 -> Color(0xFFC0C0C0).copy(alpha = 0.9f) // Silver
-                    3 -> Color(0xFFCD7F32).copy(alpha = 0.9f) // Bronze
+                    1 -> Color(0xFFFFD700).copy(alpha = 0.9f)
+                    2 -> Color(0xFFC0C0C0).copy(alpha = 0.9f)
+                    3 -> Color(0xFFCD7F32).copy(alpha = 0.9f)
                     else -> Color.Gray
                 }
             ),
@@ -109,9 +109,9 @@ fun PodiumItem(
                 .height(height),
             colors = CardDefaults.cardColors(
                 containerColor = when (rank) {
-                    1 -> Color(0xFFFFD700) // Gold
-                    2 -> Color(0xFFC0C0C0) // Silver
-                    3 -> Color(0xFFCD7F32) // Bronze
+                    1 -> Color(0xFFFFD700)
+                    2 -> Color(0xFFC0C0C0)
+                    3 -> Color(0xFFCD7F32)
                     else -> Color.Gray
                 }
             ),

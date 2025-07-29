@@ -125,11 +125,11 @@ fun EditProfileScreen(
         return isValid
     }
 
-    // Debounced username validation
+
     LaunchedEffect(username) {
         if (username.isNotBlank() && username.length >= 3 && user?.username != username) {
             isCheckingUsername = true
-            kotlinx.coroutines.delay(500) // Debounce for 500ms
+            kotlinx.coroutines.delay(500)
             viewModel.checkUsernameAvailability(username, user?.username ?: "") { error ->
                 usernameError = error
                 isCheckingUsername = false
@@ -581,7 +581,6 @@ fun EditProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        // Add "Remove Avatar" option
                         item {
                             Card(
                                 modifier = Modifier
@@ -734,7 +733,6 @@ fun EditProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        // Add "Remove Banner" option
                         item {
                             Card(
                                 modifier = Modifier
@@ -811,7 +809,6 @@ fun EditProfileScreen(
                     ) {
                         OutlinedButton(
                             onClick = {
-                                // Reset temp selection to current selection when canceling
                                 tempSelectedBannerId = selectedBannerId
                                 bannerModalOpen.value = false
                             },

@@ -163,7 +163,6 @@ class ProfileViewModel @Inject constructor(
             try {
                 val oldUser = user.value ?: return@launch
 
-                // Check if username has changed and validate uniqueness
                 if (username != oldUser.username) {
                     when (val usernameCheckResult = userService.checkUsernameExists(username)) {
                         is Resource.Success -> {
@@ -177,7 +176,6 @@ class ProfileViewModel @Inject constructor(
                             return@launch
                         }
                         is Resource.Loading -> {
-                            // Continue with the process
                         }
                     }
                 }
@@ -186,16 +184,13 @@ class ProfileViewModel @Inject constructor(
                     cloudinaryService.uploadImageToCloudinary(it)
                 } ?: oldUser.profilePicture
 
-                // Handle avatar removal - set to default if empty
                 val finalSelectedAvatarId = if (selectedAvatarId.isEmpty()) {
-                    "be422815-80ae-47a3-b421-7a401d24455a" // Default avatar ID
+                    "be422815-80ae-47a3-b421-7a401d24455a"
                 } else {
                     selectedAvatarId
                 }
-
-                // Handle banner removal - set to default if empty
                 val finalSelectedBannerId = if (selectedBannerId.isEmpty()) {
-                    "14aba60e-373b-4c0a-bc2b-6bd43eaf4f21" // Default banner ID
+                    "14aba60e-373b-4c0a-bc2b-6bd43eaf4f21"
                 } else {
                     selectedBannerId
                 }
@@ -236,7 +231,6 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun checkUsernameAvailability(username: String, currentUsername: String, onResult: (String?) -> Unit) {
-        // Don't check if username hasn't changed
         if (username == currentUsername) {
             onResult(null)
             return
@@ -256,7 +250,6 @@ class ProfileViewModel @Inject constructor(
                         onResult("Unable to verify username availability")
                     }
                     is Resource.Loading -> {
-                        // Don't show error during loading
                     }
                 }
             } catch (e: Exception) {

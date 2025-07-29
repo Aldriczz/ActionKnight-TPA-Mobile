@@ -338,7 +338,6 @@ fun AvatarBorderCard(avatarBorder: AvatarItem) {
                 .padding(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Avatar Border Preview
             Box(
                 modifier = Modifier
                     .size(80.dp)

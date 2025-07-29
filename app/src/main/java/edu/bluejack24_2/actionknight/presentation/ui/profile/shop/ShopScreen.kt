@@ -247,7 +247,6 @@ fun PurchaseModal(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Close button
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.End
@@ -295,7 +294,6 @@ fun PurchaseModal(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Item name
                 Text(
                     text = itemName,
                     style = MaterialTheme.typography.titleLarge,

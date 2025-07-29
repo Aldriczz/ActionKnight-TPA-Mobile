@@ -88,9 +88,9 @@ fun BottomNavigationBar(
                 containerColor = Color.Transparent,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(72.dp) // Reduced from 80dp for better fit
+                    .height(72.dp)
                     .padding(horizontal = 8.dp, vertical = 4.dp),
-                windowInsets = WindowInsets(0) // Remove default insets
+                windowInsets = WindowInsets(0)
             ) {
                 val entry by navController.currentBackStackEntryAsState()
                 val currentDestination = entry?.destination
@@ -128,10 +128,9 @@ fun BottomNavigationBar(
                         },
                         icon = {
                             if (destination.route == CreateActivityGraph) {
-                                // Special floating action button style for Create
                                 Box(
                                     modifier = Modifier
-                                        .size(44.dp) // Slightly reduced size
+                                        .size(44.dp)
                                         .clip(CircleShape)
                                         .background(
                                             if (isCurrentDestination)
@@ -152,7 +151,7 @@ fun BottomNavigationBar(
                                 Icon(
                                     imageVector = destination.icon,
                                     contentDescription = destination.label,
-                                    modifier = Modifier.size(22.dp) // Slightly reduced
+                                    modifier = Modifier.size(22.dp)
                                 )
                             }
                         },
@@ -187,7 +186,6 @@ fun BottomNavigationBar(
             }
         }
 
-        // Add system navigation bar spacer
         Spacer(
             modifier = Modifier
                 .fillMaxWidth()
