@@ -67,6 +67,7 @@ fun GroupsTabContent(
     groupNumber: Int,
     activityGroups: List<ActivityGroup>,
     isSubmittingReport: Boolean = false,
+    isAcceptingReport: Boolean = false,
     onJoinClick: (groupNumber: Int) -> Unit,
     onLeaveClick: (groupNumber: Int) -> Unit,
     onSubmitReportClick: (groupNumber: Int, pdfUri: Uri, imageUri: Uri) -> Unit,
@@ -131,6 +132,7 @@ fun GroupsTabContent(
                     hasReport = hasReport,
                     isAccepted = isAccepted,
                     isSubmittingReport = isSubmittingReport,
+                    isAcceptingReport = isAcceptingReport,
                     onSubmitReportClick = onSubmitReportClick,
                     onDownloadReportClick = {
                         onDownloadReportClick(
@@ -164,6 +166,7 @@ fun GroupsTabContent(
                 hasReport = hasReport,
                 isAccepted = isAccepted,
                 isSubmittingReport = isSubmittingReport,
+                isAcceptingReport = isAcceptingReport,
                 onJoinClick = { onJoinClick(groupNumber) },
                 onLeaveClick = { onLeaveClick(groupNumber) },
                 onSubmitReportClick = onSubmitReportClick,
@@ -194,6 +197,7 @@ private fun GroupCard(
     hasReport: Boolean,
     isAccepted: Boolean,
     isSubmittingReport: Boolean,
+    isAcceptingReport: Boolean,
     onJoinClick: () -> Unit,
     onLeaveClick: () -> Unit,
     onSubmitReportClick: (groupNumber: Int, pdfUri: Uri, imageUri: Uri) -> Unit,
@@ -318,7 +322,7 @@ private fun GroupCard(
 
                     Button(
                         onClick = onAcceptReportClick,
-                        enabled = hasReport && !isAccepted,
+                        enabled = hasReport && !isAccepted && !isAcceptingReport,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (isAccepted)
                                 MaterialTheme.colorScheme.tertiary
@@ -338,11 +342,19 @@ private fun GroupCard(
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text(
-                            text = if (isAccepted) "Accepted" else "Accept",
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 12.sp
-                        )
+                        if (isAcceptingReport) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = MaterialTheme.colorScheme.onTertiaryContainer
+                            )
+                        } else {
+                            Text(
+                                text = if (isAccepted) "Accepted" else "Accept",
+                                fontWeight = FontWeight.Medium,
+                                fontSize = 12.sp
+                            )
+                        }
                     }
                 }
             } else {

@@ -16,12 +16,14 @@ class NotificationServiceImpl @Inject constructor(
     }
 
     override suspend fun createNotification(
+        activityId : String,
         userId: String,
         message: String,
         type: String,
         activityName: String,
     ): Resource<Unit> {
         val notification = Notification(
+            activityId = activityId,
             message = message,
             userId = userId,
             type = type,

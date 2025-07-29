@@ -24,7 +24,7 @@ class NotificationRepositoryImpl @Inject constructor(
                 doc.toObject(Notification::class.java)?.copy(
                     notificationId = doc.id
                 )
-            }
+            }.sortedByDescending { it.timestamp.toDate() }
 
             Resource.Success(notifications)
         } catch (e: Exception) {

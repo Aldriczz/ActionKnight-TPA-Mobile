@@ -53,7 +53,7 @@ object ActivityNotificationScheduler {
         workTag: String,
         notificationType: String = ActivityNotificationWorker.NOTIFICATION_TYPE_REMINDER
     ) {
-        val workData = createWorkData(activity.name, activity.startDatetime.toDate().time, notificationType)
+        val workData = createWorkData(activity.activtyId, activity.name, activity.startDatetime.toDate().time, notificationType)
 
         val notificationWork = OneTimeWorkRequestBuilder<ActivityNotificationWorker>()
             .setInitialDelay(delayMillis, TimeUnit.MILLISECONDS)
@@ -84,7 +84,7 @@ object ActivityNotificationScheduler {
     fun createActivityAcceptedNotification(context: Context, activityName: String, activityId: String, activityStartTime: Long) {
         if (activityId.isEmpty()) return
 
-        val workData = createWorkData(activityName, activityStartTime, ActivityNotificationWorker.NOTIFICATION_TYPE_CREATED_ACCEPTED)
+        val workData = createWorkData(activityId, activityName, activityStartTime, ActivityNotificationWorker.NOTIFICATION_TYPE_CREATED_ACCEPTED)
 
         val notificationWork = OneTimeWorkRequestBuilder<ActivityNotificationWorker>()
             .setInitialDelay(0, TimeUnit.MILLISECONDS)
@@ -102,7 +102,7 @@ object ActivityNotificationScheduler {
     fun createReportAcceptedNotification(context: Context, activityName: String, activityId: String, activityStartTime: Long) {
         if (activityId.isEmpty()) return
 
-        val workData = createWorkData(activityName, activityStartTime, ActivityNotificationWorker.NOTIFICATION_TYPE_REPORT_ACCEPTED)
+        val workData = createWorkData(activityId, activityName, activityStartTime, ActivityNotificationWorker.NOTIFICATION_TYPE_REPORT_ACCEPTED)
 
         val notificationWork = OneTimeWorkRequestBuilder<ActivityNotificationWorker>()
             .setInitialDelay(0, TimeUnit.MILLISECONDS)
@@ -127,9 +127,10 @@ object ActivityNotificationScheduler {
         WorkManager.getInstance(context).cancelUniqueWork(createWorkName(activityId, "onehour"))
     }
 
-    private fun createWorkData(activityName: String, activityStartTime: Long, notificationType: String = ActivityNotificationWorker.NOTIFICATION_TYPE_REMINDER): Data {
+    private fun createWorkData(activityId : String, activityName: String, activityStartTime: Long, notificationType: String = ActivityNotificationWorker.NOTIFICATION_TYPE_REMINDER): Data {
         return workDataOf(
             ActivityNotificationWorker.KEY_ACTIVITY_NAME to activityName,
+            ActivityNotificationWorker.KEY_ACTIVITY_ID to activityId,
             ActivityNotificationWorker.KEY_ACTIVITY_DATE to activityStartTime,
             ActivityNotificationWorker.KEY_NOTIFICATION_TYPE to notificationType
         )

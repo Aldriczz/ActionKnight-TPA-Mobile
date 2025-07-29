@@ -14,6 +14,7 @@ import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.domain.repository.ActivityRepository
 import edu.bluejack24_2.actionknight.domain.repository.UserRepository
+import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationScheduler
 import kotlinx.coroutines.tasks.await
 import java.util.UUID
 import javax.inject.Inject
@@ -253,6 +254,7 @@ class ActivityServiceImpl @Inject constructor(
 
                 userService.updateUser(creatorUser!!)
                 notificationService.createNotification(
+                    activityId = activityId,
                     creatorUser.userId,
                     "Your activity have been approved!",
                     "created_accepted",

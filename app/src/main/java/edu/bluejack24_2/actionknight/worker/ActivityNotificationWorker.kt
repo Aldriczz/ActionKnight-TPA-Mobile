@@ -24,6 +24,7 @@ class ActivityNotificationWorker(
                 ?: return Result.failure()
             val activityDateMillis = inputData.getLong(KEY_ACTIVITY_DATE, 0)
             val notificationType = inputData.getString(KEY_NOTIFICATION_TYPE) ?: NOTIFICATION_TYPE_REMINDER
+            val activityId = inputData.getString(KEY_ACTIVITY_ID) ?: KEY_ACTIVITY_ID
 
             if (activityDateMillis == 0L) {
                 return Result.failure()
@@ -50,6 +51,34 @@ class ActivityNotificationWorker(
                 }
             }
 
+            runBlocking {
+                try {
+                    val currentUser = FirebaseAuth.getInstance().currentUser
+                    if (currentUser != null) {
+                        val entryPoint = EntryPointAccessors.fromApplication(
+                            applicationContext,
+                            DatabaseModule.DatabaseModuleEntryPoint::class.java
+                        )
+                        val notificationService = entryPoint.notificationService()
+
+                        val message = when (notificationType) {
+                            NOTIFICATION_TYPE_REMINDER -> "Your activity '$activityName' starts soon!"
+                            else -> "Activity notification for '$activityName'"
+                        }
+
+                        notificationService.createNotification(
+                            userId = currentUser.uid,
+                            message = message,
+                            type = notificationType,
+                            activityName = activityName,
+                            activityId = activityId
+                        )
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+
             Result.success()
 
         } catch (e: Exception) {
@@ -61,6 +90,7 @@ class ActivityNotificationWorker(
         const val KEY_ACTIVITY_NAME = "activity_name"
         const val KEY_ACTIVITY_DATE = "activity_date"
         const val KEY_NOTIFICATION_TYPE = "notification_type"
+        const val KEY_ACTIVITY_ID = "activity_id"
         const val NOTIFICATION_TYPE_REMINDER = "reminder"
         const val NOTIFICATION_TYPE_CREATED = "created"
         const val NOTIFICATION_TYPE_CREATED_ACCEPTED = "created_accepted"

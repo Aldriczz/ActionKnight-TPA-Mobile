@@ -259,15 +259,6 @@ fun LoginScreen(
                 refreshKey = biometricRefreshTrigger
             )
 
-            Spacer(Modifier.height(8.dp))
-
-            BiometricDebugPanel(
-                refreshKey = biometricRefreshTrigger,
-                onCredentialsCleared = {
-                    biometricRefreshTrigger += 1
-                }
-            )
-
             Spacer(Modifier.height(12.dp))
 
             GoogleSignInLauncher(

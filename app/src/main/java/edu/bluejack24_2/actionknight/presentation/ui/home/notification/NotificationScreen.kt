@@ -29,13 +29,13 @@ import java.util.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationScreen(
+    onNavigateToActivity: (activityId: String) -> Unit,
     onBackClick: () -> Unit = {},
     notificationViewModel: NotificationViewModel = hiltViewModel()
 ) {
     val state by notificationViewModel.notificationState.collectAsState()
     val notifications by notificationViewModel.notifications.collectAsState()
 
-    // Reset mark as read flag and refresh when entering screen
     LaunchedEffect(notificationViewModel) {
         notificationViewModel.resetMarkAsReadFlag()
         notificationViewModel.refreshNotifications()
@@ -196,6 +196,7 @@ fun NotificationScreen(
                     ) {
                         items(notifications) { notification ->
                             NotificationCard(
+                                onNavigateToActivity = onNavigateToActivity,
                                 notification = notification,
                                 modifier = Modifier.fillMaxWidth()
                             )
@@ -209,6 +210,7 @@ fun NotificationScreen(
 
 @Composable
 fun NotificationCard(
+    onNavigateToActivity: (activityId: String) -> Unit,
     notification: Notification,
     modifier: Modifier = Modifier
 ) {
@@ -222,6 +224,7 @@ fun NotificationCard(
     }
 
     Card(
+        onClick = {onNavigateToActivity(notification.activityId)},
         modifier = modifier,
         colors = CardDefaults.cardColors(
             containerColor = if (notification.read) {

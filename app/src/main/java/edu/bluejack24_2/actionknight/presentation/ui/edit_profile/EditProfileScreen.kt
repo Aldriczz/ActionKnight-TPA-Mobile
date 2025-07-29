@@ -69,6 +69,7 @@ fun EditProfileScreen(
 
     var usernameError by remember { mutableStateOf<String?>(null) }
     var ageError by remember { mutableStateOf<String?>(null) }
+    var isCheckingUsername by remember { mutableStateOf(false) }
 
     val bannerModalOpen = remember { mutableStateOf(false) }
     val avatarModalOpen = remember { mutableStateOf(false) }
@@ -122,6 +123,20 @@ fun EditProfileScreen(
         }
 
         return isValid
+    }
+
+    // Debounced username validation
+    LaunchedEffect(username) {
+        if (username.isNotBlank() && username.length >= 3 && user?.username != username) {
+            isCheckingUsername = true
+            kotlinx.coroutines.delay(500) // Debounce for 500ms
+            viewModel.checkUsernameAvailability(username, user?.username ?: "") { error ->
+                usernameError = error
+                isCheckingUsername = false
+            }
+        } else {
+            isCheckingUsername = false
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -346,6 +361,7 @@ fun EditProfileScreen(
                     onValueChange = {
                         username = it
                         usernameError = null
+                        isCheckingUsername = false
                     },
                     label = { Text("Username") },
                     placeholder = { Text("Enter your username") },
@@ -354,6 +370,14 @@ fun EditProfileScreen(
                         .height(56.dp),
                     singleLine = true,
                     isError = usernameError != null,
+                    trailingIcon = {
+                        if (isCheckingUsername) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                    },
                     colors = TextFieldDefaults.colors(
                         focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                         unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
@@ -443,7 +467,7 @@ fun EditProfileScreen(
 
                 Button(
                     onClick = {
-                        if (validateForm()) {
+                        if (validateForm() && !isCheckingUsername && usernameError == null) {
                             viewModel.saveProfileChanges(
                                 username = username,
                                 age = if (age.isNotBlank()) age.toInt() else 0,
@@ -457,7 +481,7 @@ fun EditProfileScreen(
                         .fillMaxWidth()
                         .height(56.dp),
                     shape = RoundedCornerShape(16.dp),
-                    enabled = !editState.isLoading,
+                    enabled = !editState.isLoading && !isCheckingUsername && usernameError == null && username.isNotBlank() && username.length >= 3,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         disabledContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
@@ -557,6 +581,65 @@ fun EditProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
+                        // Add "Remove Avatar" option
+                        item {
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(1f)
+                                    .clickable { 
+                                        tempSelectedAvatarId = ""
+                                    },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (tempSelectedAvatarId.isEmpty()) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                ),
+                                border = if (tempSelectedAvatarId.isEmpty()) {
+                                    ButtonDefaults.outlinedButtonBorder.copy(
+                                        width = 2.dp,
+                                    )
+                                } else null
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .padding(12.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = "Remove Avatar",
+                                        modifier = Modifier.size(40.dp),
+                                        tint = if (tempSelectedAvatarId.isEmpty()) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                    )
+                                    
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    
+                                    Text(
+                                        text = "Remove Avatar",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (tempSelectedAvatarId.isEmpty()) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        textAlign = TextAlign.Center,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                        
                         items(ownedAvatars) { avatar ->
                             AvatarSelectionItem(
                                 avatar = avatar,
@@ -587,6 +670,7 @@ fun EditProfileScreen(
 
                         Button(
                             onClick = {
+                                selectedAvatarId = tempSelectedAvatarId
                                 avatarModalOpen.value = false
                             },
                             modifier = Modifier.weight(1f),
@@ -650,6 +734,64 @@ fun EditProfileScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         modifier = Modifier.weight(1f)
                     ) {
+                        // Add "Remove Banner" option
+                        item {
+                            Card(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(120.dp)
+                                    .clickable { 
+                                        tempSelectedBannerId = ""
+                                    },
+                                shape = RoundedCornerShape(12.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = if (tempSelectedBannerId.isEmpty()) {
+                                        MaterialTheme.colorScheme.primaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.surfaceVariant
+                                    }
+                                ),
+                                border = if (tempSelectedBannerId.isEmpty()) {
+                                    ButtonDefaults.outlinedButtonBorder.copy(
+                                        width = 2.dp,
+                                    )
+                                } else null
+                            ) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Column(
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = "Remove Banner",
+                                            modifier = Modifier.size(40.dp),
+                                            tint = if (tempSelectedBannerId.isEmpty()) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            }
+                                        )
+                                        
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        
+                                        Text(
+                                            text = "Remove Banner",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = if (tempSelectedBannerId.isEmpty()) {
+                                                MaterialTheme.colorScheme.onPrimaryContainer
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                        
                         items(ownedBanners) { banner ->
                             BannerSelectionItem(
                                 banner = banner,
@@ -681,7 +823,7 @@ fun EditProfileScreen(
 
                         Button(
                             onClick = {
-                                // Keep the temporary selection for preview
+                                selectedBannerId = tempSelectedBannerId
                                 bannerModalOpen.value = false
                             },
                             modifier = Modifier.weight(1f),

@@ -31,6 +31,11 @@ class ActivityRepositoryImpl @Inject constructor(
                 .document(activity.activtyId)
                 .set(activity)
                 .await()
+            notificationService.createNotification(activityId = activity.activtyId,
+                auth.currentUser!!.uid,
+                "Successfully request new activity '${activity.name}'!",
+                ActivityNotificationWorker.NOTIFICATION_TYPE_CREATED,
+                activity.name)
             Resource.Success(activity)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error creating user profile")
@@ -477,7 +482,7 @@ class ActivityRepositoryImpl @Inject constructor(
                                 else -> {
                                 }
                             }
-                            notificationService.createNotification(user.userId, "Your report have been accepted!",
+                            notificationService.createNotification(activityId = activityId, user.userId, "Your report have been accepted!",
                                 ActivityNotificationWorker.NOTIFICATION_TYPE_REPORT_ACCEPTED, activitySnapshot!!.name)
                         } else {
                             Log.e("debug", "User data is null for userId: $userId")

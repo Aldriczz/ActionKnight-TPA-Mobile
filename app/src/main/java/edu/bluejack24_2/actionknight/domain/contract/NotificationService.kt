@@ -6,6 +6,7 @@ import edu.bluejack24_2.actionknight.data.model.Notification
 interface NotificationService {
     suspend fun getNotifications(userId: String): Resource<List<Notification>>
     suspend fun createNotification(
+        activityId : String,
         userId: String,
         message: String,
         type: String,
