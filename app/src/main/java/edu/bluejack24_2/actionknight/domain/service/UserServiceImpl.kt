@@ -18,17 +18,11 @@ import edu.bluejack24_2.actionknight.domain.repository.UserRepository
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-data class PointsResult(
-    val success: Boolean,
-    val message: String,
-    val remainingPoints: Int = 0
-)
-
 class UserServiceImpl @Inject constructor(
     private val auth: FirebaseAuth,
     private val repository: UserRepository,
     private val cloudinaryService: CloudinaryService,
-    private val shopService: ShopService,
+    private val shopService: dagger.Lazy<ShopService>,
     @ApplicationContext private val context: Context
 ) : UserService {
 
@@ -161,7 +155,7 @@ class UserServiceImpl @Inject constructor(
     }
 
     override suspend fun createUser(user: User): Resource<Unit> {
-        shopService.initializeDefault(user.userId)
+        shopService.get().initializeDefault(user.userId)
         return repository.createUser(user)
     }
 

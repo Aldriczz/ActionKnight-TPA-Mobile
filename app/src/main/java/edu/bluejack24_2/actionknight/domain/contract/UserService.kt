@@ -4,7 +4,6 @@ import android.net.Uri
 import com.google.firebase.auth.FirebaseUser
 import edu.bluejack24_2.actionknight.data.model.Resource
 import edu.bluejack24_2.actionknight.data.model.User
-import edu.bluejack24_2.actionknight.domain.service.PointsResult
 
 interface UserService {
     suspend fun signInWithEmailAndPassword(email: String, password: String): Resource<FirebaseUser>

@@ -7,7 +7,6 @@ import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.OwnedAvatar
 import edu.bluejack24_2.actionknight.data.model.OwnedBanner
 import edu.bluejack24_2.actionknight.data.model.Resource
-import edu.bluejack24_2.actionknight.data.model.User
 import edu.bluejack24_2.actionknight.domain.contract.CloudinaryService
 import edu.bluejack24_2.actionknight.domain.contract.ShopService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
