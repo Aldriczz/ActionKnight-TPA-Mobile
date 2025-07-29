@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.domain.contract
 
 import android.net.Uri
+import edu.bluejack24_2.actionknight.data.dto.ShopItems
 import edu.bluejack24_2.actionknight.data.model.AvatarItem
 import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -14,4 +15,5 @@ interface ShopService
     suspend fun initializeDefault(uid: String): Resource<Unit>
     suspend fun getAvatar(avatarId: String): Resource<String>
     suspend fun getBanner(bannerId: String): Resource<String>
+    suspend fun getAllShopItems(userId: String): Resource<ShopItems>
 }

@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import edu.bluejack24_2.actionknight.data.dto.ShopAvatarItem
+import edu.bluejack24_2.actionknight.data.dto.ShopBannerItem
 import edu.bluejack24_2.actionknight.data.model.AvatarItem
 import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.Resource
@@ -61,6 +63,7 @@ class ProfileViewModel @Inject constructor(
                 is Resource.Success -> {
                     _user.value = userResult.data
                     loadUserAvatarAndBanner(userResult.data)
+                    loadOwnedItems(userResult.data?.userId.toString())
                     _profileState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {
@@ -81,6 +84,7 @@ class ProfileViewModel @Inject constructor(
                 is Resource.Success -> {
                     _user.value = userResult.data
                     loadUserAvatarAndBanner(userResult.data)
+                    loadOwnedItems(userResult.data?.userId.toString())
                     _profileState.value = UIState(isSuccess = true)
                 }
                 is Resource.Error -> {
@@ -169,7 +173,6 @@ class ProfileViewModel @Inject constructor(
                 when (val result = userService.updateUser(updatedUser)) {
                     is Resource.Success -> {
                         _user.value = updatedUser
-                        // Reload avatar and banner after update
                         loadUserAvatarAndBanner(updatedUser)
                         _editProfileState.value = UIState(isSuccess = true)
                     }
@@ -194,7 +197,38 @@ class ProfileViewModel @Inject constructor(
         _avatarBannerState.value = UIState()
     }
 
-    fun loadOwnedItems() {
-        // TODO: Replace with Firestore query logic
+    fun loadOwnedItems(uid: String) {
+        viewModelScope.launch {
+
+            _avatarBannerState.value = UIState(isLoading = true)
+
+            when (val result = shopService.getAllShopItems(uid)) {
+                is Resource.Success -> {
+                    val ownedAvatarItems = result.data?.avatarItems
+                        ?.filter { it.owned }
+                        ?.map { it.avatarItem }
+
+                    val ownedBannerItems = result.data?.bannerItems
+                        ?.filter { it.owned }
+                        ?.map { it.bannerItem }
+
+                    if (ownedAvatarItems != null) {
+                        _ownedAvatars.value = ownedAvatarItems
+                    }
+                    if (ownedBannerItems != null) {
+                        _ownedBanners.value = ownedBannerItems
+                    }
+                    _avatarBannerState.value = UIState(isSuccess = true)
+                }
+                is Resource.Error -> {
+                    _ownedAvatars.value = emptyList()
+                    _ownedBanners.value = emptyList()
+                    _avatarBannerState.value = UIState(errorMessage = result.message)
+                }
+                is Resource.Loading -> {
+                    _avatarBannerState.value = UIState(isLoading = true)
+                }
+            }
+        }
     }
 }

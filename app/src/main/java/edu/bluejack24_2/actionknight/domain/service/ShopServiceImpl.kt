@@ -1,6 +1,7 @@
 package edu.bluejack24_2.actionknight.domain.service
 
 import android.net.Uri
+import edu.bluejack24_2.actionknight.data.dto.ShopItems
 import edu.bluejack24_2.actionknight.data.model.AvatarItem
 import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.OwnedAvatar
@@ -66,5 +67,9 @@ class ShopServiceImpl @Inject constructor(
 
     override suspend fun getBanner(bannerId: String): Resource<String> {
         return repository.getBanner(bannerId)
+    }
+
+    override suspend fun getAllShopItems(userId: String): Resource<ShopItems> {
+        return repository.getAllShopItems(userId)
     }
 }

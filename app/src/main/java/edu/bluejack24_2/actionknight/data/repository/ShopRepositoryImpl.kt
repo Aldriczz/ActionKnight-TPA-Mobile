@@ -7,6 +7,9 @@ import edu.bluejack24_2.actionknight.domain.repository.ShopRepository
 import kotlinx.coroutines.tasks.await
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.firestore.FirebaseFirestore
+import edu.bluejack24_2.actionknight.data.dto.ShopAvatarItem
+import edu.bluejack24_2.actionknight.data.dto.ShopBannerItem
+import edu.bluejack24_2.actionknight.data.dto.ShopItems
 import edu.bluejack24_2.actionknight.data.model.Activity
 import edu.bluejack24_2.actionknight.data.model.BannerItem
 import edu.bluejack24_2.actionknight.data.model.OwnedAvatar
@@ -76,6 +79,54 @@ class ShopRepositoryImpl @Inject constructor(
             Resource.Success(bannerItems)
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Error fetching avatarItems")
+        }
+    }
+
+    override suspend fun getAllShopItems(userId: String): Resource<ShopItems> {
+        return try {
+            val avatarBordersTask = firestore.collection("avatarBorders").get()
+            val bannersTask = firestore.collection("banners").get()
+            val ownedAvatarsTask = firestore.collection("ownedAvatars")
+                .whereEqualTo("userId", userId)
+                .get()
+            val ownedBannersTask = firestore.collection("ownedBanners")
+                .whereEqualTo("userId", userId)
+                .get()
+
+            val avatarBordersSnapshot = avatarBordersTask.await()
+            val bannersSnapshot = bannersTask.await()
+            val ownedAvatarsSnapshot = ownedAvatarsTask.await()
+            val ownedBannersSnapshot = ownedBannersTask.await()
+
+            val ownedAvatarIds = ownedAvatarsSnapshot.documents.mapNotNull {
+                it.getString("avatarId")
+            }.toSet()
+
+            val ownedBannerIds = ownedBannersSnapshot.documents.mapNotNull {
+                it.getString("bannerId")
+            }.toSet()
+
+            val shopAvatarItems = avatarBordersSnapshot.documents.mapNotNull { document ->
+                document.toObject(AvatarItem::class.java)?.let { avatarItem ->
+                    ShopAvatarItem(
+                        avatarItem = avatarItem,
+                        owned = ownedAvatarIds.contains(avatarItem.avatarId)
+                    )
+                }
+            }
+
+            val shopBannerItems = bannersSnapshot.documents.mapNotNull { document ->
+                document.toObject(BannerItem::class.java)?.let { bannerItem ->
+                    ShopBannerItem(
+                        bannerItem = bannerItem,
+                        owned = ownedBannerIds.contains(bannerItem.bannerId)
+                    )
+                }
+            }
+
+            Resource.Success(ShopItems(shopAvatarItems, shopBannerItems))
+        } catch (e: Exception) {
+            Resource.Error(e.message ?: "Error fetching all shop items")
         }
     }
 
