@@ -50,36 +50,6 @@ class ActivityNotificationWorker(
                 }
             }
 
-            runBlocking {
-                try {
-                    val currentUser = FirebaseAuth.getInstance().currentUser
-                    if (currentUser != null) {
-                        val entryPoint = EntryPointAccessors.fromApplication(
-                            applicationContext,
-                            DatabaseModule.DatabaseModuleEntryPoint::class.java
-                        )
-                        val notificationService = entryPoint.notificationService()
-
-                        val message = when (notificationType) {
-                            NOTIFICATION_TYPE_REMINDER -> "Your activity '$activityName' starts soon!"
-                            NOTIFICATION_TYPE_CREATED -> "You have successfully created '$activityName'"
-                            NOTIFICATION_TYPE_CREATED_ACCEPTED -> "Your activity '$activityName' have been accepted"
-                            NOTIFICATION_TYPE_REPORT_ACCEPTED -> "Your activity report '$activityName' have been accepted!"
-                            else -> "Activity notification for '$activityName'"
-                        }
-
-                        notificationService.createNotification(
-                            userId = currentUser.uid,
-                            message = message,
-                            type = notificationType,
-                            activityName = activityName,
-                        )
-                    }
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-
             Result.success()
 
         } catch (e: Exception) {
