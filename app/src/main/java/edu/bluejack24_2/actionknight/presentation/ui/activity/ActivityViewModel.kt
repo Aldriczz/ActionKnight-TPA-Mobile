@@ -19,6 +19,7 @@ import edu.bluejack24_2.actionknight.domain.contract.ActivityService
 import edu.bluejack24_2.actionknight.domain.contract.UserService
 import edu.bluejack24_2.actionknight.presentation.ui.state.UIState
 import edu.bluejack24_2.actionknight.domain.service.notification.ActivityNotificationScheduler
+import edu.bluejack24_2.actionknight.domain.contract.NotificationService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -35,7 +36,8 @@ import java.net.URL
 @HiltViewModel
 class ActivityViewModel @Inject constructor(
     private val activityService: ActivityService,
-    val userService: UserService
+    val userService: UserService,
+    private val notificationService: NotificationService
 ) : ViewModel(){
 
     private val _activity = MutableStateFlow<Activity?>(null)
@@ -231,7 +233,7 @@ class ActivityViewModel @Inject constructor(
                     _leaveActivityState.value = UIState(isSuccess = true)
                     _activity.value?.let { oldActivity ->
                         _activity.value = oldActivity.copy(joined = false)
-                        
+
                         ActivityNotificationScheduler.cancelActivityReminder(context, activityId)
                     }
                     val user = userService.getCurrentUser()
@@ -254,6 +256,25 @@ class ActivityViewModel @Inject constructor(
             when (val groupResult = activityService.acceptReport(activityId, groupNumber)) {
                 is Resource.Success -> {
                     _acceptReportState.value = UIState(isSuccess = true)
+
+                    try {
+                        val activity = _activity.value
+                        val groupMembers = _activityMembers.value.filter { it.groupNumber == groupNumber }
+
+                        if (activity != null && groupMembers.isNotEmpty()) {
+                            groupMembers.forEach { member ->
+                                notificationService.createNotification(
+                                    activityId = activityId,
+                                    userId = member.userId,
+                                    message = "Your group report for '${activity.name}' has been accepted!",
+                                    type = "created_accepted",
+                                    activityName = activity.name
+                                )
+                            }
+                        }
+                    } catch (e: Exception) {
+                        Log.e("ActivityViewModel", "Error creating accepted notifications: ${e.message}", e)
+                    }
                 }
                 is Resource.Error -> {
                     _acceptReportState.value = UIState(errorMessage = groupResult.message)
@@ -345,6 +366,10 @@ class ActivityViewModel @Inject constructor(
         _submitReportState.value = UIState()
     }
 
+    fun clearAcceptReportState() {
+        _acceptReportState.value = UIState()
+    }
+
     fun clearState() {
         _activityState.value = UIState()
         _joinActivityState.value = UIState()
@@ -355,5 +380,6 @@ class ActivityViewModel @Inject constructor(
         _getUserGroupState.value = UIState()
         _userState.value = UIState()
         _submitReportState.value = UIState()
+        _acceptReportState.value = UIState()
     }
 }

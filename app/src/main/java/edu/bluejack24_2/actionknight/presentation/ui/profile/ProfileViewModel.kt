@@ -163,16 +163,49 @@ class ProfileViewModel @Inject constructor(
             try {
                 val oldUser = user.value ?: return@launch
 
+                // Check if username has changed and validate uniqueness
+                if (username != oldUser.username) {
+                    when (val usernameCheckResult = userService.checkUsernameExists(username)) {
+                        is Resource.Success -> {
+                            if (usernameCheckResult.data == true) {
+                                _editProfileState.value = UIState(errorMessage = "Username '$username' is already taken. Please choose a different username.")
+                                return@launch
+                            }
+                        }
+                        is Resource.Error -> {
+                            _editProfileState.value = UIState(errorMessage = "Unable to verify username availability. Please try again.")
+                            return@launch
+                        }
+                        is Resource.Loading -> {
+                            // Continue with the process
+                        }
+                    }
+                }
+
                 val newProfilePictureUrl = profilePictureUri?.let {
                     cloudinaryService.uploadImageToCloudinary(it)
                 } ?: oldUser.profilePicture
+
+                // Handle avatar removal - set to default if empty
+                val finalSelectedAvatarId = if (selectedAvatarId.isEmpty()) {
+                    "be422815-80ae-47a3-b421-7a401d24455a" // Default avatar ID
+                } else {
+                    selectedAvatarId
+                }
+
+                // Handle banner removal - set to default if empty
+                val finalSelectedBannerId = if (selectedBannerId.isEmpty()) {
+                    "14aba60e-373b-4c0a-bc2b-6bd43eaf4f21" // Default banner ID
+                } else {
+                    selectedBannerId
+                }
 
                 val updatedUser = oldUser.copy(
                     username = username,
                     age = age,
                     profilePicture = newProfilePictureUrl,
-                    bannerId = selectedBannerId,
-                    avatarId = selectedAvatarId
+                    bannerId = finalSelectedBannerId,
+                    avatarId = finalSelectedAvatarId
                 )
 
                 when (val result = userService.updateUser(updatedUser)) {
@@ -200,6 +233,36 @@ class ProfileViewModel @Inject constructor(
         _selectedAvatarUrl.value = null
         _selectedBannerUrl.value = null
         _avatarBannerState.value = UIState()
+    }
+
+    fun checkUsernameAvailability(username: String, currentUsername: String, onResult: (String?) -> Unit) {
+        // Don't check if username hasn't changed
+        if (username == currentUsername) {
+            onResult(null)
+            return
+        }
+        
+        viewModelScope.launch {
+            try {
+                when (val result = userService.checkUsernameExists(username)) {
+                    is Resource.Success -> {
+                        if (result.data == true) {
+                            onResult("Username '$username' is already taken")
+                        } else {
+                            onResult(null)
+                        }
+                    }
+                    is Resource.Error -> {
+                        onResult("Unable to verify username availability")
+                    }
+                    is Resource.Loading -> {
+                        // Don't show error during loading
+                    }
+                }
+            } catch (e: Exception) {
+                onResult("Unable to verify username availability")
+            }
+        }
     }
 
     fun loadOwnedItems(uid: String) {

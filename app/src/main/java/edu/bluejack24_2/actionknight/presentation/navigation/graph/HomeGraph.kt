@@ -37,7 +37,8 @@ fun NavGraphBuilder.homeGraph(navController: NavHostController,
             NotificationScreen(
                 onBackClick = {
                     navController.popBackStack()
-                }
+                },
+                onNavigateToActivity = navigateToActivity
             )
         }
     }

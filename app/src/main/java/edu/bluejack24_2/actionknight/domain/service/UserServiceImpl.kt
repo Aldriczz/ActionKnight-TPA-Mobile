@@ -110,9 +110,9 @@ class UserServiceImpl @Inject constructor(
                 }
 
                 val newUser = User(
-                    userId,
-                    username,
-                    email,
+                    userId = userId,
+                    username = username,
+                    email = email,
                     profilePicture = profilePictureUrl,
                     role = "user"
                 )
