@@ -102,7 +102,7 @@ fun HomeScreen(
                                 text = {
                                     Text(
                                         text = title,
-                                        style = MaterialTheme.typography.titleSmall
+                                        style = MaterialTheme.typography.labelSmall
                                     )
                                 }
                             )
@@ -116,8 +116,8 @@ fun HomeScreen(
                         onValueChange = { homeViewModel.updateSearchQuery(it) },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        placeholder = { Text("Search activities...") },
+                            .padding(horizontal = 14.dp, vertical = 6.dp),
+                        placeholder = { Text("Search activities...", style = MaterialTheme.typography.labelSmall) },
                         shape = RoundedCornerShape(12.dp),
                         leadingIcon = {
                             Icon(

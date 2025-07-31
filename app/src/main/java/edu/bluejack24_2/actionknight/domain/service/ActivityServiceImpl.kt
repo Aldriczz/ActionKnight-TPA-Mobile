@@ -252,17 +252,32 @@ class ActivityServiceImpl @Inject constructor(
     override suspend fun approveActivity(activityId: String): Resource<Unit> {
         return when (val result = repository.approveActivity(activityId)) {
             is Resource.Success -> {
-                val result = getActivityById(activityId)
-                val creatorUser = result.first.data?.creator
-                creatorUser?.activitiesCreated += 1
+                val activityResult = getActivityById(activityId)
+                val activity = activityResult.first.data
+                
+                if (activity == null) {
+                    return Resource.Error("Activity not found")
+                }
+                
+                val creatorUserResult = userRepository.getUserById(activity.creatorId)
+                if (creatorUserResult !is Resource.Success || creatorUserResult.data == null) {
+                    return Resource.Error("Creator user not found")
+                }
+                
+                val creatorUser = creatorUserResult.data.copy()
+                creatorUser.activitiesCreated += 1
 
-                userService.updateUser(creatorUser!!)
+                val updateResult = userService.updateUser(creatorUser)
+                if (updateResult !is Resource.Success) {
+                    return Resource.Error("Failed to update user: ${updateResult.message}")
+                }
+                
                 notificationService.createNotification(
                     activityId = activityId,
                     creatorUser.userId,
                     "Your activity have been approved!",
                     "created_accepted",
-                    result.first.data!!.name
+                    activity.name
                 )
 
                 Resource.Success(Unit)
@@ -342,5 +357,9 @@ class ActivityServiceImpl @Inject constructor(
 
     override suspend fun getActivityReportPhotosList(activityId: String): Resource<List<String>> {
         return repository.getActivityReportPhotosList(activityId)
+    }
+
+    override suspend fun getActivityGroups(activityId: String): Resource<List<ActivityGroup>> {
+        return repository.getActivityGroups(activityId)
     }
 }

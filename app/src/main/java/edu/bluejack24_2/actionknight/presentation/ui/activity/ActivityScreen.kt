@@ -7,10 +7,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -208,7 +210,8 @@ fun ActivityScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets.systemBars
     ) { paddingValues ->
         Box(
             modifier = Modifier
@@ -367,7 +370,7 @@ fun ActivityScreen(
                                         onJoinClick = { groupNumber ->
                                             activityViewModel.joinActivityGroup(uid, groupNumber)
                                         },
-                                        onLeaveClick = {
+                                        onLeaveClick = { groupNumber ->
                                             activityViewModel.leaveActivityGroup(uid)
                                         } ,
                                         activityMembers = activityMembers,
@@ -376,6 +379,7 @@ fun ActivityScreen(
                                             activityViewModel.submitReportGroup(uid, groupNumber, pdfUri, reportUri)
                                         },
                                         isSubmittingReport = submitReportState.isLoading,
+                                        isAcceptingReport = acceptReportState.isLoading,
                                         activityGroups = activityGroups,
                                         onAcceptReportClick = { groupNumber ->
                                             activityViewModel.acceptReport(uid, groupNumber)

@@ -1,6 +1,8 @@
 package edu.bluejack24_2.actionknight.presentation.ui.calendar
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.DateRange
@@ -32,12 +34,17 @@ fun CalendarScreen(
         viewModel.loadActivitiesForDate(uiState.selectedDate)
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
+    Scaffold(
+        contentWindowInsets = WindowInsets.systemBars,
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
         item {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -138,6 +145,7 @@ fun CalendarScreen(
         
         item {
             Spacer(modifier = Modifier.height(16.dp))
+        }
         }
     }
 }

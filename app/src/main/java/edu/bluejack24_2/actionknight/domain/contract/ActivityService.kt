@@ -48,4 +48,5 @@ interface ActivityService {
     
     suspend fun getCompletedActivities(): Resource<List<Activity>>
     suspend fun getActivityReportPhotosList(activityId: String): Resource<List<String>>
+    suspend fun getActivityGroups(activityId: String): Resource<List<ActivityGroup>>
 }

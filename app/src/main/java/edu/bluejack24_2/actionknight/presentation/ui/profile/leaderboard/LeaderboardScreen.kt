@@ -2,6 +2,8 @@ package edu.bluejack24_2.actionknight.presentation.ui.profile.leaderboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -30,12 +32,17 @@ fun LeaderboardScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(16.dp)
-    ) {
+    Scaffold(
+        contentWindowInsets = WindowInsets.systemBars,
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(MaterialTheme.colorScheme.background)
+                .padding(16.dp)
+        ) {
         Text(
             text = "Leaderboard",
             style = MaterialTheme.typography.headlineMedium,
@@ -298,6 +305,7 @@ fun LeaderboardScreen(
                     }
                 }
             }
+        }
         }
     }
 }

@@ -304,6 +304,9 @@ class ActivityViewModel @Inject constructor(
                 is Resource.Success -> {
                     _acceptReportState.value = UIState(isSuccess = true)
 
+                    getActivityGroups(activityId)
+                    getActivityMembers(activityId)
+
                     try {
                         val activity = _activity.value
                         val groupMembers = _activityMembers.value.filter { it.groupNumber == groupNumber }
@@ -404,6 +407,21 @@ class ActivityViewModel @Inject constructor(
                 }
                 is Resource.Loading -> {
                     _getActivityMembersState.value = UIState(isLoading = true)
+                }
+            }
+        }
+    }
+
+    fun getActivityGroups(activityId: String) {
+        viewModelScope.launch {
+            when (val activityGroupsResult = activityService.getActivityGroups(activityId)) {
+                is Resource.Success -> {
+                    _activityGroups.value = activityGroupsResult.data ?: emptyList()
+                }
+                is Resource.Error -> {
+                    Log.e("ActivityViewModel", "Error getting activity groups: ${activityGroupsResult.message}")
+                }
+                is Resource.Loading -> {
                 }
             }
         }

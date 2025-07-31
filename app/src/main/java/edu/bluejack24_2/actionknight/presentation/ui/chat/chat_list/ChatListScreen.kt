@@ -38,7 +38,16 @@ fun ChatListScreen(
         chatListViewModel.loadUserAndChats()
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
+    Scaffold(
+        contentWindowInsets = WindowInsets.systemBars,
+        containerColor = Color.White
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(Color.White)
+        ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -134,6 +143,7 @@ fun ChatListScreen(
                     }
                 }
             }
+        }
         }
     }
 }

@@ -26,6 +26,8 @@ import edu.bluejack24_2.actionknight.presentation.ui.chat.chat_page.ChatPageView
 import edu.bluejack24_2.actionknight.data.model.ChatMessage
 import androidx.compose.foundation.clickable
 import edu.bluejack24_2.actionknight.data.model.Activity
+import java.text.SimpleDateFormat
+import java.util.*
 
 @Composable
 fun ChatPageScreen(
@@ -57,43 +59,52 @@ fun ChatPageScreen(
         chatPageViewModel.startListeningToMessages(chatId)
     }
 
-    Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
+    Scaffold(
+        contentWindowInsets = WindowInsets.systemBars,
+        containerColor = Color.White
+    ) { paddingValues ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .background(Color.White)
         ) {
-            IconButton(
-                onClick = onNavigateToChatList
-            ){
-                Icon(
-                    imageVector = Icons.Default.ArrowBack,
-                    contentDescription = "Back",
-                    tint = Color(0xFF2196F3),
-                    modifier = Modifier.size(28.dp),
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            if (activity?.pictureUrl?.isNotBlank() == true) {
-                AsyncImage(
-                    model = activity?.pictureUrl,
-                    contentDescription = "Activity Image",
-                    modifier = Modifier.size(40.dp).clip(CircleShape)
-                )
-            } else {
-                Box(
-                    modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFFFE0B2)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(activity?.name?.take(1)?.uppercase() ?: "?", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(
+                    onClick = onNavigateToChatList
+                ){
+                    Icon(
+                        imageVector = Icons.Default.ArrowBack,
+                        contentDescription = "Back",
+                        tint = Color(0xFF2196F3),
+                        modifier = Modifier.size(28.dp),
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                if (activity?.pictureUrl?.isNotBlank() == true) {
+                    AsyncImage(
+                        model = activity?.pictureUrl,
+                        contentDescription = "Activity Image",
+                        modifier = Modifier.size(40.dp).clip(CircleShape)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFFFE0B2)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(activity?.name?.take(1)?.uppercase() ?: "?", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                    }
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Column {
+                    Text(activity?.name ?: "...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(groupInfo, color = Color.Gray, fontSize = 12.sp)
                 }
             }
-            Spacer(modifier = Modifier.width(8.dp))
-            Column {
-                Text(activity?.name ?: "...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Text(groupInfo, color = Color.Gray, fontSize = 12.sp)
-            }
-        }
-        Divider(thickness = 2.dp, color = Color(0xFFE0E0E0))
+            Divider(thickness = 2.dp, color = Color(0xFFE0E0E0))
         
         Box(
             modifier = Modifier.weight(1f).fillMaxWidth()
@@ -163,6 +174,12 @@ fun ChatPageScreen(
                                 ) {
                                     Text(msg.message, color = Color.Black, fontSize = 14.sp)
                                 }
+                                Text(
+                                    text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(msg.time)),
+                                    fontSize = 10.sp,
+                                    color = Color.Gray,
+                                    modifier = Modifier.padding(top = 2.dp)
+                                )
                             }
                             if (isMe) {
                                 Spacer(modifier = Modifier.width(4.dp))
@@ -197,52 +214,53 @@ fun ChatPageScreen(
                         listState.animateScrollToItem(messages.size - 1)
                     }
                 }
+                }
             }
-        }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color.White)
-                .padding(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            TextField(
-                value = messageText,
-                onValueChange = { messageText = it },
-                placeholder = { Text("Message") },
-                modifier = Modifier.weight(1f).background(Color(0xFFF6FAFC), RoundedCornerShape(12.dp)),
-                colors = TextFieldDefaults.colors(focusedIndicatorColor = colorScheme.primary,
-                    unfocusedIndicatorColor = colorScheme.outline,
-                    focusedContainerColor = colorScheme.surfaceVariant,
-                    unfocusedContainerColor = colorScheme.surfaceVariant,
-                    cursorColor = colorScheme.primary,
-                    focusedLabelColor = colorScheme.primary,
-                    unfocusedLabelColor = colorScheme.onSurfaceVariant),
-                singleLine = true
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Box(
-                modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFF6FAFC)).clickable(enabled = messageText.isNotBlank()) {
-                    if (messageText.isNotBlank() && currentUser != null) {
-                        chatPageViewModel.sendMessage(
-                            chatId,
-                            ChatMessage(
-                                senderId = currentUser!!.userId,
-                                message = messageText,
-                                time = System.currentTimeMillis()
-                            )
-                        )
-                        messageText = ""
-                    }
-                },
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(Color.White)
+                    .padding(8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    painter = painterResource(id = android.R.drawable.ic_menu_send),
-                    contentDescription = "Send",
-                    tint = if (messageText.isNotBlank()) Color(0xFF21C7F3) else Color.Gray,
-                    modifier = Modifier.size(28.dp)
+                TextField(
+                    value = messageText,
+                    onValueChange = { messageText = it },
+                    placeholder = { Text("Message") },
+                    modifier = Modifier.weight(1f).background(Color(0xFFF6FAFC), RoundedCornerShape(12.dp)),
+                    colors = TextFieldDefaults.colors(focusedIndicatorColor = colorScheme.primary,
+                        unfocusedIndicatorColor = colorScheme.outline,
+                        focusedContainerColor = colorScheme.surfaceVariant,
+                        unfocusedContainerColor = colorScheme.surfaceVariant,
+                        cursorColor = colorScheme.primary,
+                        focusedLabelColor = colorScheme.primary,
+                        unfocusedLabelColor = colorScheme.onSurfaceVariant),
+                    singleLine = true
                 )
+                Spacer(modifier = Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier.size(40.dp).clip(CircleShape).background(Color(0xFFF6FAFC)).clickable(enabled = messageText.isNotBlank()) {
+                        if (messageText.isNotBlank() && currentUser != null) {
+                            chatPageViewModel.sendMessage(
+                                chatId,
+                                ChatMessage(
+                                    senderId = currentUser!!.userId,
+                                    message = messageText,
+                                    time = System.currentTimeMillis()
+                                )
+                            )
+                            messageText = ""
+                        }
+                    },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        painter = painterResource(id = android.R.drawable.ic_menu_send),
+                        contentDescription = "Send",
+                        tint = if (messageText.isNotBlank()) Color(0xFF21C7F3) else Color.Gray,
+                        modifier = Modifier.size(28.dp)
+                    )
+                }
             }
         }
     }

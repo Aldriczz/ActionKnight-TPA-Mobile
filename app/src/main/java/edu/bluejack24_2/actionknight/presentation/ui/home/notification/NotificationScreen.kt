@@ -3,6 +3,8 @@ package edu.bluejack24_2.actionknight.presentation.ui.home.notification
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,6 +56,7 @@ fun NotificationScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        contentWindowInsets = WindowInsets.systemBars,
         topBar = {
             TopAppBar(
                 title = {
@@ -224,7 +227,6 @@ fun NotificationCard(
     }
 
     Card(
-        onClick = {onNavigateToActivity(notification.activityId)},
         modifier = modifier,
         colors = CardDefaults.cardColors(
             containerColor = if (notification.read) {

@@ -236,7 +236,8 @@ fun ActivityCard(
             contentAlignment = Alignment.Center
         ) {
             Column(
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy((-4).dp)
             ) {
                 Text(
                     text = activity.pointRewards.toString(),

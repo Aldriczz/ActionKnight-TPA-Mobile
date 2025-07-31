@@ -120,7 +120,7 @@ fun HomeHeaderSection(
 
             Column {
                 Text(
-                    text = FirebaseAuth.getInstance().currentUser?.email!!,
+                    text = email,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onBackground
                 )
