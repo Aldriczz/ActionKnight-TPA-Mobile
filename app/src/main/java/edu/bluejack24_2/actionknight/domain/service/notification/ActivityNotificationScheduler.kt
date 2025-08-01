@@ -40,7 +40,8 @@ object ActivityNotificationScheduler {
                 activity,
                 delayMillis,
                 createWorkName(activity.activtyId, "onehour"),
-                createWorkTag(activity.activtyId, "onehour")
+                createWorkTag(activity.activtyId, "onehour"),
+                notificationType = ActivityNotificationWorker.NOTIFICATION_TYPE_REMINDER_ONE_HOUR
             )
         }
     }

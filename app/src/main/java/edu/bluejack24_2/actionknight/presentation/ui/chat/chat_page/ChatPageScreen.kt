@@ -61,13 +61,13 @@ fun ChatPageScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets.systemBars,
-        containerColor = Color.White
+        containerColor = MaterialTheme.colorScheme.surface
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.surface)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
@@ -100,8 +100,8 @@ fun ChatPageScreen(
                 }
                 Spacer(modifier = Modifier.width(8.dp))
                 Column {
-                    Text(activity?.name ?: "...", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    Text(groupInfo, color = Color.Gray, fontSize = 12.sp)
+                    Text(activity?.name ?: "...", color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text(groupInfo, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
                 }
             }
             Divider(thickness = 2.dp, color = Color(0xFFE0E0E0))
@@ -115,7 +115,7 @@ fun ChatPageScreen(
                 }
             } else if (messages.isEmpty()) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("No messages yet.", color = Color.Gray)
+                    Text("No messages yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             } else {
                 val listState = rememberLazyListState()
@@ -168,16 +168,16 @@ fun ChatPageScreen(
                                 )
                                 Box(
                                     modifier = Modifier.background(
-                                        if (isMe) Color(0xFFF6FAFC) else Color.White,
+                                        if (isMe) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant,
                                         RoundedCornerShape(8.dp)
                                     ).padding(8.dp)
                                 ) {
-                                    Text(msg.message, color = Color.Black, fontSize = 14.sp)
+                                    Text(msg.message, color = MaterialTheme.colorScheme.onSurface, fontSize = 14.sp)
                                 }
                                 Text(
                                     text = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(msg.time)),
                                     fontSize = 10.sp,
-                                    color = Color.Gray,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.padding(top = 2.dp)
                                 )
                             }
@@ -219,7 +219,7 @@ fun ChatPageScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(MaterialTheme.colorScheme.surface)
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -257,7 +257,7 @@ fun ChatPageScreen(
                     Icon(
                         painter = painterResource(id = android.R.drawable.ic_menu_send),
                         contentDescription = "Send",
-                        tint = if (messageText.isNotBlank()) Color(0xFF21C7F3) else Color.Gray,
+                        tint = if (messageText.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(28.dp)
                     )
                 }

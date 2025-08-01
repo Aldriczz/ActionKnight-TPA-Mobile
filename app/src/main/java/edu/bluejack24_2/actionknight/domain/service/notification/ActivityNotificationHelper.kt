@@ -24,6 +24,7 @@ class ActivityNotificationHelper(private val context: Context) {
         private const val REMINDER_NOTIFICATION_ID = 1001
         private const val CREATED_NOTIFICATION_ID = 1002
         private const val REMINDER_ACTIVITY_NOTIFICATION_TITLE = "Activity Tomorrow!"
+        private const val REMINDER_ACTIVITY_ONE_HOUR_NOTIFICATION_TITLE = "Activity Starts In 1 Hour!"
         private const val CREATED_ACTIVITY_NOTIFICATION_TITLE = "Activity Created Successfully!"
         private const val DATE_FORMAT_PATTERN = "MMM dd 'at' HH:mm"
     }
@@ -59,6 +60,31 @@ class ActivityNotificationHelper(private val context: Context) {
             val notification = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.action_knight_logo)
                 .setContentTitle(REMINDER_ACTIVITY_NOTIFICATION_TITLE)
+                .setContentText("$activityName starts $formattedDate")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .setVibrate(longArrayOf(0, 500, 250, 500))
+                .build()
+
+            NotificationManagerCompat.from(context).notify(REMINDER_NOTIFICATION_ID, notification)
+
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to show notification for $activityName: ${e.message}", e)
+        }
+    }
+
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
+    fun showActivityReminderOneHour(activityName: String, activityDate: Date) {
+        if (!isNotificationPermissionGranted()) {
+            return
+        }
+
+        try {
+            val formattedDate = formatActivityDate(activityDate)
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.action_knight_logo)
+                .setContentTitle(REMINDER_ACTIVITY_ONE_HOUR_NOTIFICATION_TITLE)
                 .setContentText("$activityName starts $formattedDate")
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setAutoCancel(true)

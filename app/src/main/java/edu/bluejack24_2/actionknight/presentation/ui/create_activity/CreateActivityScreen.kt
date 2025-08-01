@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -23,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -283,7 +285,6 @@ fun CreateActivityScreen(
                 readOnly = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
                     .clickable {
                         val calendar = Calendar.getInstance()
                         DatePickerDialog(
@@ -339,7 +340,6 @@ fun CreateActivityScreen(
                 readOnly = true,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(56.dp)
                     .clickable {
                         selectedStartDateTime?.let { startDateTime ->
                             TimePickerDialog(
@@ -620,24 +620,29 @@ fun CreateActivityScreen(
 
             TextField(
                 value = maxMember.toString(), 
-                onValueChange = { 
-                    it.toIntOrNull()?.let { v -> 
-                        if (v > 0) {
-                            maxMember = v
-                            maxMemberError = null
-                            if (maxGroup < maxMember) {
-                                maxGroupError = null
+                onValueChange = { input -> 
+                    if (input.isEmpty()) {
+                        maxMember = 1
+                        maxMemberError = null
+                    } else {
+                        input.toIntOrNull()?.let { v -> 
+                            if (v > 0) {
+                                maxMember = v
+                                maxMemberError = null
+                                if (maxGroup >= v) {
+                                    maxGroup = maxOf(1, v - 1)
+                                    maxGroupError = null
+                                }
                             }
                         }
                     }
                 }, 
-                label = { Text("Max Members") }, 
-                placeholder = { Text("Enter number of members (e.g., 10)") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp), 
+                label = { Text("Max Activity Members") }, 
+                placeholder = { Text("Total members for activity (e.g., 20)") },
+                modifier = Modifier.fillMaxWidth(), 
                 singleLine = true,
                 isError = maxMemberError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,
@@ -660,25 +665,38 @@ fun CreateActivityScreen(
                     modifier = Modifier.padding(top = 4.dp)
                 )
             }
+            Text(
+                text = "Groups will be created: ${if (maxGroup > 0 && maxMember > 0) kotlin.math.ceil(maxMember.toDouble() / maxGroup).toInt() else 0} groups",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp)
+            )
+            
             Spacer(Modifier.height(12.dp))
 
             TextField(
                 value = maxGroup.toString(), 
-                onValueChange = { 
-                    it.toIntOrNull()?.let { v -> 
-                        if (v > 0) {
-                            maxGroup = v
-                            maxGroupError = null
+                onValueChange = { input -> 
+                    if (input.isEmpty()) {
+                        maxGroup = 1
+                        maxGroupError = null
+                    } else {
+                        input.toIntOrNull()?.let { v -> 
+                            if (v > 0 && v < maxMember) {
+                                maxGroup = v
+                                maxGroupError = null
+                            } else if (v >= maxMember) {
+                                maxGroupError = "Must be less than total members (${maxMember})"
+                            }
                         }
                     }
                 }, 
                 label = { Text("Max Members per Group") }, 
-                placeholder = { Text("Enter members per group (e.g., 5)") },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp), 
+                placeholder = { Text("Members per group (e.g., ${maxMember/4})") },
+                modifier = Modifier.fillMaxWidth(), 
                 singleLine = true,
                 isError = maxGroupError != null,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 colors = TextFieldDefaults.colors(
                     focusedIndicatorColor = MaterialTheme.colorScheme.primary,
                     unfocusedIndicatorColor = MaterialTheme.colorScheme.outline,

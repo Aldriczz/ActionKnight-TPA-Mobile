@@ -37,6 +37,9 @@ class ActivityNotificationWorker(
                 NOTIFICATION_TYPE_REMINDER -> {
                     notificationHelper.showActivityReminder(activityName, activityDate)
                 }
+                NOTIFICATION_TYPE_REMINDER_ONE_HOUR ->{
+                    notificationHelper.showActivityReminderOneHour(activityName, activityDate)
+                }
                 NOTIFICATION_TYPE_CREATED -> {
                     notificationHelper.showActivityCreated(activityName, activityDate)
                 }
@@ -92,6 +95,7 @@ class ActivityNotificationWorker(
         const val KEY_NOTIFICATION_TYPE = "notification_type"
         const val KEY_ACTIVITY_ID = "activity_id"
         const val NOTIFICATION_TYPE_REMINDER = "reminder"
+        const val NOTIFICATION_TYPE_REMINDER_ONE_HOUR = "reminder_one"
         const val NOTIFICATION_TYPE_CREATED = "created"
         const val NOTIFICATION_TYPE_CREATED_ACCEPTED = "created_accepted"
         const val NOTIFICATION_TYPE_REPORT_ACCEPTED = "report_created"

@@ -40,13 +40,13 @@ fun ChatListScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets.systemBars,
-        containerColor = Color.White
+        containerColor = MaterialTheme.colorScheme.background
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .background(Color.White)
+                .background(MaterialTheme.colorScheme.background)
         ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp, bottom = 8.dp),
@@ -56,25 +56,26 @@ fun ChatListScreen(
                 Icon(
                     imageVector = Icons.Default.ArrowBack,
                     contentDescription = "Back",
-                    tint = Color(0xFF2196F3),
+                    tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(28.dp)
                 )
             }
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Chat List", color = Color(0xFF2196F3), fontSize = 16.sp)
+            Text("Chat List", color = MaterialTheme.colorScheme.primary, fontSize = 16.sp)
         }
-        Divider(thickness = 2.dp, color = Color(0xFFE0E0E0))
+        Divider(thickness = 2.dp, color = MaterialTheme.colorScheme.outline)
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
-                .background(Color(0xFFF6FAFC), RoundedCornerShape(12.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(12.dp))
         ) {
         }
         Text(
             "Messages",
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
+            color = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier.padding(start = 16.dp, bottom = 8.dp)
         )
         if (chatListState.isLoading) {
@@ -83,7 +84,7 @@ fun ChatListScreen(
             }
         } else if (chatList.isEmpty()) {
             Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                Text("No chats found.", color = Color.Gray)
+                Text("No chats found.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         } else {
             LazyColumn(
@@ -95,7 +96,7 @@ fun ChatListScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 8.dp, vertical = 4.dp)
-                            .background(if (chat.unread) Color(0xFFF6FAFC) else Color.White, RoundedCornerShape(12.dp))
+                            .background(if (chat.unread) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface, RoundedCornerShape(12.dp))
                             .clickable { navigateToChat(chat.chatId) },
                     ) {
                         Row(
@@ -106,7 +107,7 @@ fun ChatListScreen(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(CircleShape)
-                                    .background(Color(0xFFF6FAFC)),
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
                                 contentAlignment = Alignment.Center
                             ) {
                                 if (chat.avatarUrl.isNotEmpty()) {
@@ -128,15 +129,15 @@ fun ChatListScreen(
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(chat.chatName, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                                Text(chat.lastMessage, color = Color.Gray, fontSize = 13.sp)
+                                Text(chat.chatName, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurface)
+                                Text(chat.lastMessage, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                             }
                             if (chat.unread) {
                                 Box(
                                     modifier = Modifier
                                         .size(10.dp)
                                         .clip(CircleShape)
-                                        .background(Color(0xFF21C7F3))
+                                        .background(MaterialTheme.colorScheme.primary)
                                 )
                             }
                         }

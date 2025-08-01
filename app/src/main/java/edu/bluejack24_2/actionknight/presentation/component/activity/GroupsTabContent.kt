@@ -384,31 +384,46 @@ private fun GroupCard(
                 }
             } else {
                 if (isMember) {
+                    val isOngoing = isAfterStartDate && !isAfterEndDate
                     Button(
-                        onClick = if (isAfterStartDate && !hasReport && !isAccepted) {
+                        onClick = if (isAccepted) {
+                            { }
+                        } else if (isAfterStartDate && !hasReport) {
                             { showUploadModal = true }
+                        } else if (isOngoing) {
+                            { }
+                        } else if (hasReport && !isAccepted) {
+                            { }
                         } else {
                             onLeaveClick
                         },
-                        enabled = !isSubmittingReport && !isAccepted && (!isAfterStartDate || !hasReport),
+                        enabled = !isSubmittingReport && !isAccepted && !isOngoing && !(hasReport && !isAccepted),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = when {
                                 isAccepted -> MaterialTheme.colorScheme.primary
                                 isAfterStartDate && !hasReport -> MaterialTheme.colorScheme.tertiaryContainer
+                                isOngoing -> MaterialTheme.colorScheme.surfaceVariant
+                                hasReport && !isAccepted -> MaterialTheme.colorScheme.secondaryContainer
                                 else -> MaterialTheme.colorScheme.errorContainer
                             },
                             contentColor = when {
                                 isAccepted -> MaterialTheme.colorScheme.onPrimary
                                 isAfterStartDate && !hasReport -> MaterialTheme.colorScheme.onTertiaryContainer
+                                isOngoing -> MaterialTheme.colorScheme.onSurfaceVariant
+                                hasReport && !isAccepted -> MaterialTheme.colorScheme.onSecondaryContainer
                                 else -> MaterialTheme.colorScheme.onErrorContainer
                             },
                             disabledContainerColor = when {
                                 isAccepted -> MaterialTheme.colorScheme.primary.copy(alpha = 0.8f)
-                                else -> MaterialTheme.colorScheme.tertiary
+                                isOngoing -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+                                hasReport && !isAccepted -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+                                else -> MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)
                             },
                             disabledContentColor = when {
                                 isAccepted -> MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f)
-                                else -> MaterialTheme.colorScheme.onTertiary
+                                isOngoing -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                hasReport && !isAccepted -> MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.6f)
+                                else -> MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.3f)
                             }
                         ),
                         shape = RoundedCornerShape(12.dp),
@@ -432,6 +447,7 @@ private fun GroupCard(
                                     isAccepted -> "Completed ✓"
                                     hasReport && !isAccepted -> "Report Submitted"
                                     isAfterStartDate && !hasReport -> "Submit Report"
+                                    isOngoing -> "Activity Ongoing"
                                     else -> "Leave Group"
                                 },
                                 fontWeight = FontWeight.Medium,
