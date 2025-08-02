@@ -67,7 +67,9 @@ fun CreateActivityScreen(
     var endTimeError by remember { mutableStateOf<String?>(null) }
     var maxMember by remember { mutableStateOf(10) }
     var maxGroup by remember { mutableStateOf(5) }
-    
+    var maxMemberText by remember { mutableStateOf("10") }
+    var maxGroupText by remember { mutableStateOf("5") }
+
     var nameError by remember { mutableStateOf<String?>(null) }
     var descriptionError by remember { mutableStateOf<String?>(null) }
     var briefDescriptionError by remember { mutableStateOf<String?>(null) }
@@ -82,7 +84,7 @@ fun CreateActivityScreen(
 
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
-    ) { uri -> 
+    ) { uri ->
         activityPictureUri = uri
         imageError = null
     }
@@ -151,17 +153,34 @@ fun CreateActivityScreen(
             isValid = false
         }
 
-        if (maxMember <= 0) {
-            maxMemberError = "Max members must be greater than 0"
+        if (maxMemberText.isEmpty()) {
+            maxMemberError = "Max members is required"
             isValid = false
+        } else {
+            val memberValue = maxMemberText.toIntOrNull()
+            if (memberValue == null || memberValue <= 0) {
+                maxMemberError = "Max members must be a valid number greater than 0"
+                isValid = false
+            } else {
+                maxMember = memberValue
+            }
         }
 
-        if (maxGroup <= 0) {
-            maxGroupError = "Max group members must be greater than 0"
+        if (maxGroupText.isEmpty()) {
+            maxGroupError = "Max group members is required"
             isValid = false
-        } else if (maxGroup >= maxMember) {
-            maxGroupError = "Max group members must be less than max activity members"
-            isValid = false
+        } else {
+            val groupValue = maxGroupText.toIntOrNull()
+            val currentMaxMember = maxMemberText.toIntOrNull() ?: maxMember
+            if (groupValue == null || groupValue <= 0) {
+                maxGroupError = "Max group members must be a valid number greater than 0"
+                isValid = false
+            } else if (groupValue >= currentMaxMember) {
+                maxGroupError = "Max group members must be less than max activity members"
+                isValid = false
+            } else {
+                maxGroup = groupValue
+            }
         }
 
         if (qualifications.isEmpty()) {
@@ -173,7 +192,7 @@ fun CreateActivityScreen(
             goalsError = "Goals are required"
             isValid = false
         }
-        
+
         return isValid
     }
 
@@ -211,8 +230,8 @@ fun CreateActivityScreen(
                     .size(160.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .border(
-                        1.dp, 
-                        if (imageError != null) MaterialTheme.colorScheme.error 
+                        1.dp,
+                        if (imageError != null) MaterialTheme.colorScheme.error
                         else MaterialTheme.colorScheme.outline
                     )
                     .clickable {
@@ -242,7 +261,7 @@ fun CreateActivityScreen(
 
             TextField(
                 value = name,
-                onValueChange = { 
+                onValueChange = {
                     name = it
                     nameError = null
                 },
@@ -427,12 +446,12 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(8.dp))
 
             TextField(
-                value = locationAddress, 
-                onValueChange = { 
+                value = locationAddress,
+                onValueChange = {
                     locationAddress = it
                     locationError = null
-                }, 
-                label = { Text("Location") }, 
+                },
+                label = { Text("Location") },
                 placeholder = { Text("Enter location address") },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -465,12 +484,12 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(12.dp))
 
             TextField(
-                value = briefDescription, 
-                onValueChange = { 
+                value = briefDescription,
+                onValueChange = {
                     briefDescription = it
                     briefDescriptionError = null
-                }, 
-                label = { Text("Brief Description") }, 
+                },
+                label = { Text("Brief Description") },
                 placeholder = { Text("Enter a short description") },
                 modifier = Modifier
                     .fillMaxWidth()
@@ -502,14 +521,14 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(12.dp))
 
             TextField(
-                value = description, 
-                onValueChange = { 
+                value = description,
+                onValueChange = {
                     description = it
                     descriptionError = null
-                }, 
-                label = { Text("Description") }, 
+                },
+                label = { Text("Description") },
                 placeholder = { Text("Enter detailed description") },
-                modifier = Modifier.fillMaxWidth(), 
+                modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
                 isError = descriptionError != null,
                 colors = TextFieldDefaults.colors(
@@ -537,14 +556,14 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(12.dp))
 
             TextField(
-                value = goals, 
-                onValueChange = { 
+                value = goals,
+                onValueChange = {
                     goals = it
                     goalsError = null
-                }, 
-                label = { Text("Goals") }, 
+                },
+                label = { Text("Goals") },
                 placeholder = { Text("Enter activity goals") },
-                modifier = Modifier.fillMaxWidth(), 
+                modifier = Modifier.fillMaxWidth(),
                 minLines = 3,
                 isError = goalsError != null,
                 colors = TextFieldDefaults.colors(
@@ -574,12 +593,12 @@ fun CreateActivityScreen(
             Text("Points: ${points.toInt()}")
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Slider(
-                    value = points, 
-                    onValueChange = { 
+                    value = points,
+                    onValueChange = {
                         points = it
                         pointsError = null
-                    }, 
-                    valueRange = 0f..100f, 
+                    },
+                    valueRange = 0f..100f,
                     modifier = Modifier.weight(1f)
                 )
                 Spacer(modifier = Modifier.width(12.dp))
@@ -619,27 +638,32 @@ fun CreateActivityScreen(
             Spacer(Modifier.height(12.dp))
 
             TextField(
-                value = maxMember.toString(), 
-                onValueChange = { input -> 
+                value = maxMemberText,
+                onValueChange = { input ->
+                    maxMemberText = input
                     if (input.isEmpty()) {
-                        maxMember = 1
                         maxMemberError = null
                     } else {
-                        input.toIntOrNull()?.let { v -> 
+                        input.toIntOrNull()?.let { v ->
                             if (v > 0) {
                                 maxMember = v
                                 maxMemberError = null
                                 if (maxGroup >= v) {
                                     maxGroup = maxOf(1, v - 1)
+                                    maxGroupText = maxGroup.toString()
                                     maxGroupError = null
                                 }
+                            } else {
+                                maxMemberError = "Must be greater than 0"
                             }
+                        } ?: run {
+                            maxMemberError = "Please enter a valid number"
                         }
                     }
-                }, 
-                label = { Text("Max Activity Members") }, 
+                },
+                label = { Text("Max Activity Members") },
                 placeholder = { Text("Total members for activity (e.g., 20)") },
-                modifier = Modifier.fillMaxWidth(), 
+                modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = maxMemberError != null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -671,29 +695,36 @@ fun CreateActivityScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp)
             )
-            
+
             Spacer(Modifier.height(12.dp))
 
             TextField(
-                value = maxGroup.toString(), 
-                onValueChange = { input -> 
+                value = maxGroupText,
+                onValueChange = { input ->
+                    maxGroupText = input
                     if (input.isEmpty()) {
-                        maxGroup = 1
                         maxGroupError = null
                     } else {
-                        input.toIntOrNull()?.let { v -> 
-                            if (v > 0 && v < maxMember) {
-                                maxGroup = v
-                                maxGroupError = null
-                            } else if (v >= maxMember) {
-                                maxGroupError = "Must be less than total members (${maxMember})"
+                        input.toIntOrNull()?.let { v ->
+                            if (v > 0) {
+                                val currentMaxMember = maxMemberText.toIntOrNull() ?: maxMember
+                                if (v < currentMaxMember) {
+                                    maxGroup = v
+                                    maxGroupError = null
+                                } else {
+                                    maxGroupError = "Must be less than total members (${currentMaxMember})"
+                                }
+                            } else {
+                                maxGroupError = "Must be greater than 0"
                             }
+                        } ?: run {
+                            maxGroupError = "Please enter a valid number"
                         }
                     }
-                }, 
-                label = { Text("Max Members per Group") }, 
+                },
+                label = { Text("Max Members per Group") },
                 placeholder = { Text("Members per group (e.g., ${maxMember/4})") },
-                modifier = Modifier.fillMaxWidth(), 
+                modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 isError = maxGroupError != null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -724,9 +755,9 @@ fun CreateActivityScreen(
             Text("Qualifications", style = MaterialTheme.typography.labelLarge)
             Row {
                 OutlinedTextField(
-                    value = qualificationInput, 
-                    onValueChange = { qualificationInput = it }, 
-                    modifier = Modifier.weight(1f), 
+                    value = qualificationInput,
+                    onValueChange = { qualificationInput = it },
+                    modifier = Modifier.weight(1f),
                     placeholder = { Text("Type qualification here") },
                     isError = qualificationsError != null && qualifications.isEmpty(),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -751,9 +782,9 @@ fun CreateActivityScreen(
             }
             qualifications.forEach {
                 OutlinedTextField(
-                    value = it, 
-                    onValueChange = {}, 
-                    enabled = false, 
+                    value = it,
+                    onValueChange = {},
+                    enabled = false,
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         disabledBorderColor = MaterialTheme.colorScheme.outline,

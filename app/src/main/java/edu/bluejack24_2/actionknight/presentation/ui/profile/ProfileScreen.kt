@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -135,236 +136,244 @@ fun ProfileScreen(
                 .padding(paddingValues)
                 .verticalScroll(rememberScrollState()),
         ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(200.dp)
-        ) {
-            Image(
-                painter = rememberAsyncImagePainter(
-                    selectedBannerUrl ?: ""
-                ),
-                contentDescription = "Profile Banner",
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop
-            )
-
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                    .height(200.dp)
             ) {
-                if (isOtherProfile) {
-                    IconButton(
-                        onClick = { onBackClick() },
-                        modifier = Modifier.background(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                            CircleShape
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                } else {
-                    IconButton(
-                        onClick = { onNavigateToLeaderboard() },
-                        modifier = Modifier.background(
-                            MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                            CircleShape
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.List,
-                            contentDescription = "Leaderboard",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
+                Image(
+                    painter = rememberAsyncImagePainter(
+                        selectedBannerUrl ?: ""
+                    ),
+                    contentDescription = "Profile Banner",
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
 
-                if (isOwnProfile) {
-                    Row {
-                        if (user?.role == "admin") {
-                            IconButton(
-                                onClick = { onNavigateToAdmin() },
-                                modifier = Modifier.background(
-                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
-                                    CircleShape
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Person,
-                                    contentDescription = "Admin Panel",
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                        }
-
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    if (isOtherProfile) {
                         IconButton(
-                            onClick = {
-                                profileViewModel.signOut()
-                                onNavigateToAuth()
-                            },
+                            onClick = { onBackClick() },
                             modifier = Modifier.background(
                                 MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
                                 CircleShape
                             )
                         ) {
                             Icon(
-                                imageVector = Icons.Default.ExitToApp,
-                                contentDescription = "Logout",
-                                tint = MaterialTheme.colorScheme.error
+                                imageVector = Icons.Default.ArrowBack,
+                                contentDescription = "Back",
+                                tint = MaterialTheme.colorScheme.onSurface
                             )
+                        }
+                    } else {
+                        IconButton(
+                            onClick = { onNavigateToLeaderboard() },
+                            modifier = Modifier.background(
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                CircleShape
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.List,
+                                contentDescription = "Leaderboard",
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
+
+                    if (isOwnProfile) {
+                        Row {
+                            if (user?.role == "admin") {
+                                IconButton(
+                                    onClick = { onNavigateToAdmin() },
+                                    modifier = Modifier.background(
+                                        MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                        CircleShape
+                                    )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Person,
+                                        contentDescription = "Admin Panel",
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
+
+                            IconButton(
+                                onClick = {
+                                    profileViewModel.signOut()
+                                    onNavigateToAuth()
+                                },
+                                modifier = Modifier.background(
+                                    MaterialTheme.colorScheme.surface.copy(alpha = 0.9f),
+                                    CircleShape
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.ExitToApp,
+                                    contentDescription = "Logout",
+                                    tint = MaterialTheme.colorScheme.error
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
+            Column(
                 modifier = Modifier
-                    .offset(y = (-60).dp)
-                    .zIndex(1f)
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.background)
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
                     modifier = Modifier
-                        .size(120.dp)
-                        .background(MaterialTheme.colorScheme.surface, CircleShape)
-                        .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape),
-                    contentAlignment = Alignment.Center
+                        .offset(y = (-60).dp)
+                        .zIndex(1f)
                 ) {
-                    Image(
-                        painter = rememberAsyncImagePainter(photoProfileUrl),
-                        contentDescription = "Profile Picture",
+                    Box(
                         modifier = Modifier
-                            .size(108.dp)
-                            .clip(CircleShape),
-                        contentScale = ContentScale.Crop
-                    )
-
-                    selectedAvatarUrl?.let { avatarUrl ->
+                            .size(120.dp)
+                            .background(MaterialTheme.colorScheme.surface, CircleShape)
+                            .border(1.dp, MaterialTheme.colorScheme.surface, CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Image(
-                            painter = rememberAsyncImagePainter(avatarUrl),
-                            contentDescription = "Avatar Frame",
+                            painter = rememberAsyncImagePainter(photoProfileUrl),
+                            contentDescription = "Profile Picture",
                             modifier = Modifier
-                                .size(120.dp),
-                            contentScale = ContentScale.Fit
+                                .size(108.dp)
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+
+                        selectedAvatarUrl?.let { avatarUrl ->
+                            Image(
+                                painter = rememberAsyncImagePainter(avatarUrl),
+                                contentDescription = "Avatar Frame",
+                                modifier = Modifier
+                                    .size(120.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = username,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    ),
+                    textAlign = TextAlign.Center
+                )
+
+                age?.let {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Age: $it",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        textAlign = TextAlign.Center
+                    )
+                }
+
+                if (isOwnProfile) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = { onNavigateToEditProfile() },
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colorScheme.primary,
+                            disabledContainerColor = colorScheme.primary.copy(alpha = 0.6f)
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text("Edit Profile", style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(4.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface
+                    )
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(20.dp)
+                    ) {
+                        Text(
+                            text = "${user?.activitiesCompleted ?: 0} Completed Activities",
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            ),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        HorizontalDivider(
+                            modifier = Modifier
+                                .fillMaxWidth(0.8f)
+                                .padding(vertical = 12.dp),
+                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                        )
+                        Text(
+                            text = "${user?.activitiesCreated ?: 0} Created Activities",
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            ),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
-            }
 
-            Text(
-                text = username,
-                style = MaterialTheme.typography.headlineMedium.copy(
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            )
+                Spacer(modifier = Modifier.height(24.dp))
 
-            age?.let {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Age: $it",
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                )
-            }
-
-            if (isOwnProfile) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(
-                    onClick = { onNavigateToEditProfile() },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colorScheme.primary,
-                        disabledContainerColor = colorScheme.primary.copy(alpha = 0.6f)
-                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Edit,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Edit Profile", style = MaterialTheme.typography.labelMedium)
+                    StatCircle("$score", "Score")
+                    StatCircle("$points", "Total Points")
                 }
+
+                Spacer(modifier = Modifier.height(24.dp))
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.fillMaxWidth(0.9f),
-                elevation = CardDefaults.cardElevation(4.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.padding(20.dp)
+            if (state.isLoading || avatarBannerState.isLoading) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f)),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        "${user?.activitiesCompleted ?: 0} Completed Activities",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier
-                            .fillMaxWidth(0.8f)
-                            .padding(vertical = 12.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                    )
-                    Text(
-                        "${user?.activitiesCreated ?: 0} Created Activities",
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
-            ) {
-                StatCircle("$score", "Score")
-                StatCircle("$points", "Total Points")
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-        }
-
-        if (state.isLoading || avatarBannerState.isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.6f)),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
         }
     }
 }
